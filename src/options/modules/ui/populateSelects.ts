@@ -1,10 +1,10 @@
-import { SupportedLangCode, ForvoLangCode } from "@/constants";
+import { ForvoLangCode, SupportedLangCode } from "@/constants";
 import {
   getExtensionLanguages,
   getForvoPageLanguageGroups,
-  resolveLanguageName,
-  LanguageItem,
   LanguageGroup,
+  LanguageItem,
+  resolveLanguageName,
 } from "@/i18n";
 
 import { dom } from "../dom";

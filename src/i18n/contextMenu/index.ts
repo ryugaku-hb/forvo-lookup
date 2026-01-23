@@ -1,10 +1,10 @@
-import { SupportedLangCode, DEFAULT_EXTENSION_LANG } from "@/constants";
+import { DEFAULT_EXTENSION_LANG, SupportedLangCode } from "@/constants";
 import en from "./en.json";
 import ja from "./ja.json";
-import zh from "./zh.json";
 import ko from "./ko.json";
 import th from "./th.json";
 import vi from "./vi.json";
+import zh from "./zh.json";
 
 /** 右键菜单动作键 */
 export type ContextMenuAction = "SEARCH" | "WORD_PAGE";
@@ -20,7 +20,8 @@ type ContextMenuMap = Record<ContextMenuAction, string>;
 const CONTEXT_MENU_MAP: Partial<Record<SupportedLangCode, ContextMenuMap>> = {
   en,
   ja,
-  zh,  ko,
+  zh,
+  ko,
   th,
   vi,
 };

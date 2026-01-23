@@ -3,7 +3,6 @@ import {
   DEFAULT_FORVO_LANG,
   STORAGE_KEYS,
 } from "@/constants";
-
 import type { ExtensionOptions } from "./types";
 
 /**

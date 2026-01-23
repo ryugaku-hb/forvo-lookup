@@ -1,5 +1,4 @@
-import { ForvoLangCode } from "@/constants";
-import { DEFAULT_FORVO_LANG } from "@/constants";
+import { DEFAULT_FORVO_LANG, ForvoLangCode } from "@/constants";
 import { ContextMenuAction } from "@/i18n";
 
 export type ForvoUrlType = "search" | "word_page";

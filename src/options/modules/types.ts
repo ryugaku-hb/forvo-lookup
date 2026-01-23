@@ -1,4 +1,4 @@
-import { SupportedLangCode, ForvoLangCode } from "@/constants/lang";
+import { ForvoLangCode, SupportedLangCode } from "@/constants/lang";
 
 /**
  * 插件设置（Extension Options）接口

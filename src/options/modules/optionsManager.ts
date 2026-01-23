@@ -1,11 +1,11 @@
-import { ExtensionOptions } from "./types";
+import { bindEvents } from "./events";
 import { storage } from "./storage";
+import { ExtensionOptions } from "./types";
+import { localizeOptionsUI } from "./ui/localize";
 import {
   populateExtensionLangSelect,
   populateForvoPageLangSelect,
 } from "./ui/populateSelects";
-import { localizeUI } from "./ui/localize";
-import { bindEvents } from "./events";
 
 /**
  * Options 页管理对象
@@ -24,8 +24,8 @@ export const OptionsPage = {
    */
   async init() {
     this.options = await storage.loadOptions(); // 加载已保存设置
-    console.log('1111');
-    
+    console.log("1111");
+
     console.log(this.options);
 
     this.refreshUI(); // 更新页面 UI
@@ -42,7 +42,7 @@ export const OptionsPage = {
     populateExtensionLangSelect(this.options.extensionLang); // 填充插件 UI 语言下拉框
     populateForvoPageLangSelect(this.options.forvoPageLang); // 填充 Forvo 页面语言下拉框
 
-    localizeUI(this.options.extensionLang); // 根据插件语言应用页面文案
+    localizeOptionsUI(this.options.extensionLang); // 根据插件语言应用页面文案
   },
 
   /**

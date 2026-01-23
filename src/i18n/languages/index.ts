@@ -1,4 +1,4 @@
-import { ForvoLangCode, EXTENSION_SUPPORTED_LANG_CODES } from "@/constants";
+import { EXTENSION_SUPPORTED_LANG_CODES, ForvoLangCode } from "@/constants";
 
 /**
  * 单个语言项的数据结构

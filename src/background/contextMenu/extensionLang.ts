@@ -1,7 +1,7 @@
 import {
   DEFAULT_EXTENSION_LANG,
-  SupportedLangCode,
   STORAGE_KEYS,
+  SupportedLangCode,
 } from "@/constants";
 
 /**

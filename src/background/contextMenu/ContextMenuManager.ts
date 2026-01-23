@@ -1,7 +1,7 @@
+import { SupportedLangCode } from "@/constants";
+import { getExtensionLang } from "./extensionLang";
 import { createContextMenus } from "./menuFactory";
 import { handleContextMenuClick } from "./menuHandler";
-import { getExtensionLang } from "./extensionLang";
-import { SupportedLangCode } from "@/constants";
 import { registerStorageListeners } from "./storageListener";
 
 /**

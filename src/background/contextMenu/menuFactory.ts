@@ -1,6 +1,6 @@
 import { SupportedLangCode } from "@/constants";
+import { ContextMenuAction, resolveContextMenuTitle } from "@/i18n";
 import { CONTEXT_MENU_IDS } from "./menuConfig";
-import { resolveContextMenuTitle, ContextMenuAction } from "@/i18n";
 
 /**
  * 创建右键菜单

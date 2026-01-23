@@ -1,10 +1,9 @@
-import { SupportedLangCode, ForvoLangCode } from "@/constants/lang";
-import type { ExtensionOptions } from "./types";
-
+import { ForvoLangCode, SupportedLangCode } from "@/constants/lang";
+import { resolveOptionsUIStrings } from "@/i18n";
 import { dom } from "./dom";
-import { localizeUI } from "./ui/localize";
-import { resolveUIStrings } from "@/i18n";
 import { storage } from "./storage";
+import type { ExtensionOptions } from "./types";
+import { localizeOptionsUI } from "./ui/localize";
 
 /**
  * 绑定 Options 页交互事件
@@ -13,7 +12,7 @@ export function bindEvents() {
   // 当插件 UI 语言选择改变时，立即更新页面文案
   dom.extensionLangSelect.addEventListener("change", () => {
     const selectedLang = dom.extensionLangSelect.value as SupportedLangCode;
-    localizeUI(selectedLang);
+    localizeOptionsUI(selectedLang);
   });
 
   // 点击保存按钮时，将用户设置保存到 storage
@@ -36,6 +35,6 @@ export function bindEvents() {
  * @param lang 插件 UI 语言代码
  */
 function getSaveSuccessMessage(lang: SupportedLangCode): string {
-  const { saveSuccessMessage } = resolveUIStrings(lang);
+  const { saveSuccessMessage } = resolveOptionsUIStrings(lang);
   return saveSuccessMessage;
 }

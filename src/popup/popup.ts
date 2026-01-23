@@ -1,5 +1,3 @@
-const btn = document.getElementById("openOptions");
+import { PopupPage } from "./modules/popupManager";
 
-btn?.addEventListener("click", () => {
-  chrome.runtime.openOptionsPage();
-});
+PopupPage.init();

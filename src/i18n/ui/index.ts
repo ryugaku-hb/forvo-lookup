@@ -1,33 +1,61 @@
-import { SupportedLangCode, DEFAULT_EXTENSION_LANG } from "@/constants";
-import en from "./en.json";
-import ja from "./ja.json";
-import zh from "./zh.json";
-import ko from "./ko.json";
-import th from "./th.json";
-import vi from "./vi.json";
+import { DEFAULT_EXTENSION_LANG, SupportedLangCode } from "@/constants";
 
-/** Options 页 UI 文案类型（对应单语言 JSON 结构） */
-export type UIStrings = typeof en;
+// Options JSON
+import optionsEn from "./options/en.json";
+import optionsJa from "./options/ja.json";
+import optionsKo from "./options/ko.json";
+import optionsTh from "./options/th.json";
+import optionsVi from "./options/vi.json";
+import optionsZh from "./options/zh.json";
+
+// Popup JSON
+import popupEn from "./popup/en.json";
+import popupJa from "./popup/ja.json";
+import popupKo from "./popup/ko.json";
+import popupTh from "./popup/th.json";
+import popupVi from "./popup/vi.json";
+import popupZh from "./popup/zh.json";
+
+/** Options 页 UI 文案类型 */
+export type UIStringsOptions = typeof optionsEn;
+
+/** Popup 页 UI 文案类型 */
+export type UIStringsPopup = typeof popupEn;
 
 /**
- * 插件支持的语言 JSON 映射表
- * - 只包含插件支持语言（EXTENSION_SUPPORTED_LANG_CODES）
- * - Partial 避免某些语言 JSON 文件缺失时报错
+ * Options 页语言映射
  */
-const UI_MAP: Partial<Record<SupportedLangCode, UIStrings>> = {
-  en,
-  ja,
-  zh,
-  ko,
-  th,
-  vi,
+const OPTIONS_UI_MAP: Partial<Record<SupportedLangCode, UIStringsOptions>> = {
+  en: optionsEn,
+  ja: optionsJa,
+  zh: optionsZh,
+  ko: optionsKo,
+  th: optionsTh,
+  vi: optionsVi,
+};
+
+/** Popup 页语言映射 */
+const POPUP_UI_MAP: Partial<Record<SupportedLangCode, UIStringsPopup>> = {
+  en: popupEn,
+  ja: popupJa,
+  zh: popupZh,
+  ko: popupKo,
+  th: popupTh,
+  vi: popupVi,
 };
 
 /**
- * 根据语言代码解析 Options 页 UI 文案
+ * 获取 Options 页文案
  * @param lang 插件 UI 语言
  * @returns 对应语言的 UI 文案，如果未找到则返回默认语言
  */
-export function resolveUIStrings(lang: SupportedLangCode): UIStrings {
-  return UI_MAP[lang] ?? UI_MAP[DEFAULT_EXTENSION_LANG]!;
+export function resolveOptionsUIStrings(
+  lang: SupportedLangCode,
+): UIStringsOptions {
+  return OPTIONS_UI_MAP[lang] ?? OPTIONS_UI_MAP[DEFAULT_EXTENSION_LANG]!;
+}
+
+/** 获取 Popup 页文案 */
+export function resolvePopupUIStrings(lang: SupportedLangCode): UIStringsPopup {
+  return POPUP_UI_MAP[lang] ?? POPUP_UI_MAP[DEFAULT_EXTENSION_LANG]!;
 }
