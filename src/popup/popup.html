@@ -6,54 +6,24 @@
     <link rel="stylesheet" href="./popup.css" />
     <script type="module" src="./popup.ts"></script>
   </head>
-  <body class="bg-gray-100 flex items-center justify-center p-2 min-w-[320px]">
+  <body class="flex items-center justify-center h-screen bg-gray-100">
+    <!-- 容器 -->
     <div
-      id="container"
-      class="w-full max-w-sm rounded-xl bg-white p-4 shadow-md"
+      class="w-64 bg-white rounded-xl shadow-lg p-6 flex flex-col items-center"
     >
-      <h1
-        id="title"
-        data-i18n="popupTitle"
-        class="text-lg font-semibold text-center mb-4"
-      >
-        Forvo Lookup
-      </h1>
+      <!-- 标题 -->
+      <h1 class="text-lg font-semibold mb-4 text-center">Forvo Lookup</h1>
 
-      <div class="mb-3">
-        <label
-          for="extensionLangSelect"
-          data-i18n="extensionLanguageLabel"
-          class="block text-sm font-medium text-gray-700 mb-1"
-        >
-          插件语言
-        </label>
-        <select
-          id="extensionLangSelect"
-          class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-        ></select>
-      </div>
-
-      <div class="mb-4">
-        <label
-          for="forvoPageLangSelect"
-          data-i18n="forvoPageLanguageLabel"
-          class="block text-sm font-medium text-gray-700 mb-1"
-        >
-          Forvo 页面语言
-        </label>
-        <select
-          id="forvoPageLangSelect"
-          class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-        ></select>
-      </div>
-
+      <!-- 设置按钮 -->
       <button
-        id="saveSettingsButton"
-        data-i18n="saveButton"
-        class="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        id="openOptions"
+        class="w-full py-2 bg-blue-600 text-white font-medium rounded-lg shadow hover:bg-blue-700 active:bg-blue-800 transition-colors duration-150"
       >
-        保存
+        ⚙️ Settings
       </button>
+
+      <!-- 提示文字 -->
+      <p class="mt-3 text-xs text-gray-500 text-center">Open plugin settings</p>
     </div>
   </body>
 </html>

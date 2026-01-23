@@ -1,3 +1,5 @@
-import { OptionsPage } from "@/options/modules/optionsManager";
+const btn = document.getElementById("openOptions");
 
-OptionsPage.init();
+btn?.addEventListener("click", () => {
+  chrome.runtime.openOptionsPage();
+});

@@ -1,45 +1,48 @@
-import { SupportedLangCode, ForvoLangCode } from "@/constants/lang";
+import { SupportedLangCode, ForvoLangCode } from "@/constants";
 import {
   getExtensionLanguages,
-  getForvoPageLanguages,
+  getForvoPageLanguageGroups,
   resolveLanguageName,
   LanguageItem,
+  LanguageGroup,
 } from "@/i18n";
 
 import { dom } from "../dom";
 
 /**
- * 填充插件 UI 语言选择下拉框
+ * 填充【插件 UI】语言选择下拉框
  * @param selected 当前选中的插件语言代码
  */
 export function populateExtensionLangSelect(selected: SupportedLangCode) {
   dom.extensionLangSelect.innerHTML = ""; // 清空已有选项
-  const options = createOptions(getExtensionLanguages(), selected); // 生成 option 列表
+  const options = createOptions(getExtensionLanguages(), selected); // 根据语言列表生成 <option> 元素
   options.forEach((opt) => dom.extensionLangSelect.appendChild(opt)); // 插入 DOM
 }
 
 /**
- * 填充 Forvo 页面语言选择下拉框
+ * 填充【Forvo 页面】语言选择下拉框
  * @param selected 当前选中的 Forvo 页面语言代码
  */
 export function populateForvoPageLangSelect(selected: ForvoLangCode) {
   dom.forvoPageLangSelect.innerHTML = ""; // 清空已有选项
-  const options = createOptions(
-    getForvoPageLanguages(), // 获取 Forvo 支持的所有语言
+
+  // 根据语言分组生成 <optgroup>
+  const groups = createOptionGroups(
+    getForvoPageLanguageGroups(),
     selected,
-    (item) => resolveLanguageName(item.code) ?? item.code, // 获取显示文本
+    (item) => resolveLanguageName(item.code) ?? item.code, // Forvo 页面显示语言名，优先使用解析后的名称
   );
-  options.forEach((opt) => dom.forvoPageLangSelect.appendChild(opt)); // 插入 DOM
+
+  groups.forEach((group) => dom.forvoPageLangSelect.appendChild(group)); // 插入到 <select>
 }
 
 /**
- * 通用函数：根据语言列表生成 <option> 元素数组
- *
+ * 根据语言列表生成 <option> 元素数组
  * @template T - LanguageItem 或其子类型
  * @param items 语言列表，每项必须包含 code 和 name
  * @param selected 当前选中的语言代码
- * @param getDisplayName 可选函数，用于返回每个 <option> 的显示文本，默认使用 item.name
- * @returns HTMLOptionElement 数组，可直接 appendChild 到 <select>
+ * @param getDisplayName 可选函数，用于返回每个 `<option>` 的显示文本，默认使用 item.name
+ * @returns HTMLOptionElement 数组
  */
 function createOptions<T extends LanguageItem>(
   items: T[],
@@ -48,9 +51,34 @@ function createOptions<T extends LanguageItem>(
 ): HTMLOptionElement[] {
   return items.map((item) => {
     const option = document.createElement("option");
-    option.value = item.code;
-    option.textContent = getDisplayName(item);
-    option.selected = item.code === selected;
+    option.value = item.code; // 语言代码作为 value
+    option.textContent = getDisplayName(item); // 下拉框中显示的文本
+    option.selected = item.code === selected; // 设置选中状态
     return option;
+  });
+}
+
+/**
+ * 根据语言分组生成 <optgroup> 元素数组
+ * @template T - LanguageItem 或其子类型
+ * @param groups 语言分组数据
+ * @param selected 当前选中的语言代码
+ * @param getDisplayName 返回每个 `<option>` 显示文本的函数
+ * @returns HTMLOptGroupElement 数组
+ */
+function createOptionGroups<T extends LanguageItem>(
+  groups: LanguageGroup[],
+  selected: string,
+  getDisplayName: (item: T) => string = (item) => item.name ?? item.code,
+): HTMLOptGroupElement[] {
+  return groups.map((group) => {
+    const optgroup = document.createElement("optgroup");
+    optgroup.label = group.label; // 分组标题
+
+    // 生成该分组下的 option
+    const options = createOptions(group.items as T[], selected, getDisplayName);
+
+    options.forEach((opt) => optgroup.appendChild(opt));
+    return optgroup;
   });
 }
