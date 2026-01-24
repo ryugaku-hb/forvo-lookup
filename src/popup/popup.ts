@@ -1,3 +1,3 @@
-import { PopupPage } from "./modules/popupManager";
+import { PopupPage } from "./modules/manager";
 
 PopupPage.init();

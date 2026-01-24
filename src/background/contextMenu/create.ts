@@ -1,6 +1,9 @@
 import { SupportedLangCode } from "@/constants";
-import { ContextMenuAction, resolveContextMenuTitle } from "@/i18n";
-import { CONTEXT_MENU_IDS } from "./menuConfig";
+import {
+  CONTEXT_MENU_ACTIONS,
+  ContextMenuAction,
+  resolveContextMenuTitle,
+} from "@/i18n";
 
 /**
  * 创建右键菜单
@@ -9,12 +12,10 @@ import { CONTEXT_MENU_IDS } from "./menuConfig";
 export async function createContextMenus(lang: SupportedLangCode) {
   await chrome.contextMenus.removeAll(); // 先清空已有菜单
 
-  Object.keys(CONTEXT_MENU_IDS).forEach((action) => {
-    const title = resolveContextMenuTitle(lang, action as ContextMenuAction);
-
+  CONTEXT_MENU_ACTIONS.forEach((action) => {
     chrome.contextMenus.create({
-      id: action, // 固定 ID
-      title, // 多语言文案
+      id: action as ContextMenuAction, // 固定 ID
+      title: resolveContextMenuTitle(lang, action), // 多语言文案
       contexts: ["selection"], // 仅选中文字时显示
     });
   });

@@ -1,29 +1,35 @@
 import { SupportedLangCode } from "@/constants";
-import { getExtensionLang } from "./extensionLang";
-import { createContextMenus } from "./menuFactory";
-import { handleContextMenuClick } from "./menuHandler";
-import { registerStorageListeners } from "./storageListener";
+import { storage } from "@/shared";
+
+import { createContextMenus } from "./create";
+import { handleContextMenuClick } from "./handler";
+import { registerStorageListeners } from "./listener";
 
 /**
  * ContextMenuManager 对象
  *
- * 封装插件右键菜单的初始化、刷新逻辑
+ * 封装插件右键菜单的初始化、刷新逻辑。
  */
 export const ContextMenuManager = {
   /**
    * 初始化右键菜单
    */
   async init() {
-    const lang = await getExtensionLang();
-    await this.refresh(lang);
+    const { extensionLang } = await storage.loadOptions();
+    await this.refresh(extensionLang);
+
     // 注册点击事件
     chrome.contextMenus.onClicked.addListener(handleContextMenuClick);
+
     // 注册 Storage 监听器，语言变化时刷新菜单
-    registerStorageListeners();
+    registerStorageListeners((newLang) => {
+      this.refresh(newLang);
+    });
   },
+
   /**
    * 刷新右键菜单
-   * @param lang 当前插件语言
+   * @param lang 当前插件语言（SupportedLangCode）
    */
   async refresh(lang: SupportedLangCode) {
     await chrome.contextMenus.removeAll();

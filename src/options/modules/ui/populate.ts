@@ -10,18 +10,22 @@ import {
 import { dom } from "../dom";
 
 /**
- * 填充【插件 UI】语言选择下拉框
- * @param selected 当前选中的插件语言代码
+ * 填充【插件 UI】语言选择下拉框。
+ *
+ * @param selected 当前选中的插件语言代码（SupportedLangCode）
  */
 export function populateExtensionLangSelect(selected: SupportedLangCode) {
   dom.extensionLangSelect.innerHTML = ""; // 清空已有选项
+
   const options = createOptions(getExtensionLanguages(), selected); // 根据语言列表生成 <option> 元素
+
   options.forEach((opt) => dom.extensionLangSelect.appendChild(opt)); // 插入 DOM
 }
 
 /**
- * 填充【Forvo 页面】语言选择下拉框
- * @param selected 当前选中的 Forvo 页面语言代码
+ * 填充【Forvo 页面】语言选择下拉框。
+ *
+ * @param selected 当前选中的 Forvo 页面语言代码（ForvoLangCode）
  */
 export function populateForvoPageLangSelect(selected: ForvoLangCode) {
   dom.forvoPageLangSelect.innerHTML = ""; // 清空已有选项
@@ -37,16 +41,17 @@ export function populateForvoPageLangSelect(selected: ForvoLangCode) {
 }
 
 /**
- * 根据语言列表生成 <option> 元素数组
+ * 根据语言列表生成 <option> 元素数组。
+ *
  * @template T - LanguageItem 或其子类型
- * @param items 语言列表，每项必须包含 code 和 name
- * @param selected 当前选中的语言代码
- * @param getDisplayName 可选函数，用于返回每个 `<option>` 的显示文本，默认使用 item.name
+ * @param items 语言列表（LanguageItem），每项必须包含 code 和 name
+ * @param selected 当前选中的语言代码（SupportedLangCode | ForvoLangCode）
+ * @param getDisplayName 可选函数，用于返回每个 `<option>` 的显示文本
  * @returns HTMLOptionElement 数组
  */
 function createOptions<T extends LanguageItem>(
   items: T[],
-  selected: string,
+  selected: SupportedLangCode | ForvoLangCode,
   getDisplayName: (item: T) => string = (item) => item.name ?? item.code,
 ): HTMLOptionElement[] {
   return items.map((item) => {
@@ -59,16 +64,17 @@ function createOptions<T extends LanguageItem>(
 }
 
 /**
- * 根据语言分组生成 <optgroup> 元素数组
+ * 根据语言分组生成 <optgroup> 元素数组。
+ *
  * @template T - LanguageItem 或其子类型
  * @param groups 语言分组数据
- * @param selected 当前选中的语言代码
- * @param getDisplayName 返回每个 `<option>` 显示文本的函数
+ * @param selected 当前选中的语言代码（ForvoLangCode）
+ * @param getDisplayName 可选函数，用于返回每个 `<option>` 的显示文本
  * @returns HTMLOptGroupElement 数组
  */
 function createOptionGroups<T extends LanguageItem>(
   groups: LanguageGroup[],
-  selected: string,
+  selected: ForvoLangCode,
   getDisplayName: (item: T) => string = (item) => item.name ?? item.code,
 ): HTMLOptGroupElement[] {
   return groups.map((group) => {

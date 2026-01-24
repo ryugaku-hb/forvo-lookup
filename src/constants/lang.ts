@@ -11,8 +11,9 @@ export const FORVO_AVAILABLE_LANG_CODES = [
   "ro", "ru", "sk", "sr", "sv", "th", "tt", "tr", "uk", "vi", "yue", "zh"
 ] as const;
 
-/** Forvo 网站语言代码类型（字面量联合类型） */
+/** Forvo 网站语言代码类型（由 `FORVO_AVAILABLE_LANG_CODES` 自动推导） */
 export type ForvoLangCode = (typeof FORVO_AVAILABLE_LANG_CODES)[number];
+// [number] 表示 “数组中任意数字索引对应的元素类型”，也就是数组所有元素的联合类型
 
 /** 默认打开 Forvo 网站时使用的语言（子域名） */
 export const DEFAULT_FORVO_LANG: ForvoLangCode = "zh";
@@ -30,8 +31,11 @@ export const EXTENSION_SUPPORTED_LANG_CODES = [
   "th",
   "vi",
 ] as const satisfies readonly ForvoLangCode[];
+// satisfies 操作符，用来验证一个值是否满足某种类型约束，但是不会改变类型本身
+// rsatisfies eadonly ForvoLangCode[]
+// 校验数组内容是否严格属于 ForvoLangCode，保证类型安全
 
-/** 插件支持的语言类型 */
+/** 插件支持的语言类型（由 `EXTENSION_SUPPORTED_LANG_CODES` 自动推导） */
 export type SupportedLangCode = (typeof EXTENSION_SUPPORTED_LANG_CODES)[number];
 
 /** 插件默认语言（用于菜单、Options 页面等 UI 文案） */

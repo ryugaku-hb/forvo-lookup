@@ -1,4 +1,5 @@
-import { storage } from "@/options/modules/storage";
+import { storage } from "@/shared";
+
 import { localizePopupUI } from "./localize";
 
 /**

@@ -2,8 +2,8 @@ import { EXTENSION_SUPPORTED_LANG_CODES, ForvoLangCode } from "@/constants";
 
 /**
  * 单个语言项的数据结构
- * @property {ForvoLangCode} code 语言代码，例如：`en`、`ja`、`fr`
- * @property {string} name 语言显示名称，例如：`English`、`日本語`
+ * @property code 语言代码（ForvoLangCode），如："en"、"ja"、"fr"
+ * @property name 语言显示名称，如："English"、日本語"
  */
 export interface LanguageItem {
   code: ForvoLangCode;
@@ -12,8 +12,8 @@ export interface LanguageItem {
 
 /**
  * 语言分组的数据结构
- * @property {string} label 分组标题
- * @property {LanguageItem[]} items 该分组下包含的语言项列表
+ * @property label 分组标题
+ * @property items 该分组下包含的语言项列表（LanguageItem[]）
  */
 export interface LanguageGroup {
   label: string;
@@ -74,7 +74,17 @@ const OTHER_LANGUAGES: LanguageItem[] = [
 /** Forvo 全部语言 */
 const ALL_LANGUAGES: LanguageItem[] = [...COMMON_LANGUAGES, ...OTHER_LANGUAGES];
 
-/** Forvo 页面下拉菜单用：分组选项 */
+/**
+ * 获取 Forvo 页面下拉菜单可选的语言列表。
+ *
+ * @returns LanguageItem[] 数组，表示 Forvo 全部支持的语言，每项包含：
+ *  - code：语言代码，如："en"、"ja"
+ *  - name：语言名称，如："English"、"日本語"
+ *
+ * @example
+ * const langs = getForvoPageLanguages();
+ * // => [{ code: "en", name: "English" }, { code: "ja", name: "日本語" }, ...]
+ */
 export function getForvoPageLanguageGroups(): LanguageGroup[] {
   return [
     {
@@ -93,16 +103,33 @@ export function getForvoPageLanguages(): LanguageItem[] {
   return [...ALL_LANGUAGES]; // ALL_LANGUAGES 是 Forvo 全部语言
 }
 
-/** 插件 UI 下拉菜单用：只包含插件支持语言（Forvo 子集） */
+/**
+ * 获取插件界面下拉菜单可选的语言列表。
+ *
+ * @returns LanguageItem[] 数组，每项包含：
+ *  - code：语言代码，如："en"、"ja"
+ *  - name：语言名称，如："English"、"日本語"
+ *
+ * @example
+ * const langs = getExtensionLanguages();
+ * // => [{ code: "en", name: "English" }, { code: "ja", name: "日本語" }, ...]
+ */
 export function getExtensionLanguages(): LanguageItem[] {
+  // 遍历插件支持的语言列表，每个元素是语言代码（code），如 "en"、"ja"
+  // .map((element, index, array) => {})
+  // 对数组中每个元素执行一个函数，把函数返回值组成一个新的数组返回
   return EXTENSION_SUPPORTED_LANG_CODES.map((code) => {
-    const item = ALL_LANGUAGES.find((i) => i.code === code);
-    return item ?? { code, name: code }; // 如果没找到名称就用 code
+    // 在 ALL_LANGUAGES 中查找对应语言对象（LanguageItem）
+    // .find((element, index, array) => {})
+    // 用于查找第一个匹配元素，回调函数返回 true 表示匹配，如果遍历完都没找到则返回 undefined
+    const found = ALL_LANGUAGES.find((item) => item.code === code);
+    return found ?? { code, name: code }; // 如果没找到名称就用 code
   });
 }
 
 /**
- * 根据语言代码解析语言名称
+ * 根据语言代码解析语言名称。
+ *
  * @param code 语言代码
  * @returns 语言名称，如果找不到返回 null
  */

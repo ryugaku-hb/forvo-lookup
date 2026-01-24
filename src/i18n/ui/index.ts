@@ -22,9 +22,7 @@ export type UIStringsOptions = typeof optionsEn;
 /** Popup 页 UI 文案类型 */
 export type UIStringsPopup = typeof popupEn;
 
-/**
- * Options 页语言映射
- */
+/** Options 页语言映射 */
 const OPTIONS_UI_MAP: Partial<Record<SupportedLangCode, UIStringsOptions>> = {
   en: optionsEn,
   ja: optionsJa,
@@ -45,9 +43,10 @@ const POPUP_UI_MAP: Partial<Record<SupportedLangCode, UIStringsPopup>> = {
 };
 
 /**
- * 获取 Options 页文案
- * @param lang 插件 UI 语言
- * @returns 对应语言的 UI 文案，如果未找到则返回默认语言
+ * 获取 Options 页文案。
+ * 
+ * @param lang 插件 UI 语言（SupportedLangCode）
+ * @returns 对应语言的 UI 文案，如果未找到，则返回默认语言
  */
 export function resolveOptionsUIStrings(
   lang: SupportedLangCode,

@@ -3,24 +3,31 @@ import {
   DEFAULT_FORVO_LANG,
   STORAGE_KEYS,
 } from "@/constants";
+
 import type { ExtensionOptions } from "./types";
 
 /**
- * 封装 Chrome Storage API，支持 async/await
- *
- * 目的：
- * - 简化 chrome.storage 的使用
- * - 提供默认值处理
- * - 让调用方可以直接使用 await，而不需要回调
+ * Chrome Storage 封装工具
  */
 export const storage = {
   /**
-   * 加载插件设置
-   * @returns 当前插件设置（ExtensionOptions），如果未设置则使用默认值
+   * 从 Chrome Storage 加载插件设置。
+   *
+   * 如果 Chrome Storage 中没有对应值，会使用默认值。
+   *
+   * @returns 当前插件设置对象（ExtensionOptions）
+   *
+   * @example
+   * const options = await storage.loadOptions();
+   * console.log(options.extensionLang, options.forvoPageLang);
+   *
+   * @example
+   * // 快速获取单个字段
+   * const { extensionLang } = await storage.loadOptions();
+   * const { forvoPageLang } = await storage.loadOptions();
    */
   async loadOptions(): Promise<ExtensionOptions> {
-    // chrome.storage.local.get(keys)
-    // 返回值是一个对象 { [key: string]: any }，包含你指定的 key
+    // chrome.storage.local.get(keys): Promise<{[key: string]: any;}>
     const result = await chrome.storage.local.get([
       STORAGE_KEYS.EXTENSION_LANG,
       STORAGE_KEYS.FORVO_PAGE_LANG,
@@ -36,12 +43,14 @@ export const storage = {
   },
 
   /**
-   * 保存插件设置
-   * @param options 待保存的插件设置对象
+   * 保存插件设置到 Chrome Storage
+   *
+   * @param options 待保存的插件设置对象（ExtensionOptions）
+   *
+   * @example
+   * await storage.saveOptions({ extensionLang: "en", forvoPageLang: "en" });
    */
   async saveOptions(options: ExtensionOptions): Promise<void> {
-    // 使用 chrome.storage.sync.set 保存数据
-    // await 确保保存完成再继续执行
     await chrome.storage.local.set(options);
   },
 };

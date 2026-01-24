@@ -1,3 +1,3 @@
-import { OptionsPage } from "./modules/optionsManager";
+import { OptionsPage } from "./modules/manager";
 
 OptionsPage.init();

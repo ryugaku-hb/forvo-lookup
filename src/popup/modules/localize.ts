@@ -2,12 +2,12 @@ import { SupportedLangCode } from "@/constants";
 import { resolvePopupUIStrings } from "@/i18n";
 
 /**
- * 本地化 Popup 页面文本
+ * 本地化 Popup 页面文本。
  *
  * 遍历页面中所有带 `data-i18n` 属性的元素，
  * 将其文本内容替换为指定语言的文案。
  *
- * @param lang - (SupportedLangCode) 插件界面语言代码
+ * @param lang 插件界面语言代码（SupportedLangCode）
  */
 export function localizePopupUI(lang: SupportedLangCode) {
   // 根据语言代码获取对应的 Popup 页面文案对象
