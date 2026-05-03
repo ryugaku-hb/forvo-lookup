@@ -1,62 +1,58 @@
-import { ExtensionOptions, storage } from "@/shared";
+import { ExtensionOptions } from "@/features/options";
+import { optionsStorage } from "@/features/options";
 
-import { bindEvents } from "./events";
-import { localizeOptionsUI } from "./ui/localize";
+import { applyOptionsUILocalization } from "../ui/localize";
 import {
-  populateExtensionLangSelect,
-  populateForvoPageLangSelect,
-} from "./ui/populate";
+  renderExtensionLangSelect,
+  renderForvoPageLangSelect,
+} from "../ui/populate";
+import { bindEvents } from "./events";
 
 /**
- * Options 页管理对象。
- *
- * 封装了插件设置页的初始化、UI 更新和保存逻辑。
+ * Options 页面管理对象
  */
-export const OptionsPage = {
-  /** 当前插件设置状态 */
-  options: {} as ExtensionOptions, // 内部状态，保存当前插件设置，避免每次都从 Storage 读取
+class OptionsPageManager {
+  /**
+   * 初始化 Options 页面
+   *
+   * 执行以下流程：
+   * 1. 从 Chrome Storage 加载已保存的配置（若无则使用默认值）
+   * 2. 根据配置刷新页面 UI（下拉框、文案等）
+   * 3. 绑定用户交互事件（下拉框变化、保存按钮点击等）
+   */
+  async init(): Promise<void> {
+    try {
+      // 加载配置
+      const options = await optionsStorage.loadOptions();
+      // 刷新 UI
+      this.refreshUI(options);
+      // 绑定事件
+      bindEvents();
+    } catch (error) {
+      console.error("Options 页面初始化失败:", error);
+      throw new Error("加载设置失败，请刷新页面重试。");
+    }
+  }
 
   /**
-   * 初始化 Options 页。
+   * 刷新 Options 页面 UI
    *
-   * 1. 从 Chrome Storage 加载已保存的插件设置（如果没有则使用默认值）
-   * 2. 更新页面 UI（下拉框和文本）
-   * 3. 绑定用户操作事件（下拉框变化、保存按钮点击等）
+   * 根据当前配置更新：
+   * - 插件界面语言下拉框
+   * - Forvo 页面语言下拉框
+   * - 页面文案本地化
    */
-  async init() {
-    this.options = await storage.loadOptions(); // 加载已保存设置
+  refreshUI(options: ExtensionOptions): void {
+    renderForvoPageLangSelect(options.forvoPageLangCode);
+    renderExtensionLangSelect(options.extensionLangCode);
+    applyOptionsUILocalization(options.extensionLangCode);
+  }
+}
 
-    this.refreshUI(); // 更新页面 UI
-    bindEvents(); // 绑定事件
-  },
-
-  /**
-   * 刷新 Options 页 UI。
-   *
-   * - 填充插件语言下拉框
-   * - 填充 Forvo 页面语言下拉框
-   * - 根据插件语言更新页面文案
-   */
-  refreshUI() {
-    populateExtensionLangSelect(this.options.extensionLang); // 填充插件 UI 语言下拉框
-    populateForvoPageLangSelect(this.options.forvoPageLang); // 填充 Forvo 页面语言下拉框
-
-    localizeOptionsUI(this.options.extensionLang); // 根据插件语言应用页面文案
-  },
-
-  /**
-   * 保存插件设置。
-   *
-   * 1. 更新内部状态
-   * 2. 保存到 Chrome Storage
-   * 3. 刷新页面 UI，使页面与最新设置保持一致
-   *
-   * @param options - 用户选择的新设置
-   */
-  async save(options: ExtensionOptions) {
-    this.options = options; // 更新状态
-    await storage.saveOptions(options); // 保存到 Storage
-
-    this.refreshUI(); // 刷新 UI
-  },
-};
+/**
+ * Options 页面管理器实例
+ *
+ * 作为页面级别的入口对象，
+ * 在 Options 页面生命周期内共享同一实例。
+ */
+export const optionsPageManager = new OptionsPageManager();

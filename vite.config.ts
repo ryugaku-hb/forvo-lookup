@@ -1,47 +1,136 @@
-import { defineConfig } from "vite"; // Vite 提供的函数，用于获得类型提示和更好的 IDE 支持
+import tailwindcss from "@tailwindcss/vite"; // Tailwind CSS 支持
 import { resolve } from "path"; // Node.js 内置模块，用于处理路径
+import { defineConfig } from "vite"; // Vite 提供的函数，用于获得类型提示和更好的 IDE 支持
 import { createHtmlPlugin } from "vite-plugin-html"; // 插件，用于处理 HTML 文件
-import tailwindcss from "@tailwindcss/vite";
 
 // 导出 Vite 的配置对象
 export default defineConfig({
-  root: "src", // 设置项目的源代码根目录为 src，默认值是项目根目录，即 process.cwd()
-  // 构建选项
-  build: {
-    outDir: "../dist", // 指定输出路径（相对于 root）
-    emptyOutDir: true, // 构建前清空输出目录
-    sourcemap: false, // 构建后生成 source map 文件，便于调试
-    target: "es2020", // 最终软件包的浏览器兼容性目标，支持 ES2020 特性
+  /**
+   * 项目根目录设置
+   * 将源代码根目录设置为 src 文件夹
+   */
+  root: "src",
 
-    // 自定义底层的 Rollup 打包配置
+  /**
+   * 公共资源目录
+   * 指定公共资源文件（如 manifest.json、图标等）的存放目录
+   * 相对于 root 指定的目录
+   */
+  publicDir: "../public",
+
+  /**
+   * 构建配置
+   * 定义输出目录、清理策略和源码映射等构建相关选项
+   */
+  build: {
+    /**
+     * 输出目录
+     * 指定构建结果输出到上级目录的 dist 文件夹
+     */
+    outDir: "../dist",
+    /**
+     * 清空输出目录
+     * 每次构建前自动清空输出目录，确保只包含最新的构建文件
+     */
+    emptyOutDir: true,
+    /**
+     * 源码映射
+     * 生产环境下禁用 source map，减小构建体积
+     * 开发环境建议启用以便调试
+     */
+    sourcemap: false,
+    /**
+     * 浏览器兼容性目标
+     * 指定最终打包文件需要兼容的最低浏览器版本
+     * es2020 表示支持 ECMAScript 2020 特性
+     */
+    target: "es2020",
+
+    /**
+     * Rollup 构建选项
+     * 配置多入口文件和输出文件名规则
+     * 这些配置直接传递给底层的 Rollup 打包工具
+     */
     rollupOptions: {
+      /**
+       * 多入口配置
+       * 定义多个构建入口点，适用于 Chrome 扩展的不同部分
+       * - options: 扩展选项页面
+       * - popup: 扩展弹窗界面
+       * - background: 后台脚本（Service Worker）
+       */
       input: {
-        options: resolve(__dirname, "src/options/options.html"), // 选项页面入口
+        // 选项页面入口，从 HTML 文件开始构建
+        options: resolve(__dirname, "src/options/options.html"),
+        // 弹窗页面入口
         popup: resolve(__dirname, "src/popup/popup.html"),
-        background: resolve(__dirname, "src/background/index.ts"), // Service Worker 入口
+        // Service Worker 入口，使用 TypeScript
+        background: resolve(__dirname, "src/background/index.ts"),
       },
+
+      /**
+       * 输出配置
+       * 自定义输出文件的命名规则，便于管理和识别不同模块
+       * 支持 [name]、[hash]、[extname] 等占位符
+       */
       output: {
+        /**
+         * 入口文件命名规则
+         * 根据入口名称自定义 JavaScript 入口文件的输出路径
+         * @param {Object} chunk - 当前构建块的信息对象
+         * @returns {string} 返回文件路径字符串
+         */
         entryFileNames(chunk) {
-          if (chunk.name === "options") return "options/options.js"; // 选项页面 JS 输出路径
+          // 选项页面 JS 输出路径，保持层级结构
+          if (chunk.name === "options") return "options/options.js";
+          // 弹窗页面 JS 输出路径
           if (chunk.name === "popup") return "popup/popup.js";
-          if (chunk.name === "background") return "background/index.js"; // Service Worker JS 输出路径
-          return "assets/[name]-[hash].js"; // 其他资源使用哈希命名
+          // Service Worker JS 输出路径
+          if (chunk.name === "background") return "background/index.js";
+          // 其他资源使用哈希命名，防止缓存问题
+          return "assets/[name]-[hash].js";
         },
+        /**
+         * 静态资源命名规则
+         * 定义 CSS、图片等静态资源的输出路径
+         * 使用哈希值防止浏览器缓存旧版本
+         */
         assetFileNames: "assets/[name]-[hash][extname]",
       },
     },
   },
+
+  /**
+   * 路径解析配置
+   * 配置模块路径别名，简化长路径引用，提高开发效率
+   */
   resolve: {
-    // 路径别名配置
+    /**
+     * 路径别名映射
+     * 将常用路径映射为简短的别名，避免相对路径的复杂嵌套
+     * 在代码中可以通过 @/components/ComponentName 的形式引用 src/components/ComponentName
+     */
     alias: {
-      "@": resolve(__dirname, "src"), // @ 代表 src 目录，便于导入
+      "@": resolve(__dirname, "src"),
     },
   },
-  // 插件配置
+
+  /**
+   * 插件配置数组
+   * 定义项目所需的构建插件
+   */
   plugins: [
+    /**
+     * HTML 插件配置
+     * 处理 HTML 文件，包括压缩等功能
+     */
     createHtmlPlugin({
-      minify: true, // 压缩 HTML 文件
+      minify: true,
     }),
+    /**
+     * Tailwind CSS 插件
+     * 集成 Tailwind CSS 框架，提供实用优先的 CSS 类名
+     */
     tailwindcss(),
   ],
 });

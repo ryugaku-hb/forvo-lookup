@@ -1,3 +1,3 @@
-import { ContextMenuManager } from "./contextMenu/manager";
+import { contextMenuManager } from "./context-menu/manager";
 
-ContextMenuManager.init();
+contextMenuManager.init();

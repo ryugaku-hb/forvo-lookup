@@ -1,10 +1,10 @@
-import { ForvoLangCode, SupportedLangCode } from "@/constants";
-import { resolveOptionsUIStrings } from "@/i18n";
-import type { ExtensionOptions } from "@/shared";
-import { storage } from "@/shared";
+import { ExtensionLangCode, ForvoLangCode } from "@/constants";
+import { getOptionsStrings } from "@/features/i18n";
+import type { ExtensionOptions } from "@/features/options";
+import { optionsStorage } from "@/features/options";
 
+import { applyOptionsUILocalization } from "../ui/localize";
 import { dom } from "./dom";
-import { localizeOptionsUI } from "./ui/localize";
 
 /**
  * 绑定 Options 页交互事件
@@ -15,39 +15,30 @@ export function bindEvents() {
 }
 
 /**
- * 处理 UI 语言改变。
+ * 处理 UI 语言改变事件。
  *
  * 当插件 UI 语言选择改变时，立即更新页面文案。
  */
 function handleExtensionLangChange() {
-  const selectedLang = dom.extensionLangSelect.value as SupportedLangCode;
-  localizeOptionsUI(selectedLang);
+  const selectedLang = dom.extensionLangSelect.value as ExtensionLangCode;
+  applyOptionsUILocalization(selectedLang);
 }
 
 /**
- * 处理点击保存按钮。
+ * 处理保存设置按钮点击事件。
  *
- * 点击保存按钮时，将用户设置保存到 Chrome Storage。
+ * 点击保存按钮时，将用户设置保存到 Chrome Storage 并显示成功提示。
  */
 async function handleSaveSettings() {
   const options: ExtensionOptions = {
-    extensionLang: dom.extensionLangSelect.value as SupportedLangCode,
-    forvoPageLang: dom.forvoPageLangSelect.value as ForvoLangCode,
+    extensionLangCode: dom.extensionLangSelect.value as ExtensionLangCode,
+    forvoPageLangCode: dom.forvoPageLangSelect.value as ForvoLangCode,
   };
 
   // 保存到 Chrome Storage
-  await storage.saveOptions(options);
+  await optionsStorage.saveOptions(options);
 
-  // 显示保存成功提示
-  alert(getSaveSuccessMessage(options.extensionLang));
-}
-
-/**
- * 根据指定语言获取“设置已保存”提示文本。
- *
- * @param lang 插件 UI 语言代码
- */
-function getSaveSuccessMessage(lang: SupportedLangCode): string {
-  const { saveSuccessMessage } = resolveOptionsUIStrings(lang);
-  return saveSuccessMessage;
+  // 提示文本
+  const { saveSuccessMessage } = getOptionsStrings(options.extensionLangCode);
+  alert(saveSuccessMessage ?? "设置已保存");
 }

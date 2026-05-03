@@ -1,4 +1,4 @@
-import { storage } from "@/shared";
+import { optionsStorage } from "@/features/options";
 
 import { localizePopupUI } from "./localize";
 
@@ -11,9 +11,9 @@ export const PopupPage = {
    */
   async init() {
     // 获取插件设置（包括 extensionLang 和 forvoPageLang）
-    const options = await storage.loadOptions(); // 复用 Options 的封装
+    const options = await optionsStorage.loadOptions(); // 复用 Options 的封装
     // 使用当前插件语言本地化 Popup 页面
-    localizePopupUI(options.extensionLang);
+    localizePopupUI(options.extensionLangCode);
 
     // 绑定按钮点击事件：打开插件 Options 页面
     const btn = document.getElementById("openOptions");
