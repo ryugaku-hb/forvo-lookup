@@ -1,73 +1,94 @@
 # Forvo Lookup
 
-快速通过右键菜单使用 Forvo 查询单词发音的 Chrome 扩展
+通过右键菜单快速打开 Forvo 发音页面的浏览器扩展。支持从页面中选中文本后快速跳转到 Forvo 搜索或单词详情页，并且提供插件界面语言与 Forvo 页面语言的自定义设置。
 
-## 功能特性
+## 1. 主要功能
 
-- **右键菜单集成**: 选中文本后右键即可快速查询发音
-- **多语言支持**: 支持多种语言的发音查询
-- **国际化界面**: 扩展界面支持多语言显示
-- **自定义设置**: 可在选项页面配置默认语言
+- **右键菜单查询**：选中任意文本后，点击右键菜单即可快速跳转到 Forvo。
+- **两种跳转方式**：支持“搜索页面”和“单词详情页”两种 Forvo 访问方式。
+- **多语言 UI**：扩展本身支持 `en`、`ja`、`zh`、`ko`、`th`、`vi` 等界面语言。
+- **Forvo 页面语言配置**：可以选择要打开的 Forvo 目标语言，例如中文、日文、英文等。
+- **实时语言刷新**：修改界面语言后，右键菜单文案会自动更新。
+- **弹窗与选项页**：扩展图标弹窗支持打开设置页，设置页用于管理语言偏好。
 
-## 安装使用
+## 2. 安装与使用
 
-1. 下载或克隆此仓库
-2. 运行 `npm install` 安装依赖
-3. 运行 `npm run build` 构建扩展
-4. 在 Chrome 中加载 `dist` 文件夹作为解压扩展
+1. 克隆仓库：
+   ```bash
+   git clone https://github.com/ryugaku-hb/forvo-lookup.git
+   cd forvo-lookup
+   ```
+2. 安装依赖：
+   ```bash
+   npm install
+   ```
+3. 构建扩展：
+   ```bash
+   npm run build
+   ```
+4. 在 Chrome/Edge 中加载扩展：
+   - 打开 `chrome://extensions/`
+   - 启用 <kbd>开发者模式</kbd>
+   - 点击 <kbd>加载已解压的扩展程序</kbd>
+   - 选择项目根目录下的 `dist` 文件夹
 
-## 开发
+## 3. 使用说明
 
-### 环境要求
+- 在任意网页中选中一个单词或词组。
+- 右键点击选中的内容。
+- 选择 Forvo 扩展提供的菜单项，自动在新标签页中打开 Forvo 对应页面。
+- 通过扩展图标打开弹窗，可快速进入选项页面修改语言设置。
+
+## 4. 语言支持
+
+- 插件界面语言：`en`, `ja`, `zh`, `ko`, `th`, `vi`
+- Forvo 页面语言：支持 Forvo 官网所有语言子域名，例如 `en`, `ja`, `zh`, `ko`, `th`, `vi` 等。
+
+## 5. 开发
+
+### 5.1. 环境要求
 
 - Node.js 18+
-- npm 或 yarn
+- npm
 
-### 开发命令
+### 5.2. 常用命令
 
 ```bash
-# 安装依赖
 npm install
-
-# 开发模式
 npm run dev
-
-# 构建生产版本
 npm run build
 ```
 
-### 项目结构
+## 6. 目录结构
 
-```
+```text
 src/
-├── background/          # 后台脚本
-├── constants/           # 常量定义
-│   ├── lang.ts         # 语言相关常量
-│   ├── languages.ts    # 语言列表数据
-│   └── storage.ts      # 存储键定义
-├── i18n/               # 国际化
-│   ├── contextMenu/    # 右键菜单文案
-│   ├── languages/      # 语言数据（重定向到constants）
-│   ├── manager.ts      # 国际化管理器
-│   └── ui/             # UI文案
-├── options/            # 选项页面
-├── popup/              # 弹窗页面
-└── shared/             # 共享工具
+├── background/               # Service Worker 与右键菜单逻辑
+│   ├── context-menu/         # 右键菜单创建、点击处理、URL 构建、语言监听
+│   └── index.ts              # 后台入口
+├── constants/                # 语言、动作、存储键等常量定义
+├── features/                 # 国际化与选项配置逻辑
+│   ├── i18n/                 # 插件各页面的国际化文案服务
+│   └── options/              # 选项读写与类型定义
+├── options/                  # 设置页面源码
+└── popup/                    # 扩展图标弹窗源码
+
+public/
+├── manifest.json             # Chrome 扩展清单
+└── icons/                    # 扩展图标
 ```
 
-### 国际化设计
+## 7. 开发者提示
 
-项目采用模块化的国际化设计：
+- `src/background/context-menu/url.ts` 中负责生成 Forvo 目标链接；
+- `src/features/options/storage.ts` 管理插件配置持久化；
+- `src/options/modules/manager.ts` 与 `src/popup/modules/manager.ts` 负责页面初始化与本地化展示；
+- `public/manifest.json` 定义扩展入口、权限和页面配置。
 
-- **常量抽离**: 语言代码、存储键等常量集中管理
-- **文案分组**: 按功能模块（右键菜单、UI页面）分组管理
-- **类型安全**: 使用 TypeScript 确保文案键的类型安全
-- **直接调用**: 通过专用函数直接获取对应模块的国际化文案
+## 8. 贡献
 
-## 贡献
+欢迎提交 Issue 与 Pull Request，感谢你的参与！
 
-欢迎提交 Issue 和 Pull Request！
-
-## 许可证
+## 9. 许可证
 
 MIT License
