@@ -16,7 +16,7 @@ export default defineConfig({
    * 指定公共资源文件（如 manifest.json、图标等）的存放目录
    * 相对于 root 指定的目录
    */
-  publicDir: "../public",
+  publicDir: "public",
 
   /**
    * 构建配置

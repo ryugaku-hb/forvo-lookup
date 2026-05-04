@@ -1,0 +1,72 @@
+{
+  // ==============================
+  // VS Code 调试配置文件
+  // ==============================
+  //
+  // 作用：
+  // - 定义「运行和调试」面板中可用的启动项
+  // - 可用于执行 npm 脚本、Shell 命令等
+  //
+  // 官方文档：
+  // https://code.visualstudio.com/docs/editor/debugging#_launch-configurations
+  //
+  // ==============================
+
+  // 配置文件版本（固定值，不可更改）
+  "version": "0.2.0",
+
+  // 调试配置列表，可以配置多个调试任务
+  "configurations": [
+    {
+      // 调试器类型
+      // node-terminal：在 VS Code 集成终端中执行命令
+      // 注意：此模式不启用 Node 调试协议，因此无法在此处打断点
+      "type": "node-terminal",
+
+      // 在 VS Code「运行和调试」下拉列表中显示的名称
+      "name": "🛠️ 构建项目（常用）",
+
+      // 请求类型
+      // launch: 启动一个新的进程
+      // attach: 附加到已运行的进程
+      "request": "launch",
+
+      // 命令执行的工作目录
+      // ${workspaceFolder} 表示当前打开的项目根目录
+      "cwd": "${workspaceFolder}",
+
+      // 实际要执行的命令
+      // 等价于在终端中手动执行：npm run build
+      "command": "npm run build"
+    },
+
+    {
+      "type": "node-terminal",
+      "name": "🧹 清理 dist",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "rm -rf dist"
+    },
+
+    {
+      "type": "node-terminal",
+      "name": "📦 安装依赖",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "npm install"
+    },
+
+    {
+      "type": "node-terminal",
+      "name": "💣 重置依赖（慎用）",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+
+      // 1. rm -rf node_modules: 强制删除依赖文件夹
+      // 2. rm -rf package-lock.json: 删除锁文件（确保重新解析最新版本）
+      // 3. &&: 只有前面删除成功后，才执行后面的安装
+      // 4. npm install: 全新安装依赖
+      "command": "rm -rf node_modules package-lock.json && npm install"
+    }
+  ]
+}

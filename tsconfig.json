@@ -2,7 +2,6 @@
   "compilerOptions": {
     /* ======================== 基础编译选项 ======================== */
 
-    "target": "ES2020",
     // 编译目标版本：ES2020
     // ✅ 保留现代 JavaScript 特性：
     //   - async/await 异步编程
@@ -13,22 +12,22 @@
     //   - String.matchAll 方法
     // ❌ 不会降级到 ES5 的冗长兼容代码
     // 💡 与 Vite 的默认配置保持一致，确保构建性能
+    "target": "ES2020",
 
-    "module": "ESNext",
     // 模块系统：ESNext (原生 ES Modules)
     // - 保持 import/export 语法不变
     // - 与现代构建工具 (Vite/Rollup/Webpack) 完美兼容
     // - 支持浏览器原生 <script type="module">
     // - 与 Vite 的原生 ESM 支持无缝对接
+    "module": "ESNext",
 
-    "moduleResolution": "bundler",
     // 模块解析策略：打包器模式
     // - 支持 package.json 中的 "exports" 和 "imports" 字段
     // - 支持路径别名 (paths) 配置
     // - 文件扩展名可选（无需强制添加 .js/.ts）
     // - 与构建工具行为保持一致
+    "moduleResolution": "bundler",
 
-    "lib": ["ES2020", "DOM"],
     // 类型库声明：ES2020 + DOM API
     // ES2020 包含：
     //   - Promise, async/await
@@ -40,11 +39,11 @@
     //   - fetch, addEventListener 等浏览器 API
     //   - Web Storage, Web Workers 等现代 Web API
     // 💡 根据项目需求可额外添加 "DOM.Iterable" 等
+    "lib": ["ES2020", "DOM"],
 
     /* ======================== 路径映射 ======================== */
 
     "paths": {
-      "@/*": ["./src/*"]
       // 路径别名配置，避免 ../../ 的深层引用
       // 🎯 Chrome 扩展开发最佳实践：
       //   - @/background → src/background/
@@ -52,26 +51,26 @@
       //   - @/options → src/options/
       //   - @/shared → src/shared/
       // 💡 需要与 Vite 配置中的 resolve.alias 保持一致
+      "@/*": ["./src/*"]
     },
 
     /* ======================== 输出控制 ======================== */
 
-    "rootDir": "src",
     // 源代码根目录
     // TypeScript 6+ 推荐显式指定，提高配置清晰度
+    "rootDir": "src",
 
-    "outDir": "dist",
     // 编译输出目录
     // ⚠️ 在 Vite 构建流程中此配置被忽略
+    "outDir": "dist",
 
-    "noEmit": true,
     // 禁止编译器输出文件
     // 交由 Vite 进行最终打包构建
     // 保持开发时的快速热重载体验
+    "noEmit": true,
 
     /* ======================== 类型声明 ======================== */
 
-    "types": ["chrome", "node"],
     // 全局类型声明
     // "chrome": 引入 Chrome 扩展 API 类型定义
     //   - chrome.tabs, chrome.runtime, chrome.storage 等
@@ -81,47 +80,48 @@
     //   - path, fs, process 等模块类型
     //   - __dirname, require 等全局变量
     // 📦 安装方式：npm install --save-dev @types/chrome @types/node
+    "types": ["chrome", "node"],
 
     /* ======================== 严格类型检查 ======================== */
 
-    "strict": true,
     // 🔥 启用所有严格模式检查
     // 包括：noImplicitAny, strictNullChecks, strictFunctionTypes 等
+    "strict": true,
 
     /* ======================== 模块和解析选项 ======================== */
-    "esModuleInterop": true,
+
     // 启用 ES 模块互操作性
     // 允许使用 default 导入 CommonJS 模块
     // 解决 import x = require('x') 的兼容性问题
+    "esModuleInterop": true,
 
-    "skipLibCheck": true,
     // 跳过第三方库的类型检查
     // 显著提升编译速度，避免类型冲突
+    "skipLibCheck": true,
 
-    "forceConsistentCasingInFileNames": true,
     // 强制文件名大小写一致性
     // 避免在不同操作系统间产生路径问题
+    "forceConsistentCasingInFileNames": true,
 
-    "isolatedModules": true,
     // 独立模块编译模式
     // 确保每个文件都可以被单独编译
     // 与 Vite/esbuild 构建工具完美配合
+    "isolatedModules": true,
 
-    "resolveJsonModule": true
     // 启用 JSON 模块导入
     // 允许使用 import config from './config.json'
+    "resolveJsonModule": true
   },
   /* ======================== 文件包含排除 ======================== */
+
   "include": [
-    "src/**/*"
-    // 包含 src 目录下的所有文件
+    // 包含 src 目录下的所有文件，
     // ** 表示递归包含子目录
+    "src/**/*"
   ],
 
   "exclude": [
-    "node_modules",
-    // 排除依赖包目录
-    "dist"
-    // 排除构建输出目录
+    "node_modules", // 排除依赖包目录
+    "dist" // 排除构建输出目录
   ]
 }

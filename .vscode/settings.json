@@ -1,0 +1,43 @@
+{
+  // --- Markdown 配置 ---
+
+  // 定义在 Markdown 文件中切换列表样式时支持的标记符
+  // 当你使用快捷键切换列表类型时，可以在 "-", "*", "+", "1.", "1)" 之间循环切换
+  "markdown.extension.list.toggle.candidate-markers": [
+    "-",
+    "*",
+    "+",
+    "1.",
+    "1)"
+  ],
+
+  // 自动生成目录（TOC）时的标题层级范围
+  // 语法："起始层级..结束层级"
+  // "2..6" 表示：只抓取 h2 到 h6 级别的标题生成目录，忽略 h1（通常 h1 是文章大标题）
+  "markdown.extension.toc.levels": "2..6",
+
+  // 配置 Markdown Preview Enhanced 插件的数学公式渲染方式
+  // "None" 表示禁用数学公式渲染
+  "markdown-preview-enhanced.mathRenderingOption": "None",
+
+  // --- 编辑器视觉与格式化配置 ---
+
+  // 控制空白字符（空格、Tab、换行符）的显示规则
+  // "all"     : 显示所有空白字符（有助于发现多余的空格）
+  // "boundary": 只显示行首和行尾的空白
+  // "none"    : 完全不显示
+  "editor.renderWhitespace": "all",
+
+  // 针对 HTML 文件的语言特定配置
+  "[html]": {
+    // 指定 HTML 文件的默认格式化工具
+    // "esbenp.prettier-vscode" 是 Prettier 插件的官方 ID
+    // 这意味着当你格式化 HTML 文件时，VS Code 会优先使用 Prettier 而不是内置格式化器
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  // 全局 Tab 缩进设置
+  // 设置按下 Tab 键或自动缩进时的宽度为 2 个空格
+  // 这是现代前端开发（React/Vue/Node）的标准缩进风格
+  "editor.tabSize": 2
+}
