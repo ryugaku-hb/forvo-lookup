@@ -1,36 +1,39 @@
 import { ForvoLangCode } from "./forvo-langs";
 
 /**
- * 单个语言项的数据结构 \
- * 定义了语言代码和显示名称的配对关系 \
- * 主要用于 UI 下拉菜单等组件的渲染数据
+ * 单个语言项的数据结构。
+ * 
+ * 定义了语言代码和显示名称的配对关系，
+ * 主要用于 UI 下拉菜单等组件的渲染数据。
  */
 export interface LanguageItem {
   /**
    * 语言代码，遵循 Forvo 的标准格式，
-   * 如：`"en"`、`"ja"`、`"fr"`
+   * 如：`"en"`、`"ja"`、`"fr"`。
    */
   code: ForvoLangCode;
   /**
-   * 语言的本地化显示名称，如：`"English"`、`"日本語"`
+   * 语言的本地化显示名称，如：`"English"`、`"日本語"`。
    */
   name: string;
 }
 
 /**
- * 语言分组的数据结构 \
- * 用于组织和展示分组的语言选项
+ * 语言分组的数据结构。
+ * 
+ * 用于组织和展示分组的语言选项。
  */
 export interface LanguageGroup {
-  /** 分组的标签或标题 */
+  /** 分组的标签或标题。 */
   label: string;
-  /** 该分组下包含的语言项列表 */
+  /** 该分组下包含的语言项列表。 */
   items: LanguageItem[];
 }
 
 /**
- * 常用语言列表 \
- * 包含使用频率较高的主要语言
+ * 常用语言列表。
+ * 
+ * 包含使用频率较高的主要语言。
  */
 export const COMMON_LANGUAGES: LanguageItem[] = [
   { code: "de", name: "Deutsch" },
@@ -48,8 +51,9 @@ export const COMMON_LANGUAGES: LanguageItem[] = [
 ] as const;
 
 /**
- * 其他语言列表 \
- * 包含除常用语言外的更多语言选项
+ * 其他语言列表。
+ * 
+ * 包含除常用语言外的更多语言选项。
  */
 export const OTHER_LANGUAGES: LanguageItem[] = [
   { code: "ar", name: "العربية" },
@@ -86,8 +90,9 @@ export const OTHER_LANGUAGES: LanguageItem[] = [
 ] as const;
 
 /**
- * Forvo 支持的全部语言列表 \
- * 通过合并常用语言和其他语言构成完整列表
+ * Forvo 支持的全部语言列表。
+ * 
+ * 通过合并常用语言和其他语言构成完整列表。
  */
 export const ALL_LANGUAGES: readonly LanguageItem[] = [
   ...COMMON_LANGUAGES,

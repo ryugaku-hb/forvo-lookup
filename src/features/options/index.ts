@@ -1,5 +1,5 @@
 /**
- * Options 功能模块统一入口
+ * Options 功能模块统一入口。
  *
  * 该文件负责收敛本模块的对外公共接口。
  * 外部模块（如 background, popup, options 页面）应仅通过此文件引入功能，

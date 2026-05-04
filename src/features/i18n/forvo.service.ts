@@ -8,15 +8,15 @@ import {
 } from "@/constants/language-items";
 
 /**
- * Forvo 页面语言服务
+ * Forvo 页面语言服务。
  *
- * 提供 Forvo 页面相关语言数据的操作方法
+ * 提供 Forvo 页面相关语言数据的操作方法。
  */
 export class ForvoLanguageService {
   /**
-   * 获取 Forvo 页面下拉菜单可选的语言分组列表
+   * 获取 Forvo 页面下拉菜单可选的语言分组列表。
    *
-   * 将所有语言分为 "常用语言" 和 "其他语言" 两组，便于 UI 组件渲染
+   * 将所有语言分为 "常用语言" 和 "其他语言" 两组，便于 UI 组件渲染。
    *
    * @returns 语言分组数组。
    * 每个分组包含分组标签 `label` 和语言项列表 `items` (类型为 `LanguageItem[]`)

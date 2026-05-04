@@ -18,7 +18,7 @@ interface OptionsStrings {
 }
 
 /**
- * 选项页 UI 文案映射表
+ * 选项页 UI 文案映射表。
  *
  * 结构说明：
  * - Key: 插件界面语言代码（ExtensionLangCode）
@@ -35,9 +35,10 @@ const OPTIONS_STRINGS_MAP: Partial<Record<ExtensionLangCode, OptionsStrings>> =
   };
 
 /**
- * 获取指定语言的选项页 UI 文案
- * @param lang - 语言代码，默认为 `DEFAULT_EXTENSION_LANG_CODE`
- * @returns 该语言下的选项页文案对象，如果未找到则返回空对象
+ * 获取指定语言的选项页 UI 文案。
+ * 
+ * @param lang - 语言代码，默认为 `DEFAULT_EXTENSION_LANG_CODE`。
+ * @returns 该语言下的选项页文案对象，如果未找到则返回空对象。
  *
  * @example
  * const strings = getOptionsStrings("en");

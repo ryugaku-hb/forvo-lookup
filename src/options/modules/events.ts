@@ -7,7 +7,7 @@ import { applyOptionsUILocalization } from "../ui/localize";
 import { dom } from "./dom";
 
 /**
- * 绑定 Options 页交互事件
+ * 绑定 Options 页交互事件。
  */
 export function bindEvents() {
   dom.extensionLangSelect.addEventListener("change", handleExtensionLangChange);

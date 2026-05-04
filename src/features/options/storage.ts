@@ -7,14 +7,14 @@ import {
 import type { ExtensionOptions } from "./types";
 
 /**
- * 插件设置存储工具
+ * 插件设置存储工具。
  *
  * 专门负责 `ExtensionOptions` 的持久化操作。
  * 封装了 `chrome.storage.local` 的读写逻辑，提供类型安全的配置管理。
  */
 export const optionsStorage = {
   /**
-   * 从 Chrome Storage 加载插件设置
+   * 从 Chrome Storage 加载插件设置。
    *
    * 读取存储中的配置项，若某项不存在则回退到默认值。
    * 这确保了调用方始终获得一个完整的 `ExtensionOptions` 对象，无需处理 `undefined`。
@@ -52,12 +52,13 @@ export const optionsStorage = {
   },
 
   /**
-   * 保存插件设置到 Chrome Storage
+   * 保存插件设置到 Chrome Storage。
    *
    * 将用户的偏好设置持久化。此方法会覆盖现有的配置值。
    *
-   * @param options - 待保存的设置对象
-   * @returns 一个空的 Promise，表示操作完成
+   * @param options - 待保存的设置对象。
+   * @returns 一个空的 Promise，表示操作完成。
+   * 
    * @example
    * await optionsStorage.saveOptions({
    *   extensionLangCode: "ja",

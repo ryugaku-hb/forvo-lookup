@@ -3,11 +3,11 @@ import { optionsStorage } from "@/features/options";
 import { localizePopupUI } from "./localize";
 
 /**
- * Popup 页管理对象
+ * Popup 页管理对象。
  */
 export const PopupPage = {
   /**
-   * 初始化 Popup 页
+   * 初始化 Popup 页。
    */
   async init() {
     // 获取插件设置（包括 extensionLang 和 forvoPageLang）

@@ -9,11 +9,11 @@ import {
 import { bindEvents } from "./events";
 
 /**
- * Options 页面管理对象
+ * Options 页面管理对象。
  */
 class OptionsPageManager {
   /**
-   * 初始化 Options 页面
+   * 初始化 Options 页面。
    *
    * 执行以下流程：
    * 1. 从 Chrome Storage 加载已保存的配置（若无则使用默认值）
@@ -35,7 +35,7 @@ class OptionsPageManager {
   }
 
   /**
-   * 刷新 Options 页面 UI
+   * 刷新 Options 页面 UI。
    *
    * 根据当前配置更新：
    * - 插件界面语言下拉框
@@ -50,7 +50,7 @@ class OptionsPageManager {
 }
 
 /**
- * Options 页面管理器实例
+ * Options 页面管理器实例。
  *
  * 作为页面级别的入口对象，
  * 在 Options 页面生命周期内共享同一实例。

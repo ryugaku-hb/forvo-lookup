@@ -2,9 +2,9 @@ import { EXTENSION_SUPPORTED_LANG_CODES } from "@/constants/extension-langs";
 import { ALL_LANGUAGES, LanguageItem } from "@/constants/language-items";
 
 /**
- * 扩展界面语言服务
+ * 扩展界面语言服务。
  *
- * 提供扩展界面相关语言数据的操作方法
+ * 提供扩展界面相关语言数据的操作方法。
  */
 export class ExtensionLanguageService {
   /**
