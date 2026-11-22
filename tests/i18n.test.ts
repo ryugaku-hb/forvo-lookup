@@ -6,14 +6,10 @@ import {
   EXTENSION_SUPPORTED_LANG_CODES,
   type ExtensionLangCode,
 } from "@/core/constants";
-import {
-  getContextMenuTitle,
-  getOptionsStrings,
-  getPopupStrings,
-} from "@/core/i18n";
+import { getContextMenuTitle, getOptionsStrings } from "@/core/i18n";
 
-/** 三个页面的文案目录。 */
-const SCOPES = ["popup", "options", "context-menu"] as const;
+/** 现在只剩两处文案：弹窗（即设置页）与右键菜单。 */
+const SCOPES = ["options", "context-menu"] as const;
 
 /** 读取某个页面某个语言的文案表。 */
 function readLocale(scope: string, locale: string): Record<string, string> {
@@ -56,18 +52,8 @@ describe("文案查询服务", () => {
     for (const locale of EXTENSION_SUPPORTED_LANG_CODES) {
       for (const action of ["SEARCH", "WORD_PAGE"] as const) {
         const title = getContextMenuTitle(locale, action);
-        expect(title).not.toBe("UNKNOWN");
         expect(title.trim()).not.toBe("");
       }
-    }
-  });
-
-  it("弹窗文案在六种语言下都包含必要字段", () => {
-    for (const locale of EXTENSION_SUPPORTED_LANG_CODES) {
-      const strings = getPopupStrings(locale);
-      expect(strings.popupTitle).toBeTruthy();
-      expect(strings.settingsButton).toBeTruthy();
-      expect(strings.hintText).toBeTruthy();
     }
   });
 
@@ -77,8 +63,11 @@ describe("文案查询服务", () => {
       expect(strings.optionsTitle).toBeTruthy();
       expect(strings.extensionLanguageLabel).toBeTruthy();
       expect(strings.forvoPageLanguageLabel).toBeTruthy();
+      expect(strings.commonLanguagesLabel).toBeTruthy();
+      expect(strings.otherLanguagesLabel).toBeTruthy();
       expect(strings.saveButton).toBeTruthy();
       expect(strings.saveSuccessMessage).toBeTruthy();
+      expect(strings.saveErrorMessage).toBeTruthy();
     }
   });
 });

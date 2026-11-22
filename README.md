@@ -9,7 +9,7 @@
 - **多语言 UI**：扩展本身支持 `en`、`ja`、`zh`、`ko`、`th`、`vi` 等界面语言。
 - **Forvo 页面语言配置**：可以选择要打开的 Forvo 目标语言，例如中文、日文、英文等。
 - **实时语言刷新**：修改界面语言后，右键菜单文案会自动更新。
-- **弹窗与选项页**：扩展图标弹窗支持打开设置页，设置页用于管理语言偏好。
+- **弹窗即设置页**：点扩展图标打开弹窗，直接改界面语言与 Forvo 页面语言并保存。
 
 ## 2. 安装与使用
 
@@ -37,7 +37,7 @@
 - 在任意网页中选中一个单词或词组。
 - 右键点击选中的内容。
 - 选择 Forvo 扩展提供的菜单项，自动在新标签页中打开 Forvo 对应页面。
-- 通过扩展图标打开弹窗，可快速进入选项页面修改语言设置。
+- 通过扩展图标打开弹窗，直接修改界面语言与 Forvo 页面语言，点「保存设置」生效。
 
 ## 4. 语言支持
 
@@ -84,7 +84,7 @@ npm run build
 | -------------------------- | ----------------------------------------------------------- |
 | `context-menu-url.test.ts` | Forvo URL 拼接：主域名/子域名、路径、URL 编码、非法参数抛错 |
 | `options-storage.test.ts`  | 设置读取默认值、已存值回读、写入键名、写入失败抛错          |
-| `i18n.test.ts`             | 三处文案的六语言文件齐全、键集合一致、值非空、查询服务可用  |
+| `i18n.test.ts`             | 两处文案的六语言文件齐全、键集合一致、值非空、查询服务可用  |
 | `constants.test.ts`        | 菜单动作与 ID 双向映射、语言代码守卫、存储键守卫            |
 
 UI 层（DOM 渲染、点击交互）暂未纳入自动测试，仍靠手动加载扩展验证。
@@ -117,13 +117,12 @@ src/
 │   ├── i18n/
 │   │   ├── dictionaries.ts   # 18 份 JSON 文案的索引与取值函数
 │   │   ├── languages.ts      # 下拉框语言项与分组
-│   │   └── locales/          # popup / options / context-menu × 六语言 JSON
+│   │   └── locales/          # options / context-menu × 六语言 JSON
 │   └── settings/             # 设置读写与类型定义（不含设置页 UI）
 ├── shared/                   # 页面与后台共用的小工具
 │   ├── storage-watch.ts      # 监听单个 storage 键变化
 │   └── dom-i18n.ts           # 把文案写进 [data-i18n] 元素
-├── options/                  # 设置页：入口、页面逻辑、DOM、下拉框渲染
-├── popup/                    # 弹窗：入口与页面逻辑
+├── popup/                    # 弹窗即设置页（dom / selects / page）
 └── public/                   # 原样复制进 dist 的静态资源
     ├── manifest.json         # Chrome 扩展清单（version 为占位 0.0.0，构建时覆盖）
     └── icons/                # 16 / 32 / 48 / 128 px 图标
@@ -139,7 +138,7 @@ vite.config.ts                # 三入口构建 + 版本注入 + @ 别名
 - 新增/修改文案：只改 `src/core/i18n/locales/<scope>/<lang>.json`，`dictionaries.ts` 已把六种语言聚合成类型安全的索引，键集合不一致会被 `i18n.test.ts` 拦住；
 - 改 Forvo 链接规则：`src/background/context-menu/url.ts`，配套测试在 `tests/context-menu-url.test.ts`；
 - 改设置持久化：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`；
-- 页面初始化：`src/options/options.page.ts` 与 `src/popup/popup.page.ts`，两者共用 `shared/dom-i18n.ts` 与 `shared/storage-watch.ts`，不要再各写一份；
+- 页面初始化：`src/popup/popup.page.ts` 同时管主视图与设置视图，文案写入用 `shared/dom-i18n.ts`、storage 监听用 `shared/storage-watch.ts`，不要再各写一份；
 - `src/public/manifest.json` 定义扩展入口、权限和页面配置。
 
 ## 8. 贡献

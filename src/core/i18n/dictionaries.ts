@@ -16,17 +16,8 @@ import optionsKo from "./locales/options/ko.json";
 import optionsTh from "./locales/options/th.json";
 import optionsVi from "./locales/options/vi.json";
 import optionsZh from "./locales/options/zh.json";
-import popupEn from "./locales/popup/en.json";
-import popupJa from "./locales/popup/ja.json";
-import popupKo from "./locales/popup/ko.json";
-import popupTh from "./locales/popup/th.json";
-import popupVi from "./locales/popup/vi.json";
-import popupZh from "./locales/popup/zh.json";
 
-/** 弹窗文案，键集合取自默认语言文件。 */
-export type PopupStrings = typeof popupEn;
-
-/** 设置页文案，键集合取自默认语言文件。 */
+/** 设置页（弹窗）文案，键集合取自默认语言文件。 */
 export type OptionsStrings = typeof optionsEn;
 
 /** 六种界面语言的菜单标题。 */
@@ -42,15 +33,6 @@ const CONTEXT_MENU_TITLES: Record<
   zh: contextMenuZh,
 };
 
-const POPUP_STRINGS: Record<ExtensionLangCode, PopupStrings> = {
-  en: popupEn,
-  ja: popupJa,
-  ko: popupKo,
-  th: popupTh,
-  vi: popupVi,
-  zh: popupZh,
-};
-
 const OPTIONS_STRINGS: Record<ExtensionLangCode, OptionsStrings> = {
   en: optionsEn,
   ja: optionsJa,
@@ -59,18 +41,6 @@ const OPTIONS_STRINGS: Record<ExtensionLangCode, OptionsStrings> = {
   vi: optionsVi,
   zh: optionsZh,
 };
-
-/**
- * 取弹窗文案。
- *
- * @example
- * getPopupStrings("ja").settingsButton;
- */
-export function getPopupStrings(
-  lang: ExtensionLangCode = DEFAULT_EXTENSION_LANG_CODE,
-): PopupStrings {
-  return POPUP_STRINGS[lang];
-}
 
 /**
  * 取设置页文案。

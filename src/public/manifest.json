@@ -23,6 +23,5 @@
     "service_worker": "background/index.js",
     "type": "module"
   },
-  "options_page": "options/options.html",
   "permissions": ["contextMenus", "storage"]
 }

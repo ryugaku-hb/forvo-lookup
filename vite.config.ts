@@ -44,16 +44,14 @@ export default defineConfig({
     sourcemap: false,
     target: "es2020",
     rollupOptions: {
-      // 三个入口：设置页、弹窗页、Service Worker
+      // 两个入口：弹窗页（含内嵌设置视图）、Service Worker
       input: {
-        options: resolve(__dirname, "src/options/options.html"),
         popup: resolve(__dirname, "src/popup/popup.html"),
         background: resolve(__dirname, "src/background/index.ts"),
       },
       output: {
         // 页面入口固定路径，manifest.json 里引用的就是这几个文件名
         entryFileNames(chunk) {
-          if (chunk.name === "options") return "options/options.js";
           if (chunk.name === "popup") return "popup/popup.js";
           if (chunk.name === "background") return "background/index.js";
           return "assets/[name]-[hash].js";
