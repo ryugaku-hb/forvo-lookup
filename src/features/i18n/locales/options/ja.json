@@ -2,6 +2,9 @@
   "optionsTitle": "Forvo Lookup 拡張機能の設定",
   "extensionLanguageLabel": "拡張機能の表示言語：",
   "forvoPageLanguageLabel": "Forvo を開くページの言語：",
+  "commonLanguagesLabel": "よく使う言語",
+  "otherLanguagesLabel": "その他の言語",
   "saveButton": "設定を保存",
-  "saveSuccessMessage": "設定を保存しました"
+  "saveSuccessMessage": "設定を保存しました",
+  "saveErrorMessage": "保存に失敗しました。もう一度お試しください。"
 }

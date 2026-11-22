@@ -2,6 +2,9 @@
   "optionsTitle": "Forvo Lookup 插件设置",
   "extensionLanguageLabel": "插件界面语言：",
   "forvoPageLanguageLabel": "Forvo 打开页面语言：",
+  "commonLanguagesLabel": "常用语言",
+  "otherLanguagesLabel": "其他语言",
   "saveButton": "保存设置",
-  "saveSuccessMessage": "设置已成功保存"
+  "saveSuccessMessage": "设置已成功保存",
+  "saveErrorMessage": "保存失败，请重试"
 }

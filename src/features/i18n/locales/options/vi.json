@@ -2,6 +2,9 @@
   "optionsTitle": "Cài đặt tiện ích mở rộng Forvo Lookup",
   "extensionLanguageLabel": "Ngôn ngữ giao diện tiện ích mở rộng:",
   "forvoPageLanguageLabel": "Ngôn ngữ trang Forvo mở:",
+  "commonLanguagesLabel": "Ngôn ngữ phổ biến",
+  "otherLanguagesLabel": "Ngôn ngữ khác",
   "saveButton": "Lưu cài đặt",
-  "saveSuccessMessage": "Cài đặt đã được lưu thành công"
+  "saveSuccessMessage": "Cài đặt đã được lưu thành công",
+  "saveErrorMessage": "Lưu không thành công, vui lòng thử lại."
 }

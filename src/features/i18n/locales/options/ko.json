@@ -2,6 +2,9 @@
   "optionsTitle": "Forvo Lookup 확장 프로그램 설정",
   "extensionLanguageLabel": "확장 프로그램 인터페이스 언어:",
   "forvoPageLanguageLabel": "열 페이지의 Forvo 언어:",
+  "commonLanguagesLabel": "자주 쓰는 언어",
+  "otherLanguagesLabel": "기타 언어",
   "saveButton": "설정 저장",
-  "saveSuccessMessage": "설정이 성공적으로 저장되었습니다"
+  "saveSuccessMessage": "설정이 성공적으로 저장되었습니다",
+  "saveErrorMessage": "저장하지 못했습니다. 다시 시도해 주세요."
 }

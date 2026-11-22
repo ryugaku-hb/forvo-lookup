@@ -1,3 +1,5 @@
-import { optionsPageManager } from "./modules/manager";
+import { initOptionsPage } from "./options.page";
 
-optionsPageManager.init();
+initOptionsPage().catch((error: unknown) => {
+  console.error("[options] 初始化失败", error);
+});

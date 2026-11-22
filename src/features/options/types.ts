@@ -1,22 +1,10 @@
-import { ExtensionLangCode, ForvoLangCode } from "@/constants";
+import type { ExtensionLangCode, ForvoLangCode } from "@/constants";
 
-/**
- * 插件设置接口。
- *
- * 存储和管理插件的用户偏好设置。
- */
+/** 插件用户偏好设置。 */
 export interface ExtensionOptions {
-  /**
-   * 插件界面语言代码。
-   *
-   * 控制 Options 页面、右键菜单等插件 UI 显示的语言。
-   */
+  /** 插件界面语言，控制菜单与设置页文案。 */
   extensionLangCode: ExtensionLangCode;
 
-  /**
-   * Forvo 页面语言代码。
-   *
-   * 用户通过右键菜单打开的 Forvo 页面使用的语言。
-   */
+  /** 右键菜单打开 Forvo 时使用的页面语言。 */
   forvoPageLangCode: ForvoLangCode;
 }

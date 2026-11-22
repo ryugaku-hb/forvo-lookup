@@ -1,6 +1,6 @@
-import { contextMenuManager } from "./context-menu/manager";
+import { initContextMenus } from "./context-menu/lifecycle";
 
-// 顶层没有 await 的地方，失败必须自己兜住，否则 Service Worker 只会留下一条未处理的 rejection。
-contextMenuManager.init().catch((error: unknown) => {
-  console.error("❌ [Background] 右键菜单管理器初始化失败:", error);
+// 顶层没有地方接住异步失败，必须自己兜住，否则 Service Worker 只会留下未处理的 rejection。
+initContextMenus().catch((error: unknown) => {
+  console.error("[background] 右键菜单初始化失败", error);
 });
