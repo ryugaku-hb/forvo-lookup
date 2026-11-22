@@ -25,5 +25,7 @@ export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
  * @returns 如果是有效的存储键则返回 true，否则返回 false。
  */
 export function isStorageKey(key: string): key is StorageKey {
-  return key in STORAGE_KEYS;
+  // 必须比对对象的值（"extensionLang"），而不是属性名（"EXTENSION_LANG_CODE"），
+  // 否则任何真实存储键都会被判为非法。
+  return Object.values(STORAGE_KEYS).includes(key as StorageKey);
 }
