@@ -24,8 +24,8 @@ function setStatus(
   tone: "success" | "error" | "none" = "none",
 ): void {
   dom.statusMessage.textContent = message;
-  dom.statusMessage.classList.toggle("text-green-600", tone === "success");
-  dom.statusMessage.classList.toggle("text-red-600", tone === "error");
+  dom.statusMessage.classList.toggle("is-success", tone === "success");
+  dom.statusMessage.classList.toggle("is-error", tone === "error");
 }
 
 /** 按界面语言刷新文案。 */

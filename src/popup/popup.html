@@ -6,46 +6,36 @@
     <link rel="stylesheet" href="./popup.css" />
     <script type="module" src="./popup.ts"></script>
   </head>
-  <body class="flex items-center justify-center bg-gray-100 p-3">
+  <body>
     <!-- 弹窗就是设置页：语言偏好 + 保存 -->
-    <div class="flex w-72 flex-col gap-4 rounded-xl bg-white p-5 shadow-lg">
-      <h1 data-i18n="optionsTitle" class="text-lg font-semibold"></h1>
+    <main class="card">
+      <h1 class="title" data-i18n="optionsTitle"></h1>
 
-      <div>
+      <div class="field">
         <label
+          class="label"
           for="extensionLangSelect"
           data-i18n="extensionLanguageLabel"
-          class="mb-1 block text-sm font-medium text-gray-700"
         ></label>
-        <select
-          id="extensionLangSelect"
-          class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
-        ></select>
+        <select class="select" id="extensionLangSelect"></select>
       </div>
 
-      <div>
+      <div class="field">
         <label
+          class="label"
           for="forvoPageLangSelect"
           data-i18n="forvoPageLanguageLabel"
-          class="mb-1 block text-sm font-medium text-gray-700"
         ></label>
-        <select
-          id="forvoPageLangSelect"
-          class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
-        ></select>
+        <select class="select" id="forvoPageLangSelect"></select>
       </div>
 
       <button
+        class="button"
         id="saveSettingsButton"
         data-i18n="saveButton"
-        class="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
       ></button>
 
-      <p
-        id="statusMessage"
-        role="status"
-        class="min-h-4 text-center text-xs"
-      ></p>
-    </div>
+      <p class="status" id="statusMessage" role="status"></p>
+    </main>
   </body>
 </html>

@@ -1,4 +1,3 @@
-import tailwindcss from "@tailwindcss/vite";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
@@ -60,9 +59,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [
-    createHtmlPlugin({ minify: true }),
-    tailwindcss(),
-    injectManifestVersion(),
-  ],
+  plugins: [createHtmlPlugin({ minify: true }), injectManifestVersion()],
 });
