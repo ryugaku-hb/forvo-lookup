@@ -58,7 +58,7 @@ export const optionsStorage = {
    *
    * @param options - 待保存的设置对象。
    * @returns 一个空的 Promise，表示操作完成。
-   * 
+   *
    * @example
    * await optionsStorage.saveOptions({
    *   extensionLangCode: "ja",

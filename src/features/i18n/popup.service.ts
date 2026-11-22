@@ -33,10 +33,10 @@ const POPUP_STRINGS_MAP: Partial<Record<ExtensionLangCode, PopupStrings>> = {
 
 /**
  * 获取指定语言的弹窗 UI 文案。
- * 
+ *
  * @param lang - 语言代码，默认为 `DEFAULT_EXTENSION_LANG_CODE`。
  * @returns 该语言下的弹窗文案对象，如果未找到则返回空对象。
- * 
+ *
  * @example
  * const strings = getPopupStrings("ja");
  * console.log(strings.title);

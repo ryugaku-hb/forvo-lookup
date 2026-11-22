@@ -1,5 +1,4 @@
-import { ExtensionOptions } from "@/features/options";
-import { optionsStorage } from "@/features/options";
+import { ExtensionOptions, optionsStorage } from "@/features/options";
 
 import { applyOptionsUILocalization } from "../ui/localize";
 import {

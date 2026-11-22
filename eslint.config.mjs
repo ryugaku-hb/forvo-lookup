@@ -3,6 +3,13 @@ import globals from "globals"; // 引入常用的全局变量集合
 import tseslint from "typescript-eslint"; // 引入 TypeScript ESLint 插件及配置
 
 export default defineConfig([
+  /* ======================== 忽略目录 ======================== */
+
+  // 构建产物和依赖目录不参与 lint，否则会把打包后的压缩代码当成源码报错。
+  {
+    ignores: ["dist/**", "node_modules/**"],
+  },
+
   /* ======================== 基础配置 ======================== */
 
   tseslint.configs.recommended, // 使用 TypeScript ESLint 推荐配置

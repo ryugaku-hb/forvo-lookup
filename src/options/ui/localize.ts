@@ -10,7 +10,7 @@ import { getOptionsStrings } from "@/features/i18n";
  *    属性值为 UI 文案 JSON 对象中对应的 key。
  * 2. 调用该函数后，会遍历页面中所有带有 `data-i18n` 属性的元素，
  *    并将它们的 `textContent` 更新为指定语言的文本。
- * 
+ *
  * @param langCode - 插件界面使用的语言代码
  */
 export function applyOptionsUILocalization(langCode: ExtensionLangCode) {

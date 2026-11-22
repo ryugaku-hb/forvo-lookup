@@ -2,7 +2,7 @@ import { ForvoLangCode } from "./forvo-langs";
 
 /**
  * 单个语言项的数据结构。
- * 
+ *
  * 定义了语言代码和显示名称的配对关系，
  * 主要用于 UI 下拉菜单等组件的渲染数据。
  */
@@ -20,7 +20,7 @@ export interface LanguageItem {
 
 /**
  * 语言分组的数据结构。
- * 
+ *
  * 用于组织和展示分组的语言选项。
  */
 export interface LanguageGroup {
@@ -32,7 +32,7 @@ export interface LanguageGroup {
 
 /**
  * 常用语言列表。
- * 
+ *
  * 包含使用频率较高的主要语言。
  */
 export const COMMON_LANGUAGES: LanguageItem[] = [
@@ -52,7 +52,7 @@ export const COMMON_LANGUAGES: LanguageItem[] = [
 
 /**
  * 其他语言列表。
- * 
+ *
  * 包含除常用语言外的更多语言选项。
  */
 export const OTHER_LANGUAGES: LanguageItem[] = [
@@ -91,7 +91,7 @@ export const OTHER_LANGUAGES: LanguageItem[] = [
 
 /**
  * Forvo 支持的全部语言列表。
- * 
+ *
  * 通过合并常用语言和其他语言构成完整列表。
  */
 export const ALL_LANGUAGES: readonly LanguageItem[] = [

@@ -35,7 +35,7 @@ const CONTEXT_MENU_MAP: Partial<Record<ExtensionLangCode, ContextMenuMap>> = {
 
 /**
  * 根据语言和动作解析右键菜单标题。
- * 
+ *
  * @param langCode - 菜单语言，默认使用 `DEFAULT_EXTENSION_LANG_CODE`。
  * @param action - 动作键，类型为 `ContextMenuAction`。
  * @returns 对应语言的菜单标题，如果未找到则返回 `"UNKNOWN"`。

@@ -4,7 +4,10 @@ import {
   LanguageGroup,
   LanguageItem,
 } from "@/constants";
-import { ExtensionLanguageService, ForvoLanguageService } from "@/features/i18n";
+import {
+  ExtensionLanguageService,
+  ForvoLanguageService,
+} from "@/features/i18n";
 
 import { dom } from "../modules/dom";
 
@@ -13,7 +16,7 @@ import { dom } from "../modules/dom";
  *
  * 根据当前选中的插件语言代码，生成并注入 `<option>` 元素。
  * 每次调用都会重新构建下拉框内容。
- * 
+ *
  * @param selectedCode - 当前选中的插件语言代码
  */
 export function renderExtensionLangSelect(
@@ -42,7 +45,7 @@ export function renderExtensionLangSelect(
  *
  * 使用语言分组数据生成 `<optgroup>` + `<option>` 结构，
  * 并根据当前选中的语言设置选中状态。
- * 
+ *
  * @param selectedCode - 当前选中的 Forvo 页面语言代码
  */
 export function renderForvoPageLangSelect(selectedCode: ForvoLangCode): void {
@@ -68,7 +71,7 @@ export function renderForvoPageLangSelect(selectedCode: ForvoLangCode): void {
 
 /**
  * 根据语言列表生成 `<option>` 元素数组。
- * 
+ *
  * @template T - `LanguageItem` 或其子类型。
  * @param items - 语言列表，每项必须包含 `code` 和 `name`。
  * @param selectedCode - 当前选中的语言代码。
@@ -92,7 +95,7 @@ function createOptions<T extends LanguageItem>(
 
 /**
  * 根据语言分组生成 <optgroup> 元素数组。
- * 
+ *
  * @template T - LanguageItem 或其子类型。
  * @param groups - 语言分组数据。
  * @param selectedCode - 当前选中的语言代码。
