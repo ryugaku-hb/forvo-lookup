@@ -1,4 +1,4 @@
-import type { ExtensionLangCode, ForvoLangCode } from "@/constants";
+import type { ExtensionLangCode, ForvoLangCode } from "@/core/constants";
 
 /** 插件用户偏好设置。 */
 export interface ExtensionOptions {

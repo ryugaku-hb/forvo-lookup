@@ -1,11 +1,11 @@
-import { optionsStorage } from "@/features/options";
+import { settingsStorage } from "@/core/settings";
 
 import {
   isExtensionLangCode,
   STORAGE_KEYS,
   type ExtensionLangCode,
-} from "@/constants";
-import { onLocalStorageChange } from "@/shared/chrome/storage-watch";
+} from "@/core/constants";
+import { onLocalStorageChange } from "@/shared/storage-watch";
 import { createContextMenus } from "./create";
 import { handleContextMenuClick } from "./handler";
 
@@ -36,7 +36,7 @@ export async function refreshContextMenus(
 export async function initContextMenus(): Promise<void> {
   if (stopWatchingLang) return;
 
-  const { extensionLangCode } = await optionsStorage.loadOptions();
+  const { extensionLangCode } = await settingsStorage.loadOptions();
   await refreshContextMenus(extensionLangCode);
 
   chrome.contextMenus.onClicked.addListener(handleContextMenuClick);

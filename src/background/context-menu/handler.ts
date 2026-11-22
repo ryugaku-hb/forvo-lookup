@@ -1,5 +1,5 @@
-import { getContextMenuAction } from "@/constants";
-import { optionsStorage } from "@/features/options";
+import { getContextMenuAction } from "@/core/constants";
+import { settingsStorage } from "@/core/settings";
 
 import { buildForvoUrl } from "./url";
 
@@ -31,7 +31,7 @@ export async function handleContextMenuClick(
       return;
     }
 
-    const { forvoPageLangCode } = await optionsStorage.loadOptions();
+    const { forvoPageLangCode } = await settingsStorage.loadOptions();
 
     await chrome.tabs.create({
       url: buildForvoUrl(selectedText, action, forvoPageLangCode),

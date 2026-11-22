@@ -3,14 +3,14 @@ import {
   DEFAULT_FORVO_LANG_CODE,
   isExtensionLangCode,
   isForvoLangCode,
-} from "@/constants";
+} from "@/core/constants";
 import {
   getExtensionLanguageItems,
   getForvoLanguageGroups,
   getOptionsStrings,
-} from "@/features/i18n";
-import { type ExtensionOptions, optionsStorage } from "@/features/options";
-import { translateDom } from "@/shared/ui/i18n";
+} from "@/core/i18n";
+import { type ExtensionOptions, settingsStorage } from "@/core/settings";
+import { translateDom } from "@/shared/dom-i18n";
 
 import { dom } from "./dom";
 import { renderOptionGroups, renderOptions } from "./selects";
@@ -61,7 +61,7 @@ async function save(): Promise<void> {
   );
 
   try {
-    await optionsStorage.saveOptions(options);
+    await settingsStorage.saveOptions(options);
     alert(saveSuccessMessage);
   } catch (error: unknown) {
     console.error("[options] 保存设置失败", error);
@@ -77,7 +77,7 @@ async function save(): Promise<void> {
  * initOptionsPage().catch((error) => console.error(error));
  */
 export async function initOptionsPage(): Promise<void> {
-  renderPage(await optionsStorage.loadOptions());
+  renderPage(await settingsStorage.loadOptions());
 
   dom.extensionLangSelect.addEventListener("change", () => {
     renderPage(readFormOptions());

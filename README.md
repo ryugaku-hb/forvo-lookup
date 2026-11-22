@@ -109,19 +109,19 @@ src/
 │   │   ├── handler.ts        # 点击菜单后新开标签页
 │   │   └── url.ts            # Forvo 链接拼接（含单元测试）
 │   └── index.ts              # 后台入口
-├── constants/                # 语言、动作、存储键
-│   ├── actions.ts            # 菜单动作与 ID 互转
-│   ├── languages.ts          # Forvo / 插件语言清单与语言名
-│   └── storage.ts            # storage 键与守卫
-├── features/                 # 可跨页面复用的业务逻辑
+├── core/                     # 全项目共用的底座
+│   ├── constants/            # 语言、动作、存储键
+│   │   ├── actions.ts        # 菜单动作与 ID 互转
+│   │   ├── languages.ts      # Forvo / 插件语言清单与语言名
+│   │   └── storage.ts        # storage 键与守卫
 │   ├── i18n/
 │   │   ├── dictionaries.ts   # 18 份 JSON 文案的索引与取值函数
 │   │   ├── languages.ts      # 下拉框语言项与分组
 │   │   └── locales/          # popup / options / context-menu × 六语言 JSON
-│   └── options/              # 设置读写与类型定义
+│   └── settings/             # 设置读写与类型定义（不含设置页 UI）
 ├── shared/                   # 页面与后台共用的小工具
-│   ├── chrome/storage-watch.ts # 监听单个 storage 键变化
-│   └── ui/i18n.ts            # 把文案写进 [data-i18n] 元素
+│   ├── storage-watch.ts      # 监听单个 storage 键变化
+│   └── dom-i18n.ts           # 把文案写进 [data-i18n] 元素
 ├── options/                  # 设置页：入口、页面逻辑、DOM、下拉框渲染
 ├── popup/                    # 弹窗：入口与页面逻辑
 └── public/                   # 原样复制进 dist 的静态资源
@@ -136,10 +136,10 @@ vite.config.ts                # 三入口构建 + 版本注入 + @ 别名
 
 ## 7. 开发者提示
 
-- 新增/修改文案：只改 `src/features/i18n/locales/<scope>/<lang>.json`，`dictionaries.ts` 已把六种语言聚合成类型安全的索引，键集合不一致会被 `i18n.test.ts` 拦住；
+- 新增/修改文案：只改 `src/core/i18n/locales/<scope>/<lang>.json`，`dictionaries.ts` 已把六种语言聚合成类型安全的索引，键集合不一致会被 `i18n.test.ts` 拦住；
 - 改 Forvo 链接规则：`src/background/context-menu/url.ts`，配套测试在 `tests/context-menu-url.test.ts`；
-- 改设置持久化：`src/features/options/storage.ts`，读写键统一来自 `constants/storage.ts`；
-- 页面初始化：`src/options/options.page.ts` 与 `src/popup/popup.page.ts`，两者共用 `shared/ui/i18n.ts` 与 `shared/chrome/storage-watch.ts`，不要再各写一份；
+- 改设置持久化：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`；
+- 页面初始化：`src/options/options.page.ts` 与 `src/popup/popup.page.ts`，两者共用 `shared/dom-i18n.ts` 与 `shared/storage-watch.ts`，不要再各写一份；
 - `src/public/manifest.json` 定义扩展入口、权限和页面配置。
 
 ## 8. 贡献

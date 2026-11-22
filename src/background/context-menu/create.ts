@@ -2,8 +2,8 @@ import {
   CONTEXT_MENU_ACTIONS,
   getContextMenuId,
   type ExtensionLangCode,
-} from "@/constants";
-import { getContextMenuTitle } from "@/features/i18n";
+} from "@/core/constants";
+import { getContextMenuTitle } from "@/core/i18n";
 
 /**
  * 按当前界面语言创建全部右键菜单项。

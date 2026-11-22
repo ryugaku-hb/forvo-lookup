@@ -12,7 +12,7 @@ import {
   isForvoLangCode,
   isStorageKey,
   STORAGE_KEYS,
-} from "@/constants";
+} from "@/core/constants";
 
 describe("菜单动作与 ID 映射", () => {
   it("每个动作都能映射到 ID 并反向解析回来", () => {

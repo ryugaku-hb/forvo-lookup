@@ -1,4 +1,4 @@
-import type { LanguageGroup, LanguageItem } from "@/constants";
+import type { LanguageGroup, LanguageItem } from "@/core/constants";
 
 /** 往容器里追加一组 `<option>`。 */
 function appendOptions(

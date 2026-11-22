@@ -2,11 +2,11 @@ import {
   isExtensionLangCode,
   STORAGE_KEYS,
   type ExtensionLangCode,
-} from "@/constants";
-import { getPopupStrings } from "@/features/i18n";
-import { optionsStorage } from "@/features/options";
-import { onLocalStorageChange } from "@/shared/chrome/storage-watch";
-import { translateDom } from "@/shared/ui/i18n";
+} from "@/core/constants";
+import { getPopupStrings } from "@/core/i18n";
+import { settingsStorage } from "@/core/settings";
+import { translateDom } from "@/shared/dom-i18n";
+import { onLocalStorageChange } from "@/shared/storage-watch";
 
 /** 按界面语言刷新弹窗文案。 */
 function render(langCode: ExtensionLangCode): void {
@@ -22,7 +22,7 @@ function render(langCode: ExtensionLangCode): void {
  * initPopupPage().catch((error) => console.error(error));
  */
 export async function initPopupPage(): Promise<void> {
-  const { extensionLangCode } = await optionsStorage.loadOptions();
+  const { extensionLangCode } = await settingsStorage.loadOptions();
   render(extensionLangCode);
 
   document.getElementById("openOptions")?.addEventListener("click", () => {

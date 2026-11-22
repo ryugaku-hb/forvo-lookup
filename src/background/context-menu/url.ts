@@ -4,7 +4,7 @@ import {
   isContextMenuAction,
   type ContextMenuAction,
   type ForvoLangCode,
-} from "@/constants";
+} from "@/core/constants";
 
 /** 菜单动作到 Forvo 路径的映射。 */
 const ACTION_PATHS: Record<ContextMenuAction, string> = {

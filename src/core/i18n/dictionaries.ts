@@ -2,7 +2,7 @@ import {
   DEFAULT_EXTENSION_LANG_CODE,
   type ContextMenuAction,
   type ExtensionLangCode,
-} from "@/constants";
+} from "@/core/constants";
 
 import contextMenuEn from "./locales/context-menu/en.json";
 import contextMenuJa from "./locales/context-menu/ja.json";

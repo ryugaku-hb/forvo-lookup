@@ -1,2 +1,2 @@
-export { optionsStorage } from "./storage";
+export { settingsStorage } from "./storage";
 export type { ExtensionOptions } from "./types";

@@ -5,12 +5,12 @@ import { describe, expect, it } from "vitest";
 import {
   EXTENSION_SUPPORTED_LANG_CODES,
   type ExtensionLangCode,
-} from "@/constants";
+} from "@/core/constants";
 import {
   getContextMenuTitle,
   getOptionsStrings,
   getPopupStrings,
-} from "@/features/i18n";
+} from "@/core/i18n";
 
 /** 三个页面的文案目录。 */
 const SCOPES = ["popup", "options", "context-menu"] as const;
@@ -19,14 +19,14 @@ const SCOPES = ["popup", "options", "context-menu"] as const;
 function readLocale(scope: string, locale: string): Record<string, string> {
   const file = resolve(
     __dirname,
-    `../src/features/i18n/locales/${scope}/${locale}.json`,
+    `../src/core/i18n/locales/${scope}/${locale}.json`,
   );
   return JSON.parse(readFileSync(file, "utf-8")) as Record<string, string>;
 }
 
 describe("文案资源完整性", () => {
   it.each(SCOPES)("%s 下六种语言文件齐全", (scope) => {
-    const dir = resolve(__dirname, `../src/features/i18n/locales/${scope}`);
+    const dir = resolve(__dirname, `../src/core/i18n/locales/${scope}`);
     const files = readdirSync(dir).filter((name) => name.endsWith(".json"));
 
     expect(files.sort()).toEqual(

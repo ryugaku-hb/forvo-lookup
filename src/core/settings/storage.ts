@@ -4,7 +4,7 @@ import {
   STORAGE_KEYS,
   isExtensionLangCode,
   isForvoLangCode,
-} from "@/constants";
+} from "@/core/constants";
 
 import type { ExtensionOptions } from "./types";
 
@@ -20,7 +20,7 @@ const OPTION_KEYS = [
  * 返回值总是完整的 `ExtensionOptions`，调用方不必处理 `undefined`。
  *
  * @example
- * const { extensionLangCode } = await optionsStorage.loadOptions();
+ * const { extensionLangCode } = await settingsStorage.loadOptions();
  */
 async function loadOptions(): Promise<ExtensionOptions> {
   const stored = await chrome.storage.local.get(OPTION_KEYS);
@@ -41,7 +41,7 @@ async function loadOptions(): Promise<ExtensionOptions> {
  * 覆盖写入插件设置。
  *
  * @example
- * await optionsStorage.saveOptions({ extensionLangCode: "ja", forvoPageLangCode: "en" });
+ * await settingsStorage.saveOptions({ extensionLangCode: "ja", forvoPageLangCode: "en" });
  */
 async function saveOptions(options: ExtensionOptions): Promise<void> {
   await chrome.storage.local.set({
@@ -51,4 +51,4 @@ async function saveOptions(options: ExtensionOptions): Promise<void> {
 }
 
 /** 设置读写工具。 */
-export const optionsStorage = { loadOptions, saveOptions };
+export const settingsStorage = { loadOptions, saveOptions };

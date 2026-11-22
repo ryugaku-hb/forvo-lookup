@@ -5,7 +5,7 @@ import {
   OTHER_LANGUAGES,
   type LanguageGroup,
   type LanguageItem,
-} from "@/constants";
+} from "@/core/constants";
 
 /**
  * 插件界面语言下拉框选项，名称取自语言表。
