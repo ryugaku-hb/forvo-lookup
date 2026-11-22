@@ -1,4 +1,25 @@
 {
+  "name": "forvo-lookup",
+  "version": "1.1.1",
+  "private": true,
+  "description": "通过右键菜单快速使用 Forvo 搜索所选文本，方便快捷地发音查询。",
+  "author": "=OwO= (https://github.com/ryugaku-hb)",
+  "homepage": "https://github.com/ryugaku-hb/forvo-lookup#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ryugaku-hb/forvo-lookup.git"
+  },
+  "keywords": [
+    "chrome-extension",
+    "manifest-v3",
+    "forvo",
+    "pronunciation",
+    "context-menu"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "license": "MIT",
   "devDependencies": {
     "@eslint/js": "^9.30.1",
     "@tailwindcss/vite": "^4.1.18",
@@ -12,13 +33,16 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.35.1",
     "vite": "^7.0.2",
-    "vite-plugin-html": "^3.2.2"
+    "vite-plugin-html": "^3.2.2",
+    "vitest": "^5.1.1"
   },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   }

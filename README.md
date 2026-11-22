@@ -48,7 +48,7 @@
 
 ### 5.1. 环境要求
 
-- Node.js 18+
+- Node.js 20.19+（Vite 7 的最低要求）
 - npm
 
 ### 5.2. 常用命令
@@ -57,6 +57,45 @@
 npm install
 npm run dev
 npm run build
+```
+
+| 命令                   | 作用                                                      |
+| ---------------------- | --------------------------------------------------------- |
+| `npm run dev`          | Vite 开发服务器，改代码即时热更新                         |
+| `npm run build`        | 打包到 `dist/`，并复制 `src/public/` 下的 manifest 与图标 |
+| `npm run typecheck`    | 只做类型检查（含 `tests/` 与配置文件）                    |
+| `npm run lint`         | ESLint 检查（忽略 `dist` 与 `node_modules`）              |
+| `npm test`             | Vitest 跑一次全部单元测试                                 |
+| `npm run test:watch`   | Vitest 监听模式，改代码自动重跑                           |
+| `npm run format`       | Prettier 格式化全仓                                       |
+| `npm run format:check` | 只检查格式，不改文件（CI 里用这个）                       |
+
+> **注意**：`npm run dev` 里的页面是普通网页环境，没有 `chrome.*` API，右键菜单与设置读写都不可用，只能用来调界面样式。要测真实功能，请按第 2 节的方式加载 `dist`。
+
+### 5.3. 持续集成
+
+`.github/workflows/ci.yml` 会在每次 push 与每个 PR 上依次执行：`npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run format:check` → `npm run build`，任一步失败即为红灯。
+
+### 5.4. 测试范围
+
+`tests/` 覆盖不涉及 DOM 的纯逻辑与可打桩的 chrome API（Node 环境 + `vi.stubGlobal`）：
+
+| 测试文件                   | 覆盖内容                                                    |
+| -------------------------- | ----------------------------------------------------------- |
+| `context-menu-url.test.ts` | Forvo URL 拼接：主域名/子域名、路径、URL 编码、非法参数抛错 |
+| `options-storage.test.ts`  | 设置读取默认值、已存值回读、写入键名、写入失败抛错          |
+| `i18n.test.ts`             | 三处文案的六语言文件齐全、键集合一致、值非空、查询服务可用  |
+| `constants.test.ts`        | 菜单动作与 ID 双向映射、语言代码守卫、存储键守卫            |
+
+UI 层（DOM 渲染、点击交互）暂未纳入自动测试，仍靠手动加载扩展验证。
+
+### 5.5. 版本号来源
+
+版本号唯一来源是 `package.json` 的 `version`。`src/public/manifest.json` 里的 `version` 固定写占位值 `0.0.0`，构建时由 `vite.config.ts` 的 `injectManifestVersion()` 覆盖成 `package.json` 的版本，因此改版本只需：
+
+```bash
+npm version patch --no-git-tag-version
+npm run build   # dist/manifest.json 会自动带上新版本
 ```
 
 ## 6. 目录结构
@@ -69,13 +108,18 @@ src/
 ├── constants/                # 语言、动作、存储键等常量定义
 ├── features/                 # 国际化与选项配置逻辑
 │   ├── i18n/                 # 插件各页面的国际化文案服务
+│   │   └── locales/          # popup / options / context-menu × 六语言 JSON
 │   └── options/              # 选项读写与类型定义
 ├── options/                  # 设置页面源码
-└── popup/                    # 扩展图标弹窗源码
+├── popup/                    # 扩展图标弹窗源码
+└── public/                   # 原样复制进 dist 的静态资源
+    ├── manifest.json         # Chrome 扩展清单（version 为占位 0.0.0，构建时覆盖）
+    └── icons/                # 16 / 32 / 48 / 128 px 图标
 
-public/
-├── manifest.json             # Chrome 扩展清单
-└── icons/                    # 扩展图标
+tests/                        # Vitest 单元测试（URL、存储、i18n、常量）
+.github/workflows/ci.yml      # 持续集成：类型检查 / lint / 测试 / 格式 / 构建
+vitest.config.ts              # 测试配置（node 环境 + @ 别名）
+vite.config.ts                # 三入口构建 + 版本注入 + @ 别名
 ```
 
 ## 7. 开发者提示

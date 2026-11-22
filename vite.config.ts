@@ -1,7 +1,46 @@
 import tailwindcss from "@tailwindcss/vite"; // Tailwind CSS 支持
+import { readFileSync, writeFileSync } from "node:fs"; // 读取 package.json 版本并写回 manifest
 import { resolve } from "path"; // Node.js 内置模块，用于处理路径
-import { defineConfig } from "vite"; // Vite 提供的函数，用于获得类型提示和更好的 IDE 支持
+import { defineConfig, type Plugin } from "vite"; // Vite 提供的函数，用于获得类型提示和更好的 IDE 支持
 import { createHtmlPlugin } from "vite-plugin-html"; // 插件，用于处理 HTML 文件
+
+/**
+ * 构建时把 `package.json` 的版本号写入 `dist/manifest.json`。
+ *
+ * `src/public/manifest.json` 里的 `version` 因此只是占位值，
+ * 改版本只需 `npm version patch|minor|major`，不用再手动同步两处。
+ *
+ * @returns Vite 插件对象，仅在 `vite build` 阶段生效。
+ * @example
+ * // dist/manifest.json 的 version 将等于 package.json 的 version
+ */
+function injectManifestVersion(): Plugin {
+  return {
+    name: "inject-manifest-version",
+    // 只在构建时生效，开发服务器不需要改写源码里的 manifest。
+    apply: "build",
+    // closeBundle 在所有文件（含 publicDir 复制）写完后执行，此时 manifest 已就位。
+    closeBundle() {
+      const manifestPath = resolve(__dirname, "dist/manifest.json");
+      const packagePath = resolve(__dirname, "package.json");
+
+      const { version } = JSON.parse(readFileSync(packagePath, "utf-8")) as {
+        version?: string;
+      };
+      // 版本号缺失时直接失败，避免产出一个版本为 undefined 的扩展。
+      if (!version) {
+        throw new Error("package.json 缺少合法的 version 字段");
+      }
+
+      const manifest = JSON.parse(
+        readFileSync(manifestPath, "utf-8"),
+      ) as Record<string, unknown>;
+      manifest.version = version;
+
+      writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+    },
+  };
+}
 
 // 导出 Vite 的配置对象
 export default defineConfig({
@@ -132,5 +171,10 @@ export default defineConfig({
      * 集成 Tailwind CSS 框架，提供实用优先的 CSS 类名
      */
     tailwindcss(),
+    /**
+     * 版本注入插件
+     * 把 package.json 的 version 写进 dist/manifest.json
+     */
+    injectManifestVersion(),
   ],
 });
