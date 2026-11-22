@@ -52,9 +52,9 @@ export async function handleContextMenuClick(
       active: true, // 自动聚焦到新标签页
     });
   } catch (error: unknown) {
+    // 监听器是 Chrome 直接调用的，这里不能再抛出：
+    // 抛出去会成为未处理的 Promise rejection，且调用方拿不到任何反馈。
     const errorMessage = error instanceof Error ? error.message : String(error);
-    throw new Error(
-      `❌ [ContextMenu] 处理右键菜单点击事件失败: ${errorMessage}`,
-    );
+    console.error(`❌ [ContextMenu] 处理右键菜单点击事件失败: ${errorMessage}`);
   }
 }
