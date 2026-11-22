@@ -1,63 +1,78 @@
 # Forvo Lookup
 
-通过右键菜单快速打开 Forvo 发音页面的浏览器扩展。支持从页面中选中文本后快速跳转到 Forvo 搜索或单词详情页，并且提供插件界面语言与 Forvo 页面语言的自定义设置。
+[![CI](https://github.com/ryugaku-hb/forvo-lookup/actions/workflows/ci.yml/badge.svg)](https://github.com/ryugaku-hb/forvo-lookup/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Manifest](https://img.shields.io/badge/manifest-v3-blue.svg)](src/public/manifest.json)
 
-## 1. 主要功能
+选中网页上的任意文本，右键即可跳到 [Forvo](https://forvo.com) 查看真人发音。支持搜索页与单词详情页两种跳转方式，界面语言六种，Forvo 页面语言覆盖官网全部 43 种语言子域名；点扩展图标打开弹窗即可改设置，保存后右键菜单文案立刻刷新。
 
-- **右键菜单查询**：选中任意文本后，点击右键菜单即可快速跳转到 Forvo。
-- **两种跳转方式**：支持“搜索页面”和“单词详情页”两种 Forvo 访问方式。
-- **多语言 UI**：扩展本身支持 `en`、`ja`、`zh`、`ko`、`th`、`vi` 等界面语言。
-- **Forvo 页面语言配置**：可以选择要打开的 Forvo 目标语言，例如中文、日文、英文等。
-- **实时语言刷新**：修改界面语言后，右键菜单文案会自动更新。
-- **弹窗即设置页**：点扩展图标打开弹窗，直接改界面语言与 Forvo 页面语言并保存。
+![弹窗设置页](docs/popup.png)
 
-## 2. 安装与使用
+> 弹窗本身就是设置页：选择插件界面语言与 Forvo 打开页面的语言，保存即生效。
 
-1. 克隆仓库：
-   ```bash
-   git clone https://github.com/ryugaku-hb/forvo-lookup.git
-   cd forvo-lookup
-   ```
-2. 安装依赖：
-   ```bash
-   npm install
-   ```
-3. 构建扩展：
-   ```bash
-   npm run build
-   ```
-4. 在 Chrome/Edge 中加载扩展：
-   - 打开 `chrome://extensions/`
-   - 启用 <kbd>开发者模式</kbd>
-   - 点击 <kbd>加载已解压的扩展程序</kbd>
-   - 选择项目根目录下的 `dist` 文件夹
+## 1. 功能
 
-## 3. 使用说明
+- **右键菜单查询**：选中单词或词组后，右键菜单直接打开 Forvo，省掉复制粘贴与切标签页。
+- **两种跳转方式**：`搜索页`（带查询参数，适合查短语）与 `单词详情页`（直达发音页，适合单个词）。
+- **界面语言六种**：`zh`、`en`、`ja`、`ko`、`th`、`vi`，切换后右键菜单文案实时更新，无需重新加载扩展。
+- **Forvo 页面语言可配置**：43 种语言子域名（`en` / `ja` / `zh` / `ko` / `fr` / `de` … ），下拉框按「常用语言 / 其他语言」分组。
+- **纯本地、无网络请求**：设置存在 `chrome.storage.local`，扩展自身不联网、不上报任何数据。
 
-- 在任意网页中选中一个单词或词组。
-- 右键点击选中的内容。
-- 选择 Forvo 扩展提供的菜单项，自动在新标签页中打开 Forvo 对应页面。
-- 通过扩展图标打开弹窗，直接修改界面语言与 Forvo 页面语言，点「保存设置」生效。
+## 2. 安装
+
+需要 Node.js 20.19+ 与 npm。
+
+```bash
+git clone https://github.com/ryugaku-hb/forvo-lookup.git
+cd forvo-lookup
+npm install
+npm run build
+```
+
+然后在 Chrome / Edge 中加载：
+
+1. 打开 `chrome://extensions/`（Edge 为 `edge://extensions/`）
+2. 打开右上角 <kbd>开发者模式</kbd>
+3. 点击 <kbd>加载已解压的扩展程序</kbd>
+4. 选择仓库根目录下的 `dist` 文件夹
+
+加载完成后建议把扩展图标固定到工具栏，弹窗入口就在那里。
+
+## 3. 使用
+
+1. 在任意网页选中一个单词或词组。
+2. 右键点击选中内容，菜单里会出现 Forvo 的两个选项。
+3. 点击其一，扩展会在新标签页打开对应页面。
+4. 想换语言，点扩展图标打开弹窗，改完点「保存设置」；右键菜单文案与之后的跳转都会立刻按新设置生效。
 
 ## 4. 语言支持
 
-- 插件界面语言：`en`, `ja`, `zh`, `ko`, `th`, `vi`
-- Forvo 页面语言：支持 Forvo 官网所有语言子域名，例如 `en`, `ja`, `zh`, `ko`, `th`, `vi` 等。
+| 项目           | 范围                                                      | 说明                                                       |
+| -------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
+| 插件界面语言   | 汉语、English、日本語、한국어、ไทย、Tiếng Việt（共 6 种） | 影响弹窗文案与右键菜单标题                                 |
+| Forvo 页面语言 | Forvo 官网全部 43 种语言子域名                            | 影响打开 `forvo.com/xx/...` 时的语言段，与界面语言互不影响 |
 
-## 5. 开发
+两个设置项互相独立：把界面语言改成日语不会改变 Forvo 站点语言，反之亦然。
 
-### 5.1. 环境要求
+## 5. 权限与隐私
 
-- Node.js 20.19+（Vite 7 的最低要求）
+`src/public/manifest.json` 只申请两个权限，均为静默权限，安装时不会弹授权框：
+
+| 权限           | 用途                                                      |
+| -------------- | --------------------------------------------------------- |
+| `contextMenus` | 创建右键菜单项；选中文本由 `info.selectionText` 提供      |
+| `storage`      | 用 `chrome.storage.local` 持久化界面语言与 Forvo 页面语言 |
+
+扩展**不申请** `host_permissions` 或 `tabs`，因此无法读取网页内容和浏览记录；除用户主动点击菜单打开 Forvo 外不发起任何网络请求，也没有埋点与第三方统计。
+
+## 6. 开发
+
+### 6.1. 环境要求
+
+- Node.js 20.19+（Vite 7 的下限），仓库内 `.nvmrc` 指定 22
 - npm
 
-### 5.2. 常用命令
-
-```bash
-npm install
-npm run dev
-npm run build
-```
+### 6.2. 常用命令
 
 | 命令                   | 作用                                                      |
 | ---------------------- | --------------------------------------------------------- |
@@ -70,15 +85,13 @@ npm run build
 | `npm run format`       | Prettier 格式化全仓                                       |
 | `npm run format:check` | 只检查格式，不改文件（CI 里用这个）                       |
 
-> **注意**：`npm run dev` 里的页面是普通网页环境，没有 `chrome.*` API，右键菜单与设置读写都不可用，只能用来调界面样式。要测真实功能，请按第 2 节的方式加载 `dist`。
+> **注意**：`npm run dev` 打开的是普通网页环境，没有 `chrome.*` API，右键菜单与设置读写都不可用，只适合调界面样式。验证真实功能请按「安装」一节加载 `dist`。
 
-### 5.3. 持续集成
+`dev` / `build` 都以 `node --disable-warning=DEP0205 node_modules/vite/bin/vite.js` 启动，用来屏蔽 Vite 7 在 Node 22 下的 `module.register()` 弃用警告；升级 Vite 后可以去掉这层包装。
 
-`.github/workflows/ci.yml` 会在每次 push 与每个 PR 上依次执行：`npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run format:check` → `npm run build`，任一步失败即为红灯。
+### 6.3. 测试
 
-### 5.4. 测试范围
-
-`tests/` 覆盖不涉及 DOM 的纯逻辑与可打桩的 chrome API（Node 环境 + `vi.stubGlobal`）：
+`tests/` 用 Vitest 跑不依赖 DOM 的纯逻辑与可打桩的 chrome API（Node 环境 + `vi.stubGlobal`）：
 
 | 测试文件                   | 覆盖内容                                                    |
 | -------------------------- | ----------------------------------------------------------- |
@@ -87,9 +100,23 @@ npm run build
 | `i18n.test.ts`             | 两处文案的六语言文件齐全、键集合一致、值非空、查询服务可用  |
 | `constants.test.ts`        | 菜单动作与 ID 双向映射、语言代码守卫、存储键守卫            |
 
-UI 层（DOM 渲染、点击交互）暂未纳入自动测试，仍靠手动加载扩展验证。
+UI 层（DOM 渲染、下拉框交互、状态提示）暂未纳入自动测试，仍靠加载扩展后手动验证。
 
-### 5.5. 版本号来源
+### 6.4. 持续集成
+
+`.github/workflows/ci.yml` 在每次 push 与每个 PR 上依次执行 `npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run format:check` → `npm run build`，任一步失败即为红灯。
+
+### 6.5. 发布流程
+
+目前是手动发布，没有 tag 触发的自动化流水线：
+
+1. 改版本号（见下）并提交；
+2. `npm run build`；
+3. 确认 `dist/manifest.json` 的 `version` 与 `package.json` 一致（构建时自动注入）；
+4. 压缩产物：`zip -r forvo-lookup-${版本号}.zip dist`；
+5. 上传 Chrome Web Store 开发者后台，或在 GitHub 打 `v${版本号}` tag 并附上该 zip。
+
+### 6.6. 版本号来源
 
 版本号唯一来源是 `package.json` 的 `version`。`src/public/manifest.json` 里的 `version` 固定写占位值 `0.0.0`，构建时由 `vite.config.ts` 的 `injectManifestVersion()` 覆盖成 `package.json` 的版本，因此改版本只需：
 
@@ -98,7 +125,7 @@ npm version patch --no-git-tag-version
 npm run build   # dist/manifest.json 会自动带上新版本
 ```
 
-## 6. 目录结构
+## 7. 目录结构
 
 ```text
 src/
@@ -115,36 +142,45 @@ src/
 │   │   ├── languages.ts      # Forvo / 插件语言清单与语言名
 │   │   └── storage.ts        # storage 键与守卫
 │   ├── i18n/
-│   │   ├── dictionaries.ts   # 18 份 JSON 文案的索引与取值函数
+│   │   ├── dictionaries.ts   # 12 份 JSON 文案的索引与取值函数
 │   │   ├── languages.ts      # 下拉框语言项与分组
 │   │   └── locales/          # options / context-menu × 六语言 JSON
 │   └── settings/             # 设置读写与类型定义（不含设置页 UI）
 ├── shared/                   # 页面与后台共用的小工具
 │   ├── storage-watch.ts      # 监听单个 storage 键变化
 │   └── dom-i18n.ts           # 把文案写进 [data-i18n] 元素
-├── popup/                    # 弹窗即设置页（dom / selects / page）
+├── popup/                    # 弹窗即设置页
+│   ├── popup.html            # 结构（含 [data-i18n] 占位）
+│   ├── popup.css             # 原生 CSS，语义类 .card / .field / .select / .button
+│   ├── popup.ts              # 入口：装配依赖、启动页面
+│   ├── popup.page.ts         # 页面逻辑：读设置、渲染、保存、状态提示
+│   ├── dom.ts                # 元素引用与状态行
+│   └── selects.ts            # 语言下拉框的选项填充
 └── public/                   # 原样复制进 dist 的静态资源
     ├── manifest.json         # Chrome 扩展清单（version 为占位 0.0.0，构建时覆盖）
     └── icons/                # 16 / 32 / 48 / 128 px 图标
 
 tests/                        # Vitest 单元测试（URL、存储、i18n、常量）
+docs/popup.png                # README 与商店页用的弹窗截图
 .github/workflows/ci.yml      # 持续集成：类型检查 / lint / 测试 / 格式 / 构建
 vitest.config.ts              # 测试配置（node 环境 + @ 别名）
-vite.config.ts                # 三入口构建 + 版本注入 + @ 别名
+vite.config.ts                # 两入口构建（popup + background）+ 版本注入 + @ 别名
 ```
 
-## 7. 开发者提示
+## 8. 开发提示
 
-- 新增/修改文案：只改 `src/core/i18n/locales/<scope>/<lang>.json`，`dictionaries.ts` 已把六种语言聚合成类型安全的索引，键集合不一致会被 `i18n.test.ts` 拦住；
-- 改 Forvo 链接规则：`src/background/context-menu/url.ts`，配套测试在 `tests/context-menu-url.test.ts`；
-- 改设置持久化：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`；
-- 页面初始化：`src/popup/popup.page.ts` 同时管主视图与设置视图，文案写入用 `shared/dom-i18n.ts`、storage 监听用 `shared/storage-watch.ts`，不要再各写一份；
-- `src/public/manifest.json` 定义扩展入口、权限和页面配置。
+- **新增/修改文案**：只改 `src/core/i18n/locales/<scope>/<lang>.json`。`dictionaries.ts` 把六种语言聚合成类型安全的索引，键集合不一致会被 `i18n.test.ts` 拦住。
+- **改 Forvo 链接规则**：`src/background/context-menu/url.ts`，配套测试放在 `tests/context-menu-url.test.ts`。
+- **改设置持久化**：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`，不要在页面里硬编码字符串。
+- **改页面**：`src/popup/popup.html` 写结构与 `data-i18n` 占位，`popup.page.ts` 负责流程，文案写入用 `shared/dom-i18n.ts`、storage 监听用 `shared/storage-watch.ts`，不要各写一份。
+- **改菜单**：`lifecycle.ts` 负责何时重建、`create.ts` 负责建项、`handler.ts` 负责点击行为，三者不要互相调用对方的内部实现。
+- **样式**：原生 CSS + CSS 变量，没有 Tailwind 或任何 CSS 框架；主色定义在 `popup.css` 的 `:root`，换色只改变量。
+- **清单**：`src/public/manifest.json` 定义入口、权限与页面配置；新增页面要同步改 `vite.config.ts` 的 `input` 与 `entryFileNames`。
 
-## 8. 贡献
+## 9. 贡献
 
-欢迎提交 Issue 与 Pull Request，感谢你的参与！
+欢迎提交 Issue 与 Pull Request。提 PR 前请本地跑通 `npm run typecheck && npm run lint && npm test && npm run format:check`，CI 会做同样的检查。
 
-## 9. 许可证
+## 10. 许可证
 
-MIT License
+[MIT License](LICENSE)
