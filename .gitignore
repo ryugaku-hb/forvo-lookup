@@ -140,3 +140,6 @@ vite.config.ts.timestamp-*
 .DS_Store
 # .vscode/*
 diff.txt
+
+# 打包产物（npm run zip）
+release

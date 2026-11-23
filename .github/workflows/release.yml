@@ -1,0 +1,67 @@
+name: Release
+
+# 推 v* 标签时触发：跑完所有检查 → 打包 → 自动建 GitHub Release 并附上 zip。
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: 构建并发布
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      # 发布前的检查与 CI 保持一致，避免把红灯版本发出去。
+      - name: 类型检查
+        run: npm run typecheck
+
+      - name: 代码检查
+        run: npm run lint
+
+      - name: 单元测试
+        run: npm test
+
+      - name: 格式检查
+        run: npm run format:check
+
+      - name: 构建
+        run: npm run build
+
+      # 标签必须与 package.json 版本一致，否则包里的 manifest 版本和 Release 名字会打架。
+      - name: 校验标签与版本号
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "标签 $GITHUB_REF_NAME 与 package.json 版本 $VERSION 不一致"
+            exit 1
+          fi
+
+      - name: 校验产物
+        run: npm run check:dist
+
+      - name: 打包 zip
+        run: npm run zip
+
+      - name: 创建 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "release/forvo-lookup-${GITHUB_REF_NAME#v}.zip" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes

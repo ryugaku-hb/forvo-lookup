@@ -42,6 +42,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check:dist": "node scripts/check-dist.mjs",
+    "zip": "node scripts/zip.mjs"
   }
 }

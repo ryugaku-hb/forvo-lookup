@@ -74,16 +74,18 @@ npm run build
 
 ### 6.2. 常用命令
 
-| 命令                   | 作用                                                      |
-| ---------------------- | --------------------------------------------------------- |
-| `npm run dev`          | Vite 开发服务器，改代码即时热更新                         |
-| `npm run build`        | 打包到 `dist/`，并复制 `src/public/` 下的 manifest 与图标 |
-| `npm run typecheck`    | 只做类型检查（含 `tests/` 与配置文件）                    |
-| `npm run lint`         | ESLint 检查（忽略 `dist` 与 `node_modules`）              |
-| `npm test`             | Vitest 跑一次全部单元测试                                 |
-| `npm run test:watch`   | Vitest 监听模式，改代码自动重跑                           |
-| `npm run format`       | Prettier 格式化全仓                                       |
-| `npm run format:check` | 只检查格式，不改文件（CI 里用这个）                       |
+| 命令                   | 作用                                                         |
+| ---------------------- | ------------------------------------------------------------ |
+| `npm run dev`          | Vite 开发服务器，改代码即时热更新                            |
+| `npm run build`        | 打包到 `dist/`，并复制 `src/public/` 下的 manifest 与图标    |
+| `npm run typecheck`    | 只做类型检查（含 `tests/` 与配置文件）                       |
+| `npm run lint`         | ESLint 检查（忽略 `dist` 与 `node_modules`）                 |
+| `npm test`             | Vitest 跑一次全部单元测试                                    |
+| `npm run test:watch`   | Vitest 监听模式，改代码自动重跑                              |
+| `npm run format`       | Prettier 格式化全仓                                          |
+| `npm run format:check` | 只检查格式，不改文件（CI 里用这个）                          |
+| `npm run check:dist`   | 校验 `dist` 可发布：版本号一致、必需文件齐全、无垃圾文件     |
+| `npm run zip`          | 校验后打包成 `release/forvo-lookup-<版本>.zip`（商店可直传） |
 
 > **注意**：`npm run dev` 打开的是普通网页环境，没有 `chrome.*` API，右键菜单与设置读写都不可用，只适合调界面样式。验证真实功能请按「安装」一节加载 `dist`。
 
@@ -104,17 +106,24 @@ UI 层（DOM 渲染、下拉框交互、状态提示）暂未纳入自动测试�
 
 ### 6.4. 持续集成
 
-`.github/workflows/ci.yml` 在每次 push 与每个 PR 上依次执行 `npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run format:check` → `npm run build`，任一步失败即为红灯。
+`.github/workflows/ci.yml` 在每次 push 与每个 PR 上依次执行 `npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run format:check` → `npm run build` → `npm run check:dist`，任一步失败即为红灯。构建完成后 `dist` 会作为 artifact 上传（保留 7 天），可以直接从 Actions 页面下载试装。
+
+`check:dist` 做三件事：`dist/manifest.json` 的 `version` 必须等于 `package.json`；`manifest.json`、`popup/popup.html`、`background/index.js`、四个尺寸图标必须齐全；`dist` 里不允许出现 `.DS_Store`、`*.map`、`preview.html`、`.ts` 这类文件。版本注入插件失效时 CI 会在这里报错，而不是发出一个坏包。
 
 ### 6.5. 发布流程
 
-目前是手动发布，没有 tag 触发的自动化流水线：
+推 `v*` 标签即自动发版，流水线在 `.github/workflows/release.yml`：
 
-1. 改版本号（见下）并提交；
-2. `npm run build`；
-3. 确认 `dist/manifest.json` 的 `version` 与 `package.json` 一致（构建时自动注入）；
-4. 压缩产物：`zip -r forvo-lookup-${版本号}.zip dist`；
-5. 上传 Chrome Web Store 开发者后台，或在 GitHub 打 `v${版本号}` tag 并附上该 zip。
+1. 改版本号并提交（见下）；
+2. 打标签并推送：
+   ```bash
+   git tag v1.1.2
+   git push origin v1.1.2
+   ```
+3. 工作流会跑完整检查 → 校验标签与 `package.json` 版本是否一致 → 构建 → `npm run zip` → 用 `gh release create` 建 Release 并附上 `forvo-lookup-<版本>.zip`，更新说明由 `--generate-notes` 按 commit 自动生成；
+4. 需要上架商店时，从 Release 下载该 zip 直接上传 Chrome Web Store 开发者后台。
+
+本地想先验证包内容，跑 `npm run build && npm run zip` 即可，产物落在 `release/`（已在 `.gitignore` 中）。
 
 ### 6.6. 版本号来源
 
@@ -161,8 +170,12 @@ src/
     └── icons/                # 16 / 32 / 48 / 128 px 图标
 
 tests/                        # Vitest 单元测试（URL、存储、i18n、常量）
+scripts/                      # 发布相关脚本（不参与扩展运行时）
+├── check-dist.mjs            # 产物校验：版本一致 / 必需文件 / 垃圾文件
+└── zip.mjs                   # 校验后打成 release/forvo-lookup-<版本>.zip
 docs/popup.png                # README 与商店页用的弹窗截图
-.github/workflows/ci.yml      # 持续集成：类型检查 / lint / 测试 / 格式 / 构建
+.github/workflows/ci.yml      # 持续集成 + 产物校验 + artifact
+.github/workflows/release.yml # 推 v* 标签自动构建并发布 GitHub Release
 vitest.config.ts              # 测试配置（node 环境 + @ 别名）
 vite.config.ts                # 两入口构建（popup + background）+ 版本注入 + @ 别名
 ```
