@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Tra cứu Forvo"
+  },
+  "extensionDescription": {
+    "message": "Tra cứu cách phát âm trên Forvo ngay từ menu chuột phải. Bôi đen một từ trên trang và mở trang Forvo chỉ với một cú nhấp."
+  },
+  "actionTitle": {
+    "message": "Tra cứu Forvo"
+  }
+}

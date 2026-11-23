@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Forvo 검색"
+  },
+  "extensionDescription": {
+    "message": "오른쪽 클릭 메뉴에서 Forvo 발음 페이지를 바로 열 수 있습니다. 페이지의 단어를 선택하고 클릭 한 번으로 발음을 확인하세요."
+  },
+  "actionTitle": {
+    "message": "Forvo 검색"
+  }
+}

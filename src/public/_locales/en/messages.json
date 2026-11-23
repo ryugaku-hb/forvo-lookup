@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Forvo Lookup"
+  },
+  "extensionDescription": {
+    "message": "Look up pronunciations on Forvo right from the context menu. Select any word on a page and open its Forvo page in one click."
+  },
+  "actionTitle": {
+    "message": "Forvo Lookup"
+  }
+}

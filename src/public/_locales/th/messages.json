@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "ค้นหา Forvo"
+  },
+  "extensionDescription": {
+    "message": "เปิดหน้าออกเสียงบน Forvo ได้ทันทีจากเมนูคลิกขวา เลือกคำบนหน้าเว็บแล้วเปิดได้ในคลิกเดียว"
+  },
+  "actionTitle": {
+    "message": "ค้นหา Forvo"
+  }
+}

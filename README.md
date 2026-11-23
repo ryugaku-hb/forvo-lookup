@@ -47,12 +47,13 @@ npm run build
 
 ## 4. 语言支持
 
-| 项目           | 范围                                                      | 说明                                                       |
-| -------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
-| 插件界面语言   | 汉语、English、日本語、한국어、ไทย、Tiếng Việt（共 6 种） | 影响弹窗文案与右键菜单标题                                 |
-| Forvo 页面语言 | Forvo 官网全部 43 种语言子域名                            | 影响打开 `forvo.com/xx/...` 时的语言段，与界面语言互不影响 |
+| 项目                     | 范围                                                      | 说明                                                         |
+| ------------------------ | --------------------------------------------------------- | ------------------------------------------------------------ |
+| 插件界面语言             | 汉语、English、日本語、한국어、ไทย、Tiếng Việt（共 6 种） | 影响弹窗文案与右键菜单标题                                   |
+| Forvo 页面语言           | Forvo 官网全部 43 种语言子域名                            | 影响打开 `forvo.com/xx/...` 时的语言段，与界面语言互不影响   |
+| 扩展元数据（名称与描述） | 同上六种语言                                              | 由 `_locales` 按浏览器语言自动切换，影响扩展管理页与商店列表 |
 
-两个设置项互相独立：把界面语言改成日语不会改变 Forvo 站点语言，反之亦然。
+两个设置项互相独立：把界面语言改成日语不会改变 Forvo 站点语言，反之亦然。扩展管理页里显示的扩展名称与描述由浏览器 UI 语言决定，与弹窗里的「界面语言」设置无关。
 
 ## 5. 权限与隐私
 
@@ -93,16 +94,18 @@ npm run build
 
 ### 6.3. 测试
 
-`tests/` 用 Vitest 跑不依赖 DOM 的纯逻辑与可打桩的 chrome API（Node 环境 + `vi.stubGlobal`）：
+`tests/` 用 Vitest 跑纯逻辑、可打桩的 chrome API，以及用 `happy-dom` 渲染的弹窗交互（每个 DOM 用例文件顶部用 `// @vitest-environment happy-dom` 单独切换环境）：
 
-| 测试文件                   | 覆盖内容                                                    |
-| -------------------------- | ----------------------------------------------------------- |
-| `context-menu-url.test.ts` | Forvo URL 拼接：主域名/子域名、路径、URL 编码、非法参数抛错 |
-| `options-storage.test.ts`  | 设置读取默认值、已存值回读、写入键名、写入失败抛错          |
-| `i18n.test.ts`             | 两处文案的六语言文件齐全、键集合一致、值非空、查询服务可用  |
-| `constants.test.ts`        | 菜单动作与 ID 双向映射、语言代码守卫、存储键守卫            |
+| 测试文件                   | 环境      | 覆盖内容                                                            |
+| -------------------------- | --------- | ------------------------------------------------------------------- |
+| `context-menu-url.test.ts` | node      | Forvo URL 拼接：主域名/子域名、路径、URL 编码、非法参数抛错         |
+| `options-storage.test.ts`  | node      | 设置读取默认值、已存值回读、写入键名、写入失败抛错                  |
+| `i18n.test.ts`             | node      | 两处文案的六语言文件齐全、键集合一致、值非空、查询服务可用          |
+| `constants.test.ts`        | node      | 菜单动作与 ID 双向映射、语言代码守卫、存储键守卫                    |
+| `popup-page.test.ts`       | happy-dom | 初始化渲染、保存成功/失败提示、非法值回退、切语言预览、外部变更刷新 |
+| `localization.test.ts`     | node      | `__MSG__` 占位与 `default_locale`、六种 `_locales` 键集合与文案非空 |
 
-UI 层（DOM 渲染、下拉框交互、状态提示）暂未纳入自动测试，仍靠加载扩展后手动验证。
+弹窗仍然靠加载扩展后手动验证外观；自动测试覆盖的是 DOM 结构与交互结果，不替代真实浏览器里的视觉检查。
 
 ### 6.4. 持续集成
 
@@ -133,6 +136,8 @@ UI 层（DOM 渲染、下拉框交互、状态提示）暂未纳入自动测试�
 npm version patch --no-git-tag-version
 npm run build   # dist/manifest.json 会自动带上新版本
 ```
+
+每次发版的变更记录写进 `CHANGELOG.md`，与 tag 对应。
 
 ## 7. 目录结构
 
@@ -167,22 +172,25 @@ src/
 │   └── selects.ts            # 语言下拉框的选项填充
 └── public/                   # 原样复制进 dist 的静态资源
     ├── manifest.json         # Chrome 扩展清单（version 为占位 0.0.0，构建时覆盖）
+    ├── _locales/             # 六种语言的扩展名称与描述（zh_CN / en / ja / ko / th / vi）
     └── icons/                # 16 / 32 / 48 / 128 px 图标
 
-tests/                        # Vitest 单元测试（URL、存储、i18n、常量）
+tests/                        # Vitest 单元测试（纯逻辑 + happy-dom 弹窗交互）
 scripts/                      # 发布相关脚本（不参与扩展运行时）
 ├── check-dist.mjs            # 产物校验：版本一致 / 必需文件 / 垃圾文件
 └── zip.mjs                   # 校验后打成 release/forvo-lookup-<版本>.zip
 docs/popup.png                # README 与商店页用的弹窗截图
+CHANGELOG.md                  # 版本变更记录
 .github/workflows/ci.yml      # 持续集成 + 产物校验 + artifact
 .github/workflows/release.yml # 推 v* 标签自动构建并发布 GitHub Release
-vitest.config.ts              # 测试配置（node 环境 + @ 别名）
+vitest.config.ts              # 测试配置（默认 node 环境 + @ 别名）
 vite.config.ts                # 两入口构建（popup + background）+ 版本注入 + @ 别名
 ```
 
 ## 8. 开发提示
 
 - **新增/修改文案**：只改 `src/core/i18n/locales/<scope>/<lang>.json`。`dictionaries.ts` 把六种语言聚合成类型安全的索引，键集合不一致会被 `i18n.test.ts` 拦住。
+- **改扩展名称/描述**：改 `src/public/_locales/<lang>/messages.json`，manifest 里用 `__MSG_extensionName__` 占位；`default_locale` 是 `zh_CN`，六份文件的键集合必须一致，`localization.test.ts` 会校验。
 - **改 Forvo 链接规则**：`src/background/context-menu/url.ts`，配套测试放在 `tests/context-menu-url.test.ts`。
 - **改设置持久化**：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`，不要在页面里硬编码字符串。
 - **改页面**：`src/popup/popup.html` 写结构与 `data-i18n` 占位，`popup.page.ts` 负责流程，文案写入用 `shared/dom-i18n.ts`、storage 监听用 `shared/storage-watch.ts`，不要各写一份。

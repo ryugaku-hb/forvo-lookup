@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Forvo 搜索"
+  },
+  "extensionDescription": {
+    "message": "通过右键菜单快速使用 Forvo 搜索所选文本，方便快捷地发音查询。"
+  },
+  "actionTitle": {
+    "message": "Forvo 搜索"
+  }
+}
