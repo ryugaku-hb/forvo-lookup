@@ -1,72 +1,41 @@
 {
-  // ==============================
-  // VS Code 调试配置文件
-  // ==============================
+  // =====================================================================
+  // .vscode/launch.json —— 运行和调试面板的启动项
   //
-  // 作用：
-  // - 定义「运行和调试」面板中可用的启动项
-  // - 可用于执行 npm 脚本、Shell 命令等
+  // 作用：把常用命令做成左侧 Run and Debug（⌘⇧D）面板里可点的条目，
+  //      选中后按 F5 / 点绿色三角即执行，不用切到终端手打。
   //
-  // 官方文档：
-  // https://code.visualstudio.com/docs/editor/debugging#_launch-configurations
-  //
-  // ==============================
-
-  // 配置文件版本（固定值，不可更改）
+  // 注意：
+  //   - type: "node-terminal" 只是在集成终端里执行命令，不启用调试协议，
+  //     因此这些条目不能打断点；调扩展行为请手动在 chrome://extensions 加载 dist。
+  //   - cwd: "${workspaceFolder}" 保证命令始终在项目根目录执行。
+  //   - 本文件只影响编辑器，不参与扩展构建。
+  // =====================================================================
   "version": "0.2.0",
-
-  // 调试配置列表，可以配置多个调试任务
   "configurations": [
     {
-      // 调试器类型
-      // node-terminal：在 VS Code 集成终端中执行命令
-      // 注意：此模式不启用 Node 调试协议，因此无法在此处打断点
+      // 最常用：编译到 dist/，等价于 npm run build
       "type": "node-terminal",
-
-      // 在 VS Code「运行和调试」下拉列表中显示的名称
-      "name": "🛠️ 构建项目（常用）",
-
-      // 请求类型
-      // launch: 启动一个新的进程
-      // attach: 附加到已运行的进程
+      "name": "🛠️ 构建项目",
       "request": "launch",
-
-      // 命令执行的工作目录
-      // ${workspaceFolder} 表示当前打开的项目根目录
       "cwd": "${workspaceFolder}",
-
-      // 实际要执行的命令
-      // 等价于在终端中手动执行：npm run build
       "command": "npm run build"
     },
-
     {
+      // 清掉旧的编译产物，用于排查"改了代码但产物没变"这类问题
       "type": "node-terminal",
       "name": "🧹 清理 dist",
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "command": "rm -rf dist"
     },
-
     {
+      // 用于拉齐依赖或修 package-lock.json 后重新安装
       "type": "node-terminal",
       "name": "📦 安装依赖",
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "command": "npm install"
-    },
-
-    {
-      "type": "node-terminal",
-      "name": "💣 重置依赖（慎用）",
-      "request": "launch",
-      "cwd": "${workspaceFolder}",
-
-      // 1. rm -rf node_modules: 强制删除依赖文件夹
-      // 2. rm -rf package-lock.json: 删除锁文件（确保重新解析最新版本）
-      // 3. &&: 只有前面删除成功后，才执行后面的安装
-      // 4. npm install: 全新安装依赖
-      "command": "rm -rf node_modules package-lock.json && npm install"
     }
   ]
 }

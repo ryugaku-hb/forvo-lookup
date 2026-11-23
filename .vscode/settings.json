@@ -1,8 +1,18 @@
 {
-  // --- Markdown 配置 ---
+  // =====================================================================
+  // .vscode/settings.json —— 工作区级编辑器设置
+  //
+  // 作用：只在使用 VS Code 打开本项目时生效，覆盖你个人全局设置，
+  //       但不影响扩展的构建产物与运行时行为（改这里不会改变插件功能）。
+  //       换到别的项目不受影响，也不会被 npm 脚本读取。
+  //
+  // 结构：按用途分三组 —— Markdown 写作、编辑器显示、语言级格式化。
+  // =====================================================================
 
-  // 定义在 Markdown 文件中切换列表样式时支持的标记符
-  // 当你使用快捷键切换列表类型时，可以在 "-", "*", "+", "1.", "1)" 之间循环切换
+  // --- 一、Markdown 写作 ---
+
+  // 切换列表符号时可循环使用的标记
+  // 用快捷键在有序/无序列表间切换时，会在 "-", "*", "+", "1.", "1)" 之间轮换
   "markdown.extension.list.toggle.candidate-markers": [
     "-",
     "*",
@@ -11,33 +21,32 @@
     "1)"
   ],
 
-  // 自动生成目录（TOC）时的标题层级范围
-  // 语法："起始层级..结束层级"
-  // "2..6" 表示：只抓取 h2 到 h6 级别的标题生成目录，忽略 h1（通常 h1 是文章大标题）
+  // 自动生成目录（TOC）时抓取的标题层级
+  // 语法为"起始层级..结束层级"；"2..6" 表示取 h2–h6，跳过 h1
+  // （h1 通常是文章大标题，列进目录会显得冗余）
   "markdown.extension.toc.levels": "2..6",
 
-  // 配置 Markdown Preview Enhanced 插件的数学公式渲染方式
-  // "None" 表示禁用数学公式渲染
+  // Markdown Preview Enhanced 的公式渲染方式
+  // "None" 关闭数学公式渲染，避免文档里的 $ 符号被误当成公式
   "markdown-preview-enhanced.mathRenderingOption": "None",
 
-  // --- 编辑器视觉与格式化配置 ---
+  // --- 二、编辑器显示 ---
 
-  // 控制空白字符（空格、Tab、换行符）的显示规则
-  // "all"     : 显示所有空白字符（有助于发现多余的空格）
-  // "boundary": 只显示行首和行尾的空白
-  // "none"    : 完全不显示
+  // 空白字符的显示方式
+  // "all": 全部显示（便于发现行尾多余空格）
+  // "boundary": 只显示行首行尾
+  // "none": 不显示
   "editor.renderWhitespace": "all",
 
-  // 针对 HTML 文件的语言特定配置
-  "[html]": {
-    // 指定 HTML 文件的默认格式化工具
-    // "esbenp.prettier-vscode" 是 Prettier 插件的官方 ID
-    // 这意味着当你格式化 HTML 文件时，VS Code 会优先使用 Prettier 而不是内置格式化器
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
+  // Tab 宽度与自动缩进宽度，统一为 2 个空格
+  // 与仓库既有 TS / CSS 代码风格一致，避免 diff 里出现整行缩进变化
+  "editor.tabSize": 2,
 
-  // 全局 Tab 缩进设置
-  // 设置按下 Tab 键或自动缩进时的宽度为 2 个空格
-  // 这是现代前端开发（React/Vue/Node）的标准缩进风格
-  "editor.tabSize": 2
+  // --- 三、按语言指定格式化工具 ---
+
+  // HTML 文件交给 Prettier 格式化（"esbenp.prettier-vscode" 是插件 ID）
+  // 而不是内置格式化器，保证和 npm run format 的结果一致
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
 }

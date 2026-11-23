@@ -1,0 +1,95 @@
+{
+  // =====================================================================
+  // .vscode/tasks.json —— 任务定义（"按钮式"执行 npm 脚本）
+  //
+  // 作用：让构建、测试、检查这些命令不必手打，直接从 UI 触发。
+  // 触发方式（macOS）：
+  //   - ⌘⇧B：跑默认构建任务（下面的「构建」）
+  //   - Terminal → Run Task…：弹出列表选任意一项
+  //   - ⌘⇧P 输入 Tasks: Run Task，效果同上
+  // Windows / Linux 把 ⌘ 换成 Ctrl。
+  //
+  // 说明：
+  //   - type: "npm" 表示执行 package.json 里的同名 script，不写死命令
+  //   - isBackground: true 表示长驻进程（watch / dev server），不阻塞面板
+  //   - dependsOn + dependsOrder: "sequence" 表示按顺序先跑依赖任务
+  //   - 本文件只影响编辑器，不参与扩展构建，也不会上传商店包
+  // =====================================================================
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // 默认构建任务：⌘⇧B 直接触发，也是 Tasks: Run Task 列表里的 (default)
+      "label": "构建",
+      "detail": "npm run build → dist/",
+      "type": "npm",
+      "script": "build",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": [],
+      // reveal: always 每次都弹出终端；clear: true 每次先清屏，避免旧输出干扰
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      // 先执行「构建」，成功后才会跑 npm run zip，产物落在 release/
+      "label": "构建并打包 zip",
+      "detail": "npm run build → npm run zip → release/",
+      "type": "npm",
+      "script": "zip",
+      "dependsOn": ["构建"],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      // group: "test" 让 VS Code 把它归到测试类任务里
+      "label": "测试",
+      "detail": "npm test（跑一次全部用例）",
+      "type": "npm",
+      "script": "test",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      // 监听模式：改代码自动重跑，属于长驻进程
+      "label": "测试（监听）",
+      "detail": "npm run test:watch",
+      "type": "npm",
+      "script": "test:watch",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "类型检查",
+      "detail": "npm run typecheck",
+      "type": "npm",
+      "script": "typecheck",
+      "problemMatcher": []
+    },
+    {
+      "label": "代码检查",
+      "detail": "npm run lint",
+      "type": "npm",
+      "script": "lint",
+      "problemMatcher": []
+    },
+    {
+      // 注意：会直接改写文件，等价于 prettier --write
+      "label": "格式化",
+      "detail": "npm run format（会改写文件）",
+      "type": "npm",
+      "script": "format",
+      "problemMatcher": []
+    },
+    {
+      // 仅用于预览弹窗样式：普通网页环境没有 chrome.* API
+      "label": "开发服务器",
+      "detail": "npm run dev（仅调样式，无 chrome API）",
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
