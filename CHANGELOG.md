@@ -21,6 +21,7 @@
 - 合并重复模块：i18n 三套 service 收敛为 `dictionaries.ts`，右键菜单单例类改为 `lifecycle.ts`，两份 `localize` 合并为 `shared/dom-i18n.ts`。
 - 版本号唯一来源收敛到 `package.json`，构建时注入 manifest；Node 版本锁定 22（`.nvmrc`），并消除 Vite 加载配置时的 `DEP0205` 弃用告警。
 - 下拉框箭头内收、保存按钮配色与弹窗宽度调整；状态提示改为固定高度内联显示，不再撑开布局。
+- 默认界面语言改为简体中文（此前为英文），弹窗 HTML 的初始 `lang` 标记同步为 `zh`。
 
 ### 修复
 
@@ -35,3 +36,4 @@
 - 补齐 `typecheck` / `lint` / `format` / `format:check` 脚本，统一代码格式。
 - CI 增加 `check:dist` 产物校验（版本一致、必需文件齐全、无垃圾文件）并上传 `dist` artifact。
 - `prettier` 提为直接开发依赖；新增 `happy-dom` 驱动弹窗 DOM 测试。
+- 文案取值增加英文兜底：某语言缺键或写成空串时自动回退，i18n 测试补充 `%s` 占位符校验。

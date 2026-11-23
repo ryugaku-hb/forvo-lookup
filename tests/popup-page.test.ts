@@ -136,13 +136,13 @@ describe("initPopupPage 初始化渲染", () => {
     expect(groups[1]?.label).toBe("其他语言");
   });
 
-  it("存储为空时回退到默认语言", async () => {
+  it("存储为空时回退到默认语言（简体中文）", async () => {
     stubChrome();
 
     await loadPopupPage();
 
-    expect(document.documentElement.lang).toBe("en");
-    expect(el<HTMLSelectElement>("extensionLangSelect").value).toBe("en");
+    expect(document.documentElement.lang).toBe("zh");
+    expect(el<HTMLSelectElement>("extensionLangSelect").value).toBe("zh");
     expect(el<HTMLSelectElement>("forvoPageLangSelect").value).toBe("zh");
   });
 });
@@ -218,7 +218,7 @@ describe("保存设置", () => {
 
     await vi.waitFor(() => expect(chrome.set).toHaveBeenCalledOnce());
     expect(chrome.set).toHaveBeenCalledWith({
-      [STORAGE_KEYS.EXTENSION_LANG_CODE]: "en",
+      [STORAGE_KEYS.EXTENSION_LANG_CODE]: "zh",
       [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: "zh",
     });
   });

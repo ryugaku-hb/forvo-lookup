@@ -48,14 +48,50 @@ const OPTIONS_STRINGS: Record<ExtensionLangCode, OptionsStrings> = {
  * @example
  * getOptionsStrings("en").optionsTitle;
  */
+/**
+ * 用基准语言补全缺失或空白的文案，避免某个语言漏翻时界面出现空串。
+ *
+ * @example
+ * mergeWithFallback({ title: "Title" }, { title: "" }).title; // "Title"
+ */
+export function mergeWithFallback<T extends Record<string, string>>(
+  base: T,
+  override: Partial<Record<keyof T, string>>,
+): T {
+  const merged = { ...base };
+  for (const key of Object.keys(base) as (keyof T)[]) {
+    const value = override[key];
+    if (typeof value === "string" && value.trim() !== "") {
+      merged[key] = value as T[keyof T];
+    }
+  }
+  return merged;
+}
+
+/** 以英文为兜底，预先合并出六种语言的完整文案表。 */
+const RESOLVED_OPTIONS: Record<ExtensionLangCode, OptionsStrings> = {
+  en: OPTIONS_STRINGS.en,
+  ja: mergeWithFallback(OPTIONS_STRINGS.en, OPTIONS_STRINGS.ja),
+  ko: mergeWithFallback(OPTIONS_STRINGS.en, OPTIONS_STRINGS.ko),
+  th: mergeWithFallback(OPTIONS_STRINGS.en, OPTIONS_STRINGS.th),
+  vi: mergeWithFallback(OPTIONS_STRINGS.en, OPTIONS_STRINGS.vi),
+  zh: mergeWithFallback(OPTIONS_STRINGS.en, OPTIONS_STRINGS.zh),
+};
+
+/**
+ * 取设置页文案。缺失键自动回退英文，返回值始终完整。
+ *
+ * @example
+ * getOptionsStrings("en").optionsTitle;
+ */
 export function getOptionsStrings(
   lang: ExtensionLangCode = DEFAULT_EXTENSION_LANG_CODE,
 ): OptionsStrings {
-  return OPTIONS_STRINGS[lang];
+  return RESOLVED_OPTIONS[lang];
 }
 
 /**
- * 取右键菜单标题。
+ * 取右键菜单标题，缺失时回退英文菜单标题。
  *
  * @example
  * getContextMenuTitle("zh", "SEARCH"); // "使用 Forvo 搜索「%s」"
@@ -64,5 +100,5 @@ export function getContextMenuTitle(
   lang: ExtensionLangCode,
   action: ContextMenuAction,
 ): string {
-  return CONTEXT_MENU_TITLES[lang][action];
+  return CONTEXT_MENU_TITLES[lang]?.[action] || CONTEXT_MENU_TITLES.en[action];
 }

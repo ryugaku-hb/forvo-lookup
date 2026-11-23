@@ -64,8 +64,12 @@ export const EXTENSION_SUPPORTED_LANG_CODES = [
 
 export type ExtensionLangCode = (typeof EXTENSION_SUPPORTED_LANG_CODES)[number];
 
-/** 插件界面默认语言。 */
-export const DEFAULT_EXTENSION_LANG_CODE: ExtensionLangCode = "en";
+/**
+ * 插件界面默认语言。
+ *
+ * 产品默认简体中文；用户改过之后会写入 `chrome.storage.local`，不再回到默认值。
+ */
+export const DEFAULT_EXTENSION_LANG_CODE: ExtensionLangCode = "zh";
 
 /**
  * 判断任意值是否为 Forvo 支持的语言代码。

@@ -55,6 +55,8 @@ npm run build
 
 两个设置项互相独立：把界面语言改成日语不会改变 Forvo 站点语言，反之亦然。扩展管理页里显示的扩展名称与描述由浏览器 UI 语言决定，与弹窗里的「界面语言」设置无关。
 
+首次安装时两项都默认 `zh`（简体中文）；只要保存过一次，改动就会写入 `chrome.storage.local`，之后的启动都按存储值渲染。
+
 ## 5. 权限与隐私
 
 `src/public/manifest.json` 只申请两个权限，均为静默权限，安装时不会弹授权框：
@@ -189,7 +191,7 @@ vite.config.ts                # 两入口构建（popup + background）+ 版本�
 
 ## 8. 开发提示
 
-- **新增/修改文案**：只改 `src/core/i18n/locales/<scope>/<lang>.json`。`dictionaries.ts` 把六种语言聚合成类型安全的索引，键集合不一致会被 `i18n.test.ts` 拦住。
+- **新增/修改文案**：只改 `src/core/i18n/locales/<scope>/<lang>.json`。`dictionaries.ts` 把六种语言聚合成类型安全的索引，键集合不一致会被 `i18n.test.ts` 拦住；某语言漏翻或写成空串时，运行时会自动回退英文，不会出现空白控件。
 - **改扩展名称/描述**：改 `src/public/_locales/<lang>/messages.json`，manifest 里用 `__MSG_extensionName__` 占位；`default_locale` 是 `zh_CN`，六份文件的键集合必须一致，`localization.test.ts` 会校验。
 - **改 Forvo 链接规则**：`src/background/context-menu/url.ts`，配套测试放在 `tests/context-menu-url.test.ts`。
 - **改设置持久化**：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`，不要在页面里硬编码字符串。

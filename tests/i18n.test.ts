@@ -3,10 +3,15 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  DEFAULT_EXTENSION_LANG_CODE,
   EXTENSION_SUPPORTED_LANG_CODES,
   type ExtensionLangCode,
 } from "@/core/constants";
-import { getContextMenuTitle, getOptionsStrings } from "@/core/i18n";
+import {
+  getContextMenuTitle,
+  getOptionsStrings,
+  mergeWithFallback,
+} from "@/core/i18n";
 
 /** 现在只剩两处文案：弹窗（即设置页）与右键菜单。 */
 const SCOPES = ["options", "context-menu"] as const;
@@ -69,5 +74,55 @@ describe("文案查询服务", () => {
       expect(strings.saveSuccessMessage).toBeTruthy();
       expect(strings.saveErrorMessage).toBeTruthy();
     }
+  });
+});
+
+describe("占位符与默认语言", () => {
+  it.each(EXTENSION_SUPPORTED_LANG_CODES)(
+    "%s 的右键菜单标题各自保留一个 %s 占位符",
+    (locale) => {
+      for (const action of ["SEARCH", "WORD_PAGE"] as const) {
+        const title = getContextMenuTitle(locale, action);
+        // Chrome 用 %s 替换选中的文本，漏掉或重复都会让菜单显示异常
+        expect(title.match(/%s/g), `${locale}/${action}`).toHaveLength(1);
+      }
+    },
+  );
+
+  it("默认界面语言是简体中文", () => {
+    expect(DEFAULT_EXTENSION_LANG_CODE).toBe("zh");
+  });
+
+  it("不传参数时取到的是简体中文文案", () => {
+    expect(getOptionsStrings().optionsTitle).toContain("插件设置");
+    expect(
+      getContextMenuTitle(DEFAULT_EXTENSION_LANG_CODE, "SEARCH"),
+    ).toContain("「%s」");
+  });
+});
+
+describe("缺失文案的兜底", () => {
+  it("缺失键用基准语言补齐", () => {
+    expect(
+      mergeWithFallback({ title: "Title", button: "Save" }, { title: "标题" }),
+    ).toEqual({ title: "标题", button: "Save" });
+  });
+
+  it("空白值同样回退到基准语言", () => {
+    expect(mergeWithFallback({ title: "Title" }, { title: "   " })).toEqual({
+      title: "Title",
+    });
+  });
+
+  it("完整覆盖时保留全部译文", () => {
+    expect(
+      mergeWithFallback(
+        { title: "Title", button: "Save" },
+        {
+          title: "标题",
+          button: "保存",
+        },
+      ),
+    ).toEqual({ title: "标题", button: "保存" });
   });
 });

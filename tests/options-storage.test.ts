@@ -33,11 +33,11 @@ afterEach(() => {
 });
 
 describe("settingsStorage.loadOptions", () => {
-  it("存储为空时回退到默认值", async () => {
+  it("存储为空时回退到默认值（简体中文）", async () => {
     stubChromeStorage();
 
     await expect(settingsStorage.loadOptions()).resolves.toEqual({
-      extensionLangCode: "en",
+      extensionLangCode: "zh",
       forvoPageLangCode: "zh",
     });
   });
