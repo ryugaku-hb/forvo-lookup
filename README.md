@@ -114,6 +114,7 @@ npm run build
 | `context-menu-lifecycle.test.ts` | node      | 监听同步注册与注销、按语言重建菜单、点击后开标签页（含窗口与异常）  |
 | `options-storage.test.ts`        | node      | 设置读取默认值与回退、四个键的读写、脏数据守卫、写入失败抛错        |
 | `selection.test.ts`              | happy-dom | 选区文本归一化与截断、可编辑区域判断、悬浮按钮定位与夹取            |
+| `selection-toolbar.test.ts`      | happy-dom | 选区变化兜底弹按钮、点击回传查询词并收起、开关关闭时不出现          |
 | `i18n.test.ts`                   | node      | 两处文案的六语言文件齐全、键集合一致、值非空、查询服务可用          |
 | `constants.test.ts`              | node      | 菜单动作与 ID 双向映射、语言代码守卫、存储键守卫                    |
 | `popup-page.test.ts`             | happy-dom | 初始化渲染、保存成功/失败提示、非法值回退、切语言预览、外部变更刷新 |

@@ -5,6 +5,10 @@
  * 自己的样式污染页面。宿主元素铺在 `position: fixed` 上且 `pointer-events: none`，
  * 只有按钮本身接收点击，页面其余部分照常可交互。
  *
+ * 触发有三条路，互为兜底：鼠标松开（`window` 捕获，比 document 更早拿到事件）、
+ * 指针抬起（`pointerup`，防止某些页面或扩展吞掉 mouseup）、以及选区稳定后的
+ * `selectionchange`（覆盖键盘 Shift + 方向键选区，也兜住被拦截的鼠标事件）。
+ *
  * 这里只负责「什么时候显示、显示在哪、点了通知谁」，跳转逻辑由入口注入。
  */
 import type { ExtensionOptions } from "@/core/settings";
@@ -21,6 +25,9 @@ const HOST_ELEMENT_ID = "forvo-lookup-selection-host";
 
 /** 按钮尺寸，与样式表里的高度/内边距保持一致。 */
 const BUTTON_SIZE = { width: 64, height: 32 };
+
+/** 选区停止变化多久后视为「选完了」，用于 selectionchange 兜底。 */
+const SELECTION_SETTLE_DELAY = 220;
 
 /** 按钮样式，写死在这个组件里，不依赖页面或扩展自身的 CSS 文件。 */
 const BUTTON_STYLE = `
@@ -75,6 +82,9 @@ export class SelectionToolbar {
   /** 是否已挂上页面级监听，防止重复 `start`。 */
   private isStarted = false;
 
+  /** selectionchange 的防抖句柄。 */
+  private selectionTimer: number | undefined;
+
   /**
    * @param onActivate 用户点按钮或触发双击时调用的回调，参数为归一化后的查询词
    */
@@ -98,12 +108,18 @@ export class SelectionToolbar {
     if (this.isStarted) return;
     this.isStarted = true;
 
-    // 全部用捕获阶段：不少站点会在冒泡阶段 stopPropagation
-    document.addEventListener("mouseup", this.handleMouseUp, true);
-    document.addEventListener("dblclick", this.handleDoubleClick, true);
-    document.addEventListener("mousedown", this.handleMouseDown, true);
-    document.addEventListener("keydown", this.handleKeyDown, true);
+    // 全部挂在 window 的捕获阶段：比 document 更早，且不受页面/其他扩展在冒泡阶段
+    // stopPropagation 的影响
+    window.addEventListener("mousedown", this.handleMouseDown, true);
+    window.addEventListener("mouseup", this.handleMouseUp, true);
+    window.addEventListener("pointerup", this.handlePointerUp, true);
+    window.addEventListener("pointercancel", this.handlePointerUp, true);
+    window.addEventListener("dblclick", this.handleDoubleClick, true);
+    window.addEventListener("keydown", this.handleKeyDown, true);
+
+    // 兜底：鼠标事件被吞掉、或用户用键盘选区时，靠选区变化收尾
     document.addEventListener("selectionchange", this.handleSelectionChange);
+
     window.addEventListener("scroll", this.handleDismiss, true);
     window.addEventListener("resize", this.handleDismiss);
   }
@@ -113,13 +129,17 @@ export class SelectionToolbar {
     if (!this.isStarted) return;
     this.isStarted = false;
 
-    document.removeEventListener("mouseup", this.handleMouseUp, true);
-    document.removeEventListener("dblclick", this.handleDoubleClick, true);
-    document.removeEventListener("mousedown", this.handleMouseDown, true);
-    document.removeEventListener("keydown", this.handleKeyDown, true);
+    window.removeEventListener("mousedown", this.handleMouseDown, true);
+    window.removeEventListener("mouseup", this.handleMouseUp, true);
+    window.removeEventListener("pointerup", this.handlePointerUp, true);
+    window.removeEventListener("pointercancel", this.handlePointerUp, true);
+    window.removeEventListener("dblclick", this.handleDoubleClick, true);
+    window.removeEventListener("keydown", this.handleKeyDown, true);
     document.removeEventListener("selectionchange", this.handleSelectionChange);
     window.removeEventListener("scroll", this.handleDismiss, true);
     window.removeEventListener("resize", this.handleDismiss);
+
+    window.clearTimeout(this.selectionTimer);
 
     this.hostElement?.remove();
     this.hostElement = null;
@@ -127,15 +147,38 @@ export class SelectionToolbar {
     this.pendingQuery = "";
   }
 
+  /** 按下鼠标：点到按钮以外就收起。 */
+  private handleMouseDown = (event: MouseEvent): void => {
+    if (this.isInsideToolbar(event)) return;
+    this.hide();
+  };
+
+  /**
+   * 指针抬起：补一次同步。
+   *
+   * 有的页面或扩展会把 `mouseup` 拦截掉，但通常拦不住 `pointerup`，
+   * 所以多挂一条路，让按钮能更早出现。
+   */
+  private handlePointerUp = (event: Event): void => {
+    if (!this.options.showSelectionButton) return;
+    if (this.isInsideToolbar(event)) return;
+
+    window.setTimeout(() => this.syncFromSelection(), 0);
+  };
+
   /** 鼠标松开：等浏览器把选区定下来，再决定显不显示。 */
   private handleMouseUp = (event: MouseEvent): void => {
     if (!this.options.showSelectionButton) return;
     if (this.isInsideToolbar(event)) return;
 
-    const target = event.target;
+    // 输入框、文本域里的选中通常是编辑而不是查词
+    if (isEditableTarget(event.target)) {
+      this.hide();
+      return;
+    }
 
     // 浏览器在 mouseup 之后才更新选区，同步读会拿到上一轮的旧值
-    window.setTimeout(() => this.syncWithSelection(target), 0);
+    window.setTimeout(() => this.syncFromSelection(), 0);
   };
 
   /** 双击：按设置决定是否直接跳转。 */
@@ -155,22 +198,17 @@ export class SelectionToolbar {
     }, 0);
   };
 
-  /** 点在按钮以外的地方就收起，避免按钮留在页面上碍事。 */
-  private handleMouseDown = (event: MouseEvent): void => {
-    if (this.isInsideToolbar(event)) return;
-    this.hide();
-  };
-
   private handleKeyDown = (event: KeyboardEvent): void => {
     if (event.key === "Escape") this.hide();
   };
 
-  /** 选区被清空（点了别处、按了方向键）时收起。 */
+  /** 选区变化：防抖后同步一次，覆盖键盘选区与被拦截的鼠标事件。 */
   private handleSelectionChange = (): void => {
-    if (!this.hostElement) return;
-
-    const selection = window.getSelection();
-    if (!selection || selection.isCollapsed) this.hide();
+    window.clearTimeout(this.selectionTimer);
+    this.selectionTimer = window.setTimeout(() => {
+      if (!this.options.showSelectionButton) return;
+      this.syncFromSelection();
+    }, SELECTION_SETTLE_DELAY);
   };
 
   /** 滚动和窗口尺寸变化都会让固定定位失准，直接收起最省事。 */
@@ -179,18 +217,16 @@ export class SelectionToolbar {
   };
 
   /** 按当前选区同步按钮：有合法选词就定位显示，否则收起。 */
-  private syncWithSelection(target: EventTarget | null): void {
-    const query = this.readSelectionQuery(target);
+  private syncFromSelection(): void {
+    const selection = window.getSelection();
+    const query = this.readSelectionQuery(null, selection);
+
     if (!query) {
       this.hide();
       return;
     }
 
-    const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0) {
-      this.hide();
-      return;
-    }
+    if (!selection) return;
 
     const anchorRect = this.getAnchorRect(selection);
     if (!anchorRect) {
@@ -204,19 +240,35 @@ export class SelectionToolbar {
   /**
    * 读当前选区并归一化。
    *
-   * 可编辑区域内的选中不算查词，直接返回空串。
+   * @param target 事件目标；传入时优先用它判断可编辑区域（比 anchorNode 更准）
+   * @param selection 选区，不传则读取当前选区
    */
-  private readSelectionQuery(target: EventTarget | null): string {
-    if (isEditableTarget(target)) return "";
-
-    const selection = window.getSelection();
+  private readSelectionQuery(
+    target: EventTarget | null,
+    selection: Selection | null = window.getSelection(),
+  ): string {
     if (!selection || selection.isCollapsed) return "";
+
+    const editableTarget = target ?? this.getAnchorElement(selection);
+    if (isEditableTarget(editableTarget)) return "";
 
     return normalizeSelection(selection.toString());
   }
 
+  /** 取选区起点所在的元素，用于判断是否处在可编辑区域。 */
+  private getAnchorElement(selection: Selection): Element | null {
+    const anchorNode = selection.anchorNode;
+    if (!anchorNode) return null;
+
+    return anchorNode.nodeType === Node.ELEMENT_NODE
+      ? (anchorNode as Element)
+      : anchorNode.parentElement;
+  }
+
   /** 取选区矩形；个别场景（如选中隐藏文字）拿不到尺寸时返回 `null`。 */
   private getAnchorRect(selection: Selection): RectLike | null {
+    if (selection.rangeCount === 0) return null;
+
     const range = selection.getRangeAt(0);
     const rect = range.getBoundingClientRect();
 

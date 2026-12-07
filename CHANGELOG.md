@@ -19,8 +19,10 @@
 - 后台打开 Forvo 的逻辑收敛到 `background/open-forvo.ts`，右键菜单与内容脚本共用同一条「读设置 → 拼链接 → 开标签页」路径，查询词统一裁掉首尾空白。
 - `manifest.json` 新增 `content_scripts`，匹配 `http://*/*` 与 `https://*/*`；安装时会提示「读取和更改您在所有网站上的数据」，README 权限说明已同步改写。
 
-### 文档与工程
+### 修复
 
+- 悬浮按钮改为三路触发：`window` 捕获的鼠标事件、`pointerup`、以及选区稳定后的 `selectionchange`。页面或其他扩展拦截 `mouseup`、或用键盘选区时，按钮依然会弹出。
+- 设置读取失败（扩展刚重载、`chrome.storage` 不可用）不再让内容脚本停摆，按默认值继续工作，避免「什么都不弹」。
 - `docs/popup.png` 重拍为新版设置页，新增 `docs/selection-button.png` 展示悬浮按钮；`check:dist` 把 `content/index.js` 纳入必需产物。
 
 ## [1.1.2] - 2026-11-23
