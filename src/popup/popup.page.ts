@@ -48,8 +48,15 @@ const THEME_LABEL_KEYS = {
 /** 当前选中但可能尚未保存的主题（点色板即预览，保存才落盘）。 */
 let selectedPopupTheme: PopupTheme = DEFAULT_POPUP_THEME;
 
-/** 换色过渡的收尾定时器：连点色板时只保留最后一个。 */
+/** 换色过渡与涟漪的收尾定时器：连点色板时只保留最后一个。 */
 let themeTransitionTimer: number | undefined;
+let themeRippleTimer: number | undefined;
+
+/** 涟漪起点：相对卡片宽高的百分比，正好喂给 CSS 的 radial-gradient。 */
+interface RippleOrigin {
+  x: number;
+  y: number;
+}
 
 /**
  * 写状态行；空字符串即清空。
@@ -131,7 +138,54 @@ function beginThemeTransition(): void {
   window.clearTimeout(themeTransitionTimer);
   themeTransitionTimer = window.setTimeout(() => {
     root.classList.remove("is-theme-transition");
-  }, 220);
+  }, 360);
+}
+
+/** 卡片本身：涟漪与落定动画都挂在它身上。 */
+function getCard(): HTMLElement | null {
+  return dom.themeSwatches.closest<HTMLElement>(".card");
+}
+
+/**
+ * 量出被点色点相对卡片的中心坐标。
+ *
+ * 必须在重建色板之前调用：节点一旦被替换，`getBoundingClientRect` 会归零。
+ */
+function measureRippleOrigin(swatch: HTMLElement | null): RippleOrigin | null {
+  const card = getCard();
+  if (!swatch || !card) return null;
+
+  const cardRect = card.getBoundingClientRect();
+  const swatchRect = swatch.getBoundingClientRect();
+  if (cardRect.width === 0 || cardRect.height === 0) return null;
+
+  return {
+    x:
+      ((swatchRect.left + swatchRect.width / 2 - cardRect.left) /
+        cardRect.width) *
+      100,
+    y:
+      ((swatchRect.top + swatchRect.height / 2 - cardRect.top) /
+        cardRect.height) *
+      100,
+  };
+}
+
+/** 从色点位置向外扩散一层新主色光，配合卡片 0.985 → 1 的落定。 */
+function playThemeRipple(origin: RippleOrigin | null): void {
+  const card = getCard();
+  if (!card || !origin) return;
+
+  card.style.setProperty("--ripple-x", `${origin.x}%`);
+  card.style.setProperty("--ripple-y", `${origin.y}%`);
+  card.classList.remove("is-rippling");
+  void card.offsetWidth;
+  card.classList.add("is-rippling");
+
+  window.clearTimeout(themeRippleTimer);
+  themeRippleTimer = window.setTimeout(() => {
+    card.classList.remove("is-rippling");
+  }, 560);
 }
 
 /**
@@ -152,10 +206,16 @@ function popThemeSwatch(theme: PopupTheme): void {
 
 /** 点色板：立即套用配色并更新选中态，是否保存由用户按按钮决定。 */
 function selectTheme(theme: PopupTheme): void {
+  // 先量坐标：下面重建色板会把旧节点换掉
+  const rippleOrigin = measureRippleOrigin(
+    dom.themeSwatches.querySelector<HTMLElement>(`[data-theme="${theme}"]`),
+  );
+
   selectedPopupTheme = theme;
   beginThemeTransition();
   applyTheme(theme);
   renderThemeSwatches(theme, getOptionsStrings(resolveFormExtensionLang()));
+  playThemeRipple(rippleOrigin);
   popThemeSwatch(theme);
   setStatus("");
 }

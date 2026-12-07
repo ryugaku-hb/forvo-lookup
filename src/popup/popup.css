@@ -148,11 +148,13 @@ button {
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 16px;
   width: 288px;
   padding: 20px;
+  overflow: hidden;
   background: var(--surface);
   border-radius: 12px;
   box-shadow: var(--shadow);
@@ -228,8 +230,10 @@ button {
   background: var(--swatch);
   border: 2px solid var(--border);
   border-radius: 50%;
+  /* 相对定位是给选中后的扩散环留的 ::after 容器 */
+  position: relative;
   transition:
-    transform 0.12s ease,
+    transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 0.12s ease,
     border-color 0.12s ease;
 }
@@ -385,10 +389,10 @@ html.is-theme-transition *,
 html.is-theme-transition *::before,
 html.is-theme-transition *::after {
   transition:
-    background-color 0.18s ease,
-    color 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+    background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* 状态行：淡入 + 上移 4px，每次写入都重播 */
@@ -439,6 +443,77 @@ html.is-theme-transition *::after {
   }
 }
 
+/* 换色涟漪：从被点的色点向整张卡片扩散一层新主色光，
+   坐标由 popup.page.ts 量好写成 --ripple-x / --ripple-y */
+.card::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--ripple-x, 50%) var(--ripple-y, 50%),
+    var(--primary) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  transform-origin: var(--ripple-x, 50%) var(--ripple-y, 50%);
+}
+
+.card.is-rippling::after {
+  animation: theme-ripple 0.5s ease-out;
+}
+
+/* 卡片跟着落定一下：0.985 → 1，只在换色瞬间有感 */
+.card.is-rippling {
+  animation: card-settle 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes theme-ripple {
+  from {
+    opacity: 0.38;
+    transform: scale(0.35);
+  }
+
+  60% {
+    opacity: 0.22;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes card-settle {
+  from {
+    transform: scale(0.985);
+  }
+}
+
+/* 选中色点向外扩一圈主色环，和回弹叠加成「确认」的手感 */
+.swatch.is-popping::after {
+  position: absolute;
+  inset: -3px;
+  content: "";
+  pointer-events: none;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  animation: swatch-pulse 0.5s ease-out forwards;
+}
+
+@keyframes swatch-pulse {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
 /* 系统里开了「减少动态效果」就全部关掉，只留状态色 */
 @media (prefers-reduced-motion: reduce) {
   html.is-theme-transition *,
@@ -449,7 +524,10 @@ html.is-theme-transition *::after {
 
   .status.is-entering,
   .status.is-entering.is-shaking,
-  .swatch.is-popping {
+  .swatch.is-popping,
+  .swatch.is-popping::after,
+  .card.is-rippling,
+  .card.is-rippling::after {
     animation: none;
   }
 
