@@ -64,7 +64,7 @@ async function loadOptionsSafely(): Promise<ExtensionOptions> {
 }
 
 /**
- * 设置改动后刷新按钮开关，用户不必刷新页面。
+ * 设置改动后刷新按钮开关与配色，用户不必刷新页面。
  */
 function watchSettings(toolbar: SelectionToolbar): void {
   const storageKeys = [
@@ -72,6 +72,7 @@ function watchSettings(toolbar: SelectionToolbar): void {
     STORAGE_KEYS.FORVO_PAGE_LANG_CODE,
     STORAGE_KEYS.SHOW_SELECTION_BUTTON,
     STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK,
+    STORAGE_KEYS.POPUP_THEME,
   ];
 
   try {

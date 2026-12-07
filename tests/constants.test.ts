@@ -1,16 +1,21 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import {
   CONTEXT_MENU_ACTIONS,
   DEFAULT_EXTENSION_LANG_CODE,
   DEFAULT_FORVO_LANG_CODE,
+  DEFAULT_POPUP_THEME,
   FORVO_AVAILABLE_LANG_CODES,
   getContextMenuAction,
   getContextMenuId,
+  getThemeAccent,
   isContextMenuAction,
   isExtensionLangCode,
   isForvoLangCode,
   isStorageKey,
+  POPUP_THEMES,
   STORAGE_KEYS,
 } from "@/core/constants";
 
@@ -56,5 +61,57 @@ describe("存储键守卫", () => {
     expect(isStorageKey(STORAGE_KEYS.EXTENSION_LANG_CODE)).toBe(true);
     expect(isStorageKey(STORAGE_KEYS.FORVO_PAGE_LANG_CODE)).toBe(true);
     expect(isStorageKey("unknownKey")).toBe(false);
+  });
+});
+
+describe("主题取色", () => {
+  /** 读 popup.css，按主题截出变量块，用于比对悬浮按钮的色值没有跑偏。 */
+  function readThemeBlock(theme: string): string {
+    const css = readFileSync(
+      new URL("../src/popup/popup.css", import.meta.url),
+      "utf8",
+    );
+    const start = css.indexOf(`:root[data-theme="${theme}"] {`);
+    if (start === -1) return "";
+    return css.slice(start, css.indexOf("}", start));
+  }
+
+  function readDefaultBlock(): string {
+    const css = readFileSync(
+      new URL("../src/popup/popup.css", import.meta.url),
+      "utf8",
+    );
+    const start = css.indexOf(":root {");
+    return css.slice(start, css.indexOf("}", start));
+  }
+
+  it("七套配色都有悬浮按钮的取色", () => {
+    for (const theme of POPUP_THEMES) {
+      const accent = getThemeAccent(theme);
+      expect(accent.primary).toMatch(/^#[0-9a-f]{6}$/);
+      expect(accent.primaryHover).toMatch(/^#[0-9a-f]{6}$/);
+      expect(accent.text).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+
+  it("按钮主色与 popup.css 的 --primary 一致（teal 取 :root 默认块）", () => {
+    for (const theme of POPUP_THEMES) {
+      const block =
+        theme === DEFAULT_POPUP_THEME
+          ? readDefaultBlock()
+          : readThemeBlock(theme);
+      const accent = getThemeAccent(theme);
+
+      expect(block).toContain(`--primary: ${accent.primary}`);
+      expect(block).toContain(`--primary-hover: ${accent.primaryHover}`);
+      expect(block).toContain(`--primary-ring: ${accent.ring}`);
+    }
+  });
+
+  it("非法主题回退到默认取色", () => {
+    expect(getThemeAccent("nope")).toEqual(getThemeAccent(DEFAULT_POPUP_THEME));
+    expect(getThemeAccent(undefined)).toEqual(
+      getThemeAccent(DEFAULT_POPUP_THEME),
+    );
   });
 });

@@ -11,6 +11,7 @@
  *
  * 这里只负责「什么时候显示、显示在哪、点了通知谁」，跳转逻辑由入口注入。
  */
+import { getThemeAccent, type PopupTheme } from "@/core/constants/themes";
 import type { ExtensionOptions } from "@/core/settings";
 
 import {
@@ -29,7 +30,12 @@ const BUTTON_SIZE = { width: 64, height: 32 };
 /** 选区停止变化多久后视为「选完了」，用于 selectionchange 兜底。 */
 const SELECTION_SETTLE_DELAY = 220;
 
-/** 按钮样式，写死在这个组件里，不依赖页面或扩展自身的 CSS 文件。 */
+/**
+ * 按钮样式，写死在这个组件里，不依赖页面或扩展自身的 CSS 文件。
+ *
+ * 配色不写死：底色、悬停色、文字色、投影都由 `applyAccent` 按用户选的弹窗主题
+ * 写成 `--forvo-*` 变量，这里只给一个默认值兜底。
+ */
 const BUTTON_STYLE = `
   button {
     pointer-events: auto;
@@ -40,22 +46,28 @@ const BUTTON_STYLE = `
     padding: 0 14px;
     border: 0;
     border-radius: 999px;
-    background: #0f766e;
-    color: #ffffff;
+    background: var(--forvo-primary, #0f766e);
+    color: var(--forvo-text, #ffffff);
     font: 600 13px/1 -apple-system, "Segoe UI", "PingFang SC", sans-serif;
     letter-spacing: 0.02em;
-    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.35), 0 1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow:
+      0 4px 12px var(--forvo-ring, rgb(15 118 110 / 0.35)),
+      0 1px 2px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.18s ease;
     cursor: pointer;
     animation: forvo-lookup-pop 0.16s ease-out;
   }
-  button:hover { background: #115e59; }
+  button:hover { background: var(--forvo-primary-hover, #115e59); }
   button:active { transform: scale(0.96); }
   @keyframes forvo-lookup-pop {
     from { opacity: 0; transform: translateY(-2px) scale(0.94); }
     to { opacity: 1; transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    button { animation: none; }
+    button {
+      animation: none;
+      transition: none;
+    }
   }
 `;
 
@@ -73,10 +85,11 @@ export class SelectionToolbar {
   /** 来自设置的开关，默认都不开，等 `setOptions` 注入真实值。 */
   private options: Pick<
     ExtensionOptions,
-    "showSelectionButton" | "jumpOnDoubleClick"
+    "showSelectionButton" | "jumpOnDoubleClick" | "popupTheme"
   > = {
     showSelectionButton: false,
     jumpOnDoubleClick: false,
+    popupTheme: "teal",
   };
 
   /** 是否已挂上页面级监听，防止重复 `start`。 */
@@ -94,13 +107,33 @@ export class SelectionToolbar {
   setOptions(
     options: Pick<
       ExtensionOptions,
-      "showSelectionButton" | "jumpOnDoubleClick"
+      "showSelectionButton" | "jumpOnDoubleClick" | "popupTheme"
     >,
   ): void {
     this.options = options;
 
+    // 主题只管颜色，已经挂着的按钮当场换色，不用重新选词
+    this.applyAccent(options.popupTheme);
+
     // 关掉按钮开关时顺手收起已经显示的那个
     if (!options.showSelectionButton) this.hide();
+  }
+
+  /**
+   * 把主题色写到按钮的 CSS 变量上。
+   *
+   * 按钮可能还没创建（用户没选过词），那就先记在 options 里，`ensureMounted`
+   * 时再补一次，避免多存一份状态。
+   */
+  private applyAccent(theme: PopupTheme): void {
+    const button = this.buttonElement;
+    if (!button) return;
+
+    const accent = getThemeAccent(theme);
+    button.style.setProperty("--forvo-primary", accent.primary);
+    button.style.setProperty("--forvo-primary-hover", accent.primaryHover);
+    button.style.setProperty("--forvo-text", accent.text);
+    button.style.setProperty("--forvo-ring", accent.ring);
   }
 
   /** 挂上监听并开始工作。 */
@@ -350,6 +383,9 @@ export class SelectionToolbar {
 
       button = document.createElement("button");
       button.type = "button";
+      // 主题色先写上，否则第一次弹出会闪一下默认的深青
+      this.buttonElement = button;
+      this.applyAccent(this.options.popupTheme);
       button.textContent = "Forvo";
       button.setAttribute("aria-label", "Forvo");
 

@@ -18,7 +18,7 @@
 - **两种跳转方式**：`搜索页`（带查询参数，适合查短语）与 `单词详情页`（直达发音页，适合单个词）。
 - **界面语言六种**：`zh`、`en`、`ja`、`ko`、`th`、`vi`，切换后右键菜单文案实时更新，无需重新加载扩展。
 - **Forvo 页面语言可配置**：43 种语言子域名（`en` / `ja` / `zh` / `ko` / `fr` / `de` … ），下拉框按「常用语言 / 其他语言」分组。
-- **七套弹窗配色**：深青、靛蓝、紫罗兰、玫瑰、暖琥珀、石墨与深色（含深色模式），点色板即时预览，按「保存」才落盘。
+- **七套弹窗配色**：深青、靛青、紫罗兰、玫瑰、暖琥珀、石墨与深色（含深色模式），点色板即时预览，按「保存」才落盘；网页里那个 Forvo 悬浮按钮会跟着换成同一套主色，深色主题下改用亮青配深字。
 - **纯本地、无网络请求**：设置存在 `chrome.storage.local`，扩展自身不联网、不上报任何数据。
 
 ## 2. 安装
@@ -187,7 +187,7 @@ src/
 │   │   ├── languages.ts      # Forvo / 插件语言清单与语言名
 │   │   ├── messages.ts       # 内容脚本 ↔ 后台的消息类型与守卫
 │   │   ├── selection.ts      # 选中行为的默认值与文本上限
-│   │   ├── themes.ts         # 弹窗配色清单、类型与守卫
+│   │   ├── themes.ts         # 弹窗配色清单、类型、守卫与悬浮按钮取色
 │   │   └── storage.ts        # storage 键与守卫
 │   ├── i18n/
 │   │   ├── dictionaries.ts   # 12 份 JSON 文案的索引与取值函数
@@ -233,7 +233,7 @@ CHANGELOG.md                  # 版本变更记录
 - **新增/修改文案**：只改 `src/core/i18n/locales/<scope>/<lang>.json`。`dictionaries.ts` 把六种语言聚合成类型安全的索引，键集合不一致会被 `i18n.test.ts` 拦住；某语言漏翻或写成空串时，运行时会自动回退英文，不会出现空白控件。
 - **改扩展名称/描述**：改 `src/public/_locales/<lang>/messages.json`，manifest 里用 `__MSG_extensionName__` 占位；`default_locale` 是 `zh_CN`，六份文件的键集合必须一致，`localization.test.ts` 会校验。
 - **改 Forvo 链接规则**：`src/core/forvo-url.ts`，配套测试放在 `tests/forvo-url.test.ts`。
-- **改设置持久化**：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`，不要在页面里硬编码字符串。新增开关要同步四处：`ExtensionOptions`、`loadOptions/saveOptions`、设置页的 `popup.html` / `dom.ts` / `popup.page.ts`、六份 `locales/options/*.json`。新增配色除了改 `themes.ts` 与 `popup.css` 的 `[data-theme]` 变量块，还要在 `popup.page.ts` 的 `THEME_LABEL_KEYS` 与六份文案里补名称，漏一处 i18n 测试会报错。
+- **改设置持久化**：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`，不要在页面里硬编码字符串。新增开关要同步四处：`ExtensionOptions`、`loadOptions/saveOptions`、设置页的 `popup.html` / `dom.ts` / `popup.page.ts`、六份 `locales/options/*.json`。新增配色除了改 `themes.ts` 与 `popup.css` 的 `[data-theme]` 变量块，还要在 `POPUP_THEME_ACCENTS` 里补悬浮按钮的取色（`tests/constants.test.ts` 会比对 CSS 与常量，漏改会报错），并在 `popup.page.ts` 的 `THEME_LABEL_KEYS` 与六份文案里补名称，漏一处 i18n 测试会报错。
 - **改内容脚本**：逻辑放 `src/content/`，纯计算尽量挪进 `selection.ts` 以便单测；样式与 DOM 全部关在 Shadow DOM 里，别直接往页面插节点。改完必须 `npm run build`（主构建不会处理它）。
 - **改打开方式**：内容脚本一律走 `src/content/open-forvo.ts` 的 `createOpenForvo()`（先请后台开页，后台没响应再自己兜底），后台侧只改 `src/background/open-forvo.ts`。两处同时开就会出现「点一次蹦出两个标签页」，`tests/content-open-forvo.test.ts` 专门守着这条。
 - **改页面**：`src/popup/popup.html` 写结构与 `data-i18n` 占位，`popup.page.ts` 负责流程，文案写入用 `shared/dom-i18n.ts`、storage 监听用 `shared/storage-watch.ts`，不要各写一份。

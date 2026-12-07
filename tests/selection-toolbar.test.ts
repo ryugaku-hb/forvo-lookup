@@ -65,6 +65,7 @@ describe("SelectionToolbar", () => {
     toolbar.setOptions({
       showSelectionButton: true,
       jumpOnDoubleClick: false,
+      popupTheme: "teal",
     });
     toolbar.start();
 
@@ -81,6 +82,7 @@ describe("SelectionToolbar", () => {
     toolbar.setOptions({
       showSelectionButton: true,
       jumpOnDoubleClick: false,
+      popupTheme: "teal",
     });
     toolbar.start();
 
@@ -95,11 +97,77 @@ describe("SelectionToolbar", () => {
     expect(hostElement()?.style.display).toBe("none");
   });
 
+  it("按钮默认用深青，与弹窗的默认主题一致", () => {
+    toolbar = new SelectionToolbar(vi.fn());
+    toolbar.setOptions({
+      showSelectionButton: true,
+      jumpOnDoubleClick: false,
+      popupTheme: "teal",
+    });
+    toolbar.start();
+
+    selectWord();
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+
+    const button = hostElement()?.shadowRoot?.querySelector("button");
+    const style = button?.getAttribute("style") ?? "";
+    expect(style).toContain("--forvo-primary: #0f766e");
+    expect(style).toContain("--forvo-text: #ffffff");
+  });
+
+  it("换主题后已弹出的按钮当场换色，不用重新选词", () => {
+    toolbar = new SelectionToolbar(vi.fn());
+    toolbar.setOptions({
+      showSelectionButton: true,
+      jumpOnDoubleClick: false,
+      popupTheme: "teal",
+    });
+    toolbar.start();
+
+    selectWord();
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+
+    toolbar.setOptions({
+      showSelectionButton: true,
+      jumpOnDoubleClick: false,
+      popupTheme: "rose",
+    });
+
+    const button = hostElement()?.shadowRoot?.querySelector("button");
+    const style = button?.getAttribute("style") ?? "";
+    expect(style).toContain("--forvo-primary: #be123c");
+    expect(style).toContain("--forvo-primary-hover: #9f1239");
+    // 换色不该把按钮收起来
+    expect(hostElement()?.style.display).toBe("block");
+  });
+
+  it("深色主题用浅主色配深字，保证对比度", () => {
+    toolbar = new SelectionToolbar(vi.fn());
+    toolbar.setOptions({
+      showSelectionButton: true,
+      jumpOnDoubleClick: false,
+      popupTheme: "dark",
+    });
+    toolbar.start();
+
+    selectWord();
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+
+    const button = hostElement()?.shadowRoot?.querySelector("button");
+    const style = button?.getAttribute("style") ?? "";
+    expect(style).toContain("--forvo-primary: #14b8a6");
+    expect(style).toContain("--forvo-text: #06231f");
+  });
+
   it("关掉开关后不再出现", () => {
     toolbar = new SelectionToolbar(vi.fn());
     toolbar.setOptions({
       showSelectionButton: false,
       jumpOnDoubleClick: false,
+      popupTheme: "teal",
     });
     toolbar.start();
 
