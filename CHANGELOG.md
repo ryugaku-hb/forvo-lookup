@@ -4,6 +4,18 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [未发布]
+
+### 新增
+
+- **七套弹窗配色**：深青（默认）、靛蓝、紫罗兰、玫瑰、暖琥珀、石墨、深色。设置页新增一排色板，点一下即时预览，按「保存设置」才写入 `chrome.storage.local`；新增存储键 `popupTheme`，老用户没有这个键时按 `teal` 渲染，无需迁移。
+- 配色全部走 CSS 变量（`:root[data-theme="…"]`），`--muted`、`--switch-off`、`--button-text`、`--shadow` 一并收进变量，深色主题只有一段覆盖块。
+- 测试新增 5 例（主题读写回退、色板渲染与即时切换、保存后落盘、文案跟随界面语言），共 94 例。
+
+### 变更
+
+- `docs/popup.png` 重拍为新版设置页（含色板）。
+
 ## [1.1.3] - 2026-12-07
 
 ### 新增

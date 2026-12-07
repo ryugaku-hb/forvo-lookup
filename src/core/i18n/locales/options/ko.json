@@ -9,5 +9,13 @@
   "jumpOnDoubleClickLabel": "단어를 더블클릭하면 Forvo 열기",
   "saveButton": "설정 저장",
   "saveSuccessMessage": "설정이 성공적으로 저장되었습니다",
-  "saveErrorMessage": "저장하지 못했습니다. 다시 시도해 주세요."
+  "saveErrorMessage": "저장하지 못했습니다. 다시 시도해 주세요.",
+  "themeLabel": "팝업 색상",
+  "themeTeal": "틸",
+  "themeIndigo": "인디고",
+  "themeViolet": "바이올렛",
+  "themeRose": "로즈",
+  "themeAmber": "앰버",
+  "themeSlate": "슬레이트",
+  "themeDark": "다크"
 }

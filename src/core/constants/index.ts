@@ -6,3 +6,4 @@ export * from "./languages";
 export * from "./messages";
 export * from "./selection";
 export * from "./storage";
+export * from "./themes";

@@ -9,10 +9,12 @@ import {
   DEFAULT_EXTENSION_LANG_CODE,
   DEFAULT_FORVO_LANG_CODE,
   DEFAULT_JUMP_ON_DOUBLE_CLICK,
+  DEFAULT_POPUP_THEME,
   DEFAULT_SHOW_SELECTION_BUTTON,
   STORAGE_KEYS,
   isExtensionLangCode,
   isForvoLangCode,
+  isPopupTheme,
 } from "@/core/constants";
 
 import type { ExtensionOptions } from "./types";
@@ -23,6 +25,7 @@ const OPTIONS_STORAGE_KEYS = [
   STORAGE_KEYS.FORVO_PAGE_LANG_CODE,
   STORAGE_KEYS.SHOW_SELECTION_BUTTON,
   STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK,
+  STORAGE_KEYS.POPUP_THEME,
 ] as const;
 
 /**
@@ -41,6 +44,7 @@ async function loadOptions(): Promise<ExtensionOptions> {
     storedValues[STORAGE_KEYS.SHOW_SELECTION_BUTTON];
   const storedJumpOnDoubleClick =
     storedValues[STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK];
+  const storedPopupTheme = storedValues[STORAGE_KEYS.POPUP_THEME];
 
   return {
     extensionLangCode: isExtensionLangCode(storedExtensionLang)
@@ -58,13 +62,17 @@ async function loadOptions(): Promise<ExtensionOptions> {
       typeof storedJumpOnDoubleClick === "boolean"
         ? storedJumpOnDoubleClick
         : DEFAULT_JUMP_ON_DOUBLE_CLICK,
+    // 主题可能来自已删除的旧版本，认不出来就回到默认 teal
+    popupTheme: isPopupTheme(storedPopupTheme)
+      ? storedPopupTheme
+      : DEFAULT_POPUP_THEME,
   };
 }
 
 /**
  * 覆盖写入插件设置。
  *
- * 只写这四个键，不会碰 `storage.local` 里的其它数据。
+ * 只写这五个键，不会碰 `storage.local` 里的其它数据。
  *
  * @example
  * await settingsStorage.saveOptions({ ... });
@@ -75,6 +83,7 @@ async function saveOptions(options: ExtensionOptions): Promise<void> {
     [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: options.forvoPageLangCode,
     [STORAGE_KEYS.SHOW_SELECTION_BUTTON]: options.showSelectionButton,
     [STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK]: options.jumpOnDoubleClick,
+    [STORAGE_KEYS.POPUP_THEME]: options.popupTheme,
   });
 }
 

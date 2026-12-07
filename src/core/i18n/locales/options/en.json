@@ -9,5 +9,13 @@
   "jumpOnDoubleClickLabel": "Open Forvo when a word is double-clicked",
   "saveButton": "Save settings",
   "saveSuccessMessage": "Settings saved successfully",
-  "saveErrorMessage": "Failed to save. Please try again."
+  "saveErrorMessage": "Failed to save. Please try again.",
+  "themeLabel": "Popup theme",
+  "themeTeal": "Teal",
+  "themeIndigo": "Indigo",
+  "themeViolet": "Violet",
+  "themeRose": "Rose",
+  "themeAmber": "Amber",
+  "themeSlate": "Slate",
+  "themeDark": "Dark"
 }

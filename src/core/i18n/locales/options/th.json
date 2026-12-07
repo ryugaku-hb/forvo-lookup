@@ -9,5 +9,13 @@
   "jumpOnDoubleClickLabel": "เปิด Forvo เมื่อดับเบิลคลิกคำ",
   "saveButton": "บันทึกการตั้งค่า",
   "saveSuccessMessage": "บันทึกการตั้งค่าสำเร็จแล้ว",
-  "saveErrorMessage": "บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง"
+  "saveErrorMessage": "บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง",
+  "themeLabel": "ธีมของป๊อปอัป",
+  "themeTeal": "ทีล",
+  "themeIndigo": "อินดิโก",
+  "themeViolet": "ไวโอเล็ต",
+  "themeRose": "โรส",
+  "themeAmber": "แอมเบอร์",
+  "themeSlate": "สเลต",
+  "themeDark": "โหมดมืด"
 }

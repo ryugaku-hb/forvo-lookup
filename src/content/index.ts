@@ -12,6 +12,7 @@ import {
   DEFAULT_EXTENSION_LANG_CODE,
   DEFAULT_FORVO_LANG_CODE,
   DEFAULT_JUMP_ON_DOUBLE_CLICK,
+  DEFAULT_POPUP_THEME,
   DEFAULT_SHOW_SELECTION_BUTTON,
   STORAGE_KEYS,
 } from "@/core/constants";
@@ -57,6 +58,7 @@ async function loadOptionsSafely(): Promise<ExtensionOptions> {
       forvoPageLangCode: DEFAULT_FORVO_LANG_CODE,
       showSelectionButton: DEFAULT_SHOW_SELECTION_BUTTON,
       jumpOnDoubleClick: DEFAULT_JUMP_ON_DOUBLE_CLICK,
+      popupTheme: DEFAULT_POPUP_THEME,
     };
   }
 }

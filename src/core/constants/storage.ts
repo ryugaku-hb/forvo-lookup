@@ -18,6 +18,9 @@ export const STORAGE_KEYS = {
 
   /** 双击单词时是否直接跳转 Forvo。 */
   JUMP_ON_DOUBLE_CLICK: "jumpOnDoubleClick",
+
+  /** 弹窗（设置页）的配色主题。 */
+  POPUP_THEME: "popupTheme",
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

@@ -1,16 +1,107 @@
 /* 弹窗（设置页）样式：原生 CSS，取值对齐原来的 Tailwind 视觉 */
 
+/*
+ * 主题机制：所有颜色走 CSS 变量，`:root` 里放默认的 teal，
+ * 其余主题用 `[data-theme="..."]` 覆盖同一批变量。
+ * `data-theme` 由 `popup.page.ts` 写在 <html> 上，取值必须与
+ * `@/core/constants/themes` 的 `POPUP_THEMES` 一一对应。
+ */
 :root {
   --bg: #f3f4f6; /* gray-100 */
   --surface: #ffffff;
   --text: #111827; /* gray-900 */
   --label: #374151; /* gray-700 */
+  --muted: #6b7280; /* gray-500：分组标题这类弱化文字 */
   --border: #d1d5db; /* gray-300 */
+  --switch-off: #d1d5db; /* 开关关闭态轨道 */
   --primary: #0f766e; /* teal-700：比通用蓝更稳重，也不与成功绿/报错红撞色 */
   --primary-hover: #115e59; /* teal-800 */
   --primary-ring: rgb(15 118 110 / 0.35);
+  --button-text: #ffffff;
   --success: #16a34a; /* green-600 */
   --danger: #dc2626; /* red-600 */
+  --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+/* 靛蓝：偏工具感，冷色里最清醒的一档 */
+:root[data-theme="indigo"] {
+  --bg: #f4f4f8;
+  --label: #3f3f46;
+  --border: #d9d9e3;
+  --switch-off: #d4d4e0;
+  --primary: #4338ca; /* indigo-700 */
+  --primary-hover: #3730a3;
+  --primary-ring: rgb(67 56 202 / 0.32);
+}
+
+/* 紫罗兰：和金色角色反差最大，观感更年轻 */
+:root[data-theme="violet"] {
+  --bg: #f7f4fb;
+  --label: #40384f;
+  --border: #ded6ea;
+  --switch-off: #ddd4ea;
+  --primary: #6d28d9; /* violet-700 */
+  --primary-hover: #5b21b6;
+  --primary-ring: rgb(109 40 217 / 0.32);
+}
+
+/* 玫瑰：柔和但辨识度高，适合常驻在工具栏的小面板 */
+:root[data-theme="rose"] {
+  --bg: #fdf4f5;
+  --label: #4b3237;
+  --border: #ecd6da;
+  --switch-off: #ecd7db;
+  --primary: #be123c; /* rose-700 */
+  --primary-hover: #9f1239;
+  --primary-ring: rgb(190 18 60 / 0.28);
+}
+
+/* 暖琥珀：暖底 + 棕橙，和角色的金发最贴 */
+:root[data-theme="amber"] {
+  --bg: #f7f2ea;
+  --text: #1f1a13;
+  --label: #3f3a33;
+  --muted: #8a8073;
+  --border: #dcd3c6;
+  --switch-off: #ddd4c6;
+  --primary: #b45309; /* amber-700 */
+  --primary-hover: #92400e;
+  --primary-ring: rgb(180 83 9 / 0.28);
+}
+
+/* 石墨：几乎无色相，靠层级与字重区分，不想让设置页抢注意力时用 */
+:root[data-theme="slate"] {
+  --bg: #f6f7f9;
+  --label: #334155;
+  --muted: #64748b;
+  --border: #dbe1e8;
+  --switch-off: #d7dee6;
+  --primary: #334155; /* slate-700 */
+  --primary-hover: #1e293b;
+  --primary-ring: rgb(51 65 85 / 0.28);
+}
+
+/* 深色：仍走 teal，但把底色与文字整体反转；主色提亮，按钮改用深色文字 */
+:root[data-theme="dark"] {
+  --bg: #0f1115;
+  --surface: #1a1d23;
+  --text: #e8eaed;
+  --label: #c9cdd3;
+  --muted: #8b9099;
+  --border: #333842;
+  --switch-off: #3a404b;
+  --primary: #14b8a6; /* teal-500：深底上更亮 */
+  --primary-hover: #2dd4bf;
+  --primary-ring: rgb(20 184 166 / 0.35);
+  --button-text: #06231f;
+  --success: #4ade80;
+  --danger: #f87171;
+  --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+}
+
+/* 深色下自绘 chevron 的描边也要变浅，否则箭头会消失在深色背景里 */
+:root[data-theme="dark"] .select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none' stroke='%23c9cdd3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
 }
 
 *,
@@ -64,9 +155,7 @@ button {
   padding: 20px;
   background: var(--surface);
   border-radius: 12px;
-  box-shadow:
-    0 10px 15px -3px rgb(0 0 0 / 0.1),
-    0 4px 6px -4px rgb(0 0 0 / 0.1);
+  box-shadow: var(--shadow);
 }
 
 .title {
@@ -122,8 +211,66 @@ button {
   padding-top: 14px;
   font-size: 12px;
   font-weight: 600;
-  color: #6b7280; /* gray-500：比正文轻，不与 .label 抢层级 */
+  color: var(--muted);
   border-top: 1px solid var(--border);
+}
+
+/* 主题色板：一排圆形色点，选中态加焦点环 */
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swatch {
+  width: 26px;
+  height: 26px;
+  background: var(--swatch);
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.swatch:hover {
+  transform: scale(1.08);
+}
+
+.swatch[aria-pressed="true"] {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--primary-ring);
+}
+
+.swatch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary-ring);
+}
+
+/* 每个色点的代表色；深色主题用深底 + 浅描边示意 */
+.swatch[data-theme="teal"] {
+  --swatch: #0f766e;
+}
+.swatch[data-theme="indigo"] {
+  --swatch: #4338ca;
+}
+.swatch[data-theme="violet"] {
+  --swatch: #6d28d9;
+}
+.swatch[data-theme="rose"] {
+  --swatch: #be123c;
+}
+.swatch[data-theme="amber"] {
+  --swatch: #b45309;
+}
+.swatch[data-theme="slate"] {
+  --swatch: #334155;
+}
+.swatch[data-theme="dark"] {
+  /* 比深色卡片略亮一档，否则在深色主题里只剩一圈描边 */
+  --swatch: #2a2f38;
+  border-color: #8b9099;
 }
 
 .toggles {
@@ -155,7 +302,7 @@ button {
   flex: none;
   width: 34px;
   height: 20px;
-  background: #d1d5db; /* gray-300：关闭态 */
+  background: var(--switch-off);
   border-radius: 999px;
   transition: background-color 0.15s ease;
 }
@@ -195,7 +342,7 @@ button {
   padding: 8px 16px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--surface);
+  color: var(--button-text);
   background: var(--primary);
   border-radius: 6px;
   box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);

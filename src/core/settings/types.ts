@@ -4,7 +4,11 @@
  * 可以分成两组：语言（界面语言、Forvo 页面语言）与选中文本行为（悬浮按钮、双击直跳）。
  * 两组互不影响，界面语言变了不会改变跳转的站点语言。
  */
-import type { ExtensionLangCode, ForvoLangCode } from "@/core/constants";
+import type {
+  ExtensionLangCode,
+  ForvoLangCode,
+  PopupTheme,
+} from "@/core/constants";
 
 /** 插件用户偏好设置。 */
 export interface ExtensionOptions {
@@ -19,4 +23,7 @@ export interface ExtensionOptions {
 
   /** 双击单词时是否直接跳转 Forvo。 */
   jumpOnDoubleClick: boolean;
+
+  /** 弹窗（设置页）的配色主题，只影响弹窗本身。 */
+  popupTheme: PopupTheme;
 }

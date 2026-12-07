@@ -26,6 +26,7 @@ export const dom = {
   jumpOnDoubleClickCheckbox: requireElementById<HTMLInputElement>(
     "jumpOnDoubleClickCheckbox",
   ),
+  themeSwatches: requireElementById<HTMLDivElement>("themeSwatches"),
   saveSettingsButton:
     requireElementById<HTMLButtonElement>("saveSettingsButton"),
   statusMessage: requireElementById<HTMLParagraphElement>("statusMessage"),

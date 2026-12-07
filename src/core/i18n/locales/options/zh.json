@@ -9,5 +9,13 @@
   "jumpOnDoubleClickLabel": "双击单词时直接打开 Forvo",
   "saveButton": "保存设置",
   "saveSuccessMessage": "设置已成功保存",
-  "saveErrorMessage": "保存失败，请重试"
+  "saveErrorMessage": "保存失败，请重试",
+  "themeLabel": "弹窗配色",
+  "themeTeal": "深青",
+  "themeIndigo": "靛蓝",
+  "themeViolet": "紫罗兰",
+  "themeRose": "玫瑰",
+  "themeAmber": "暖琥珀",
+  "themeSlate": "石墨",
+  "themeDark": "深色"
 }

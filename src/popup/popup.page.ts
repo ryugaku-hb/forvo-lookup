@@ -3,27 +3,50 @@
  *
  * 页面状态只有一个来源——`chrome.storage.local`：
  * 打开时读一次，保存时写一次，外部改动时再读一次；
- * 只有「切换界面语言」这一种情况会先改文字做预览，但仍要按「保存」才落盘。
+ * 「切换界面语言」和「点主题色板」都只做即时预览，仍要按「保存」才落盘。
  */
 import {
   DEFAULT_EXTENSION_LANG_CODE,
   DEFAULT_FORVO_LANG_CODE,
-  type ExtensionLangCode,
+  DEFAULT_POPUP_THEME,
+  POPUP_THEMES,
+  STORAGE_KEYS,
   isExtensionLangCode,
   isForvoLangCode,
-  STORAGE_KEYS,
+  type ExtensionLangCode,
+  type PopupTheme,
 } from "@/core/constants";
 import {
   getExtensionLanguageItems,
   getForvoLanguageGroups,
   getOptionsStrings,
+  type OptionsStrings,
 } from "@/core/i18n";
-import { type ExtensionOptions, settingsStorage } from "@/core/settings";
+import { settingsStorage, type ExtensionOptions } from "@/core/settings";
 import { translateDom } from "@/shared/dom-i18n";
 import { onLocalStorageChange } from "@/shared/storage-watch";
 
 import { dom } from "./dom";
 import { renderGroupedLanguageOptions, renderLanguageOptions } from "./selects";
+
+/**
+ * 主题 id → 文案键。
+ *
+ * 新增主题要同步三处：`POPUP_THEMES`、本映射、`popup.css` 的 `[data-theme]` 变量块，
+ * 以及六份 `locales/options/*.json` 的对应键，漏一处 i18n 测试就会报错。
+ */
+const THEME_LABEL_KEYS = {
+  teal: "themeTeal",
+  indigo: "themeIndigo",
+  violet: "themeViolet",
+  rose: "themeRose",
+  amber: "themeAmber",
+  slate: "themeSlate",
+  dark: "themeDark",
+} as const satisfies Record<PopupTheme, keyof OptionsStrings>;
+
+/** 当前选中但可能尚未保存的主题（点色板即预览，保存才落盘）。 */
+let selectedPopupTheme: PopupTheme = DEFAULT_POPUP_THEME;
 
 /** 写状态行；空字符串即清空。 */
 function setStatus(
@@ -35,10 +58,64 @@ function setStatus(
   dom.statusMessage.classList.toggle("is-error", tone === "error");
 }
 
+/**
+ * 把主题写到 `<html data-theme="...">`，由 CSS 接管配色。
+ *
+ * 用属性而不是 class，是为了在开发者工具里一眼看出当前主题。
+ */
+function applyTheme(theme: PopupTheme): void {
+  document.documentElement.dataset.theme = theme;
+}
+
+/** 从下拉框读界面语言，非法值退回默认，供预览时取文案。 */
+function resolveFormExtensionLang(): ExtensionLangCode {
+  const langCode = dom.extensionLangSelect.value;
+
+  return isExtensionLangCode(langCode) ? langCode : DEFAULT_EXTENSION_LANG_CODE;
+}
+
+/**
+ * 重建主题色板：每个主题一个圆点，选中态用 aria-pressed 标记。
+ *
+ * 文案随界面语言走，因此换语言后要重新渲染一遍（`renderTranslations` 里调用）。
+ */
+function renderThemeSwatches(
+  theme: PopupTheme,
+  translations: OptionsStrings,
+): void {
+  dom.themeSwatches.replaceChildren(
+    ...POPUP_THEMES.map((themeId) => {
+      const swatch = document.createElement("button");
+      const label = translations[THEME_LABEL_KEYS[themeId]];
+
+      swatch.type = "button";
+      swatch.className = "swatch";
+      swatch.dataset.theme = themeId;
+      swatch.setAttribute("aria-pressed", String(themeId === theme));
+      swatch.title = label;
+      swatch.setAttribute("aria-label", label);
+      swatch.addEventListener("click", () => selectTheme(themeId));
+
+      return swatch;
+    }),
+  );
+}
+
+/** 点色板：立即套用配色并更新选中态，是否保存由用户按按钮决定。 */
+function selectTheme(theme: PopupTheme): void {
+  selectedPopupTheme = theme;
+  applyTheme(theme);
+  renderThemeSwatches(theme, getOptionsStrings(resolveFormExtensionLang()));
+  setStatus("");
+}
+
 /** 按界面语言刷新页面文案，并同步 `<html lang>`（影响字体与断行）。 */
 function renderTranslations(langCode: ExtensionLangCode): void {
+  const translations = getOptionsStrings(langCode);
+
   document.documentElement.lang = langCode;
-  translateDom(getOptionsStrings(langCode));
+  translateDom(translations);
+  renderThemeSwatches(selectedPopupTheme, translations);
 }
 
 /** 重建两个下拉框，选中值取自传入设置。 */
@@ -70,8 +147,8 @@ function renderToggles(options: ExtensionOptions): void {
 /**
  * 读取表单当前值。
  *
- * 值来自 DOM，可能是扩展更新后已不支持的旧代码，所以照样过一遍守卫、非法就退回默认值。
- * 开关只可能来自 checkbox，读出来天然是布尔值。
+ * 值来自 DOM 与模块状态，可能是扩展更新后已不支持的旧代码，所以照样过一遍守卫、
+ * 非法就退回默认值。开关只可能来自 checkbox，读出来天然是布尔值。
  */
 function readOptionsFromForm(): ExtensionOptions {
   const extensionLangCode = dom.extensionLangSelect.value;
@@ -86,12 +163,16 @@ function readOptionsFromForm(): ExtensionOptions {
       : DEFAULT_FORVO_LANG_CODE,
     showSelectionButton: dom.showSelectionButtonCheckbox.checked,
     jumpOnDoubleClick: dom.jumpOnDoubleClickCheckbox.checked,
+    popupTheme: selectedPopupTheme,
   };
 }
 
 /** 从存储重读设置并刷新界面。 */
 async function refreshFromStorage(): Promise<void> {
   const options = await settingsStorage.loadOptions();
+
+  selectedPopupTheme = options.popupTheme;
+  applyTheme(selectedPopupTheme);
   renderTranslations(options.extensionLangCode);
   renderLanguageSelects(options);
   renderToggles(options);

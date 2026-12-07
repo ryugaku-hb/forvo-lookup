@@ -15,6 +15,8 @@ const POPUP_HTML = `
     <label class="label" for="forvoPageLangSelect" data-i18n="forvoPageLanguageLabel"></label>
     <select class="select" id="forvoPageLangSelect"></select>
   </div>
+  <p class="section-label" id="themeLabel" data-i18n="themeLabel"></p>
+  <div class="themes" id="themeSwatches" role="group" aria-labelledby="themeLabel"></div>
   <label class="toggle">
     <input class="toggle-input" type="checkbox" id="showSelectionButtonCheckbox" />
     <span class="toggle-text" data-i18n="showSelectionButtonLabel"></span>
@@ -183,6 +185,7 @@ describe("保存设置", () => {
       [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: "fr",
       [STORAGE_KEYS.SHOW_SELECTION_BUTTON]: true,
       [STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK]: false,
+      [STORAGE_KEYS.POPUP_THEME]: "teal",
     });
 
     const status = el<HTMLParagraphElement>("statusMessage");
@@ -208,6 +211,7 @@ describe("保存设置", () => {
       [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: "zh",
       [STORAGE_KEYS.SHOW_SELECTION_BUTTON]: false,
       [STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK]: true,
+      [STORAGE_KEYS.POPUP_THEME]: "teal",
     });
   });
 
@@ -257,7 +261,68 @@ describe("保存设置", () => {
       [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: "zh",
       [STORAGE_KEYS.SHOW_SELECTION_BUTTON]: true,
       [STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK]: false,
+      [STORAGE_KEYS.POPUP_THEME]: "teal",
     });
+  });
+});
+
+describe("主题色板", () => {
+  it("按存储里的主题渲染颜色板与 data-theme", async () => {
+    stubChrome({
+      [STORAGE_KEYS.EXTENSION_LANG_CODE]: "zh",
+      [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: "zh",
+      [STORAGE_KEYS.POPUP_THEME]: "dark",
+    });
+
+    await loadPopupPage();
+
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    const swatches = document.querySelectorAll("#themeSwatches .swatch");
+    expect(swatches).toHaveLength(7);
+    expect(
+      document
+        .querySelector<HTMLButtonElement>('.swatch[data-theme="dark"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      document
+        .querySelector<HTMLButtonElement>('.swatch[data-theme="teal"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("false");
+  });
+
+  it("点色板即时换配色，但不写入存储；保存后才落盘", async () => {
+    const chrome = stubChrome();
+    await loadPopupPage();
+
+    document
+      .querySelector<HTMLButtonElement>('.swatch[data-theme="amber"]')
+      ?.click();
+
+    expect(document.documentElement.dataset.theme).toBe("amber");
+    expect(chrome.set).not.toHaveBeenCalled();
+
+    el<HTMLButtonElement>("saveSettingsButton").click();
+
+    await vi.waitFor(() => expect(chrome.set).toHaveBeenCalledOnce());
+    expect(chrome.set).toHaveBeenCalledWith(
+      expect.objectContaining({ [STORAGE_KEYS.POPUP_THEME]: "amber" }),
+    );
+  });
+
+  it("色板提示文案跟随界面语言", async () => {
+    stubChrome({
+      [STORAGE_KEYS.EXTENSION_LANG_CODE]: "ja",
+      [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: "ja",
+    });
+
+    await loadPopupPage();
+
+    expect(
+      document
+        .querySelector<HTMLButtonElement>('.swatch[data-theme="dark"]')
+        ?.getAttribute("aria-label"),
+    ).toBe("ダーク");
   });
 });
 

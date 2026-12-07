@@ -9,5 +9,13 @@
   "jumpOnDoubleClickLabel": "Mở Forvo khi nhấp đúp vào một từ",
   "saveButton": "Lưu cài đặt",
   "saveSuccessMessage": "Cài đặt đã được lưu thành công",
-  "saveErrorMessage": "Lưu không thành công, vui lòng thử lại."
+  "saveErrorMessage": "Lưu không thành công, vui lòng thử lại.",
+  "themeLabel": "Màu giao diện",
+  "themeTeal": "Xanh mòng két",
+  "themeIndigo": "Chàm",
+  "themeViolet": "Tím",
+  "themeRose": "Hồng",
+  "themeAmber": "Hổ phách",
+  "themeSlate": "Xám đá",
+  "themeDark": "Tối"
 }

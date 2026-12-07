@@ -41,6 +41,7 @@ describe("settingsStorage.loadOptions", () => {
       forvoPageLangCode: "zh",
       showSelectionButton: true,
       jumpOnDoubleClick: false,
+      popupTheme: "teal",
     });
   });
 
@@ -57,10 +58,11 @@ describe("settingsStorage.loadOptions", () => {
       forvoPageLangCode: "ko",
       showSelectionButton: false,
       jumpOnDoubleClick: true,
+      popupTheme: "teal",
     });
   });
 
-  it("请求全部四个配置键", async () => {
+  it("请求全部五个配置键", async () => {
     const { get } = stubChromeStorage();
 
     await settingsStorage.loadOptions();
@@ -70,6 +72,7 @@ describe("settingsStorage.loadOptions", () => {
       STORAGE_KEYS.FORVO_PAGE_LANG_CODE,
       STORAGE_KEYS.SHOW_SELECTION_BUTTON,
       STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK,
+      STORAGE_KEYS.POPUP_THEME,
     ]);
   });
 
@@ -84,10 +87,26 @@ describe("settingsStorage.loadOptions", () => {
     expect(options.showSelectionButton).toBe(true);
     expect(options.jumpOnDoubleClick).toBe(false);
   });
+
+  it("主题遇到未知值时回退默认的 teal", async () => {
+    stubChromeStorage({ [STORAGE_KEYS.POPUP_THEME]: "neon-pink" });
+
+    await expect(settingsStorage.loadOptions()).resolves.toMatchObject({
+      popupTheme: "teal",
+    });
+  });
+
+  it("读取已保存的主题", async () => {
+    stubChromeStorage({ [STORAGE_KEYS.POPUP_THEME]: "dark" });
+
+    await expect(settingsStorage.loadOptions()).resolves.toMatchObject({
+      popupTheme: "dark",
+    });
+  });
 });
 
 describe("settingsStorage.saveOptions", () => {
-  it("按常量定义的键名写入四项配置", async () => {
+  it("按常量定义的键名写入五项配置", async () => {
     const { set } = stubChromeStorage();
 
     await settingsStorage.saveOptions({
@@ -95,6 +114,7 @@ describe("settingsStorage.saveOptions", () => {
       forvoPageLangCode: "vi",
       showSelectionButton: false,
       jumpOnDoubleClick: true,
+      popupTheme: "teal",
     });
 
     expect(set).toHaveBeenCalledWith({
@@ -102,6 +122,7 @@ describe("settingsStorage.saveOptions", () => {
       [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: "vi",
       [STORAGE_KEYS.SHOW_SELECTION_BUTTON]: false,
       [STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK]: true,
+      [STORAGE_KEYS.POPUP_THEME]: "teal",
     });
   });
 
@@ -118,6 +139,7 @@ describe("settingsStorage.saveOptions", () => {
         forvoPageLangCode: "zh",
         showSelectionButton: true,
         jumpOnDoubleClick: false,
+        popupTheme: "teal",
       }),
     ).rejects.toThrow("quota exceeded");
   });

@@ -9,5 +9,13 @@
   "jumpOnDoubleClickLabel": "単語をダブルクリックすると Forvo を開く",
   "saveButton": "設定を保存",
   "saveSuccessMessage": "設定を保存しました",
-  "saveErrorMessage": "保存に失敗しました。もう一度お試しください。"
+  "saveErrorMessage": "保存に失敗しました。もう一度お試しください。",
+  "themeLabel": "ポップアップの配色",
+  "themeTeal": "ティール",
+  "themeIndigo": "インディゴ",
+  "themeViolet": "バイオレット",
+  "themeRose": "ローズ",
+  "themeAmber": "アンバー",
+  "themeSlate": "スレート",
+  "themeDark": "ダーク"
 }

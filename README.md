@@ -4,11 +4,11 @@
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Manifest](https://img.shields.io/badge/manifest-v3-blue.svg)](src/public/manifest.json)
 
-选中网页上的任意文本，右键即可跳到 [Forvo](https://forvo.com) 查看真人发音；也可以在选区旁冒出的 Forvo 按钮上点一下，或打开「双击直跳」后双击单词直接跳转。支持搜索页与单词详情页两种跳转方式，界面语言六种，Forvo 页面语言覆盖官网全部 43 种语言子域名；点扩展图标打开弹窗即可改设置，保存后立即生效。
+选中网页上的任意文本，右键即可跳到 [Forvo](https://forvo.com) 查看真人发音；也可以在选区旁冒出的 Forvo 按钮上点一下，或打开「双击直跳」后双击单词直接跳转。支持搜索页与单词详情页两种跳转方式，界面语言六种，Forvo 页面语言覆盖官网全部 43 种语言子域名；点扩展图标打开弹窗即可改设置（含七套配色），保存后立即生效。
 
 ![弹窗设置页](docs/popup.png)
 
-> 弹窗本身就是设置页：选择插件界面语言与 Forvo 打开页面的语言，再决定选中文本后显示按钮还是双击直跳，保存即生效。
+> 弹窗本身就是设置页：选择插件界面语言与 Forvo 打开页面的语言，挑一套弹窗配色，再决定选中文本后显示按钮还是双击直跳，保存即生效。
 
 ## 1. 功能
 
@@ -18,6 +18,7 @@
 - **两种跳转方式**：`搜索页`（带查询参数，适合查短语）与 `单词详情页`（直达发音页，适合单个词）。
 - **界面语言六种**：`zh`、`en`、`ja`、`ko`、`th`、`vi`，切换后右键菜单文案实时更新，无需重新加载扩展。
 - **Forvo 页面语言可配置**：43 种语言子域名（`en` / `ja` / `zh` / `ko` / `fr` / `de` … ），下拉框按「常用语言 / 其他语言」分组。
+- **七套弹窗配色**：深青、靛蓝、紫罗兰、玫瑰、暖琥珀、石墨与深色（含深色模式），点色板即时预览，按「保存」才落盘。
 - **纯本地、无网络请求**：设置存在 `chrome.storage.local`，扩展自身不联网、不上报任何数据。
 
 ## 2. 安装
@@ -48,7 +49,7 @@ npm run build
    - 松开鼠标后点选区下方冒出的 **Forvo** 按钮（搜索页）；
    - 在设置里打开「双击单词时直接打开 Forvo」后，双击单词即可。
 3. 扩展会在新标签页打开对应页面。
-4. 想换语言或关掉悬浮按钮，点扩展图标打开弹窗，改完点「保存设置」；右键菜单文案、悬浮按钮与之后的跳转都会立刻按新设置生效，不需要刷新页面。
+4. 想换语言、换弹窗配色或关掉悬浮按钮，点扩展图标打开弹窗，改完点「保存设置」；右键菜单文案、悬浮按钮与之后的跳转都会立刻按新设置生效，不需要刷新页面。
 
 ![选中单词后出现的 Forvo 按钮](docs/selection-button.png)
 
@@ -68,11 +69,11 @@ npm run build
 
 `src/public/manifest.json` 只申请两个 API 权限，另外用一个内容脚本在所有网页里工作：
 
-| 项                                               | 用途                                                                             |
-| ------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `contextMenus`                                   | 创建右键菜单项；选中文本由 `info.selectionText` 提供                             |
-| `storage`                                        | 用 `chrome.storage.local` 持久化界面语言、Forvo 页面语言与两个选中行为开关       |
-| `content_scripts`（`http://*/*`、`https://*/*`） | 读取当前选区、在选区旁显示悬浮按钮、响应双击；点击后把查询词交给后台打开新标签页 |
+| 项                                               | 用途                                                                                 |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `contextMenus`                                   | 创建右键菜单项；选中文本由 `info.selectionText` 提供                                 |
+| `storage`                                        | 用 `chrome.storage.local` 持久化界面语言、Forvo 页面语言、两个选中行为开关与弹窗配色 |
+| `content_scripts`（`http://*/*`、`https://*/*`） | 读取当前选区、在选区旁显示悬浮按钮、响应双击；点击后把查询词交给后台打开新标签页     |
 
 扩展**不申请** `host_permissions` 与 `tabs`：内容脚本的匹配范围只是让它能在网页里运行，并不赋予后台读取标签页列表、浏览记录或注入任意脚本的能力。内容脚本只读取 `window.getSelection()` 得到的选中文本和鼠标事件，不遍历页面内容，也不把任何数据发往外部——查询词只在本扩展的后台与 Forvo 页面之间传递，没有埋点与第三方统计。
 
@@ -186,6 +187,7 @@ src/
 │   │   ├── languages.ts      # Forvo / 插件语言清单与语言名
 │   │   ├── messages.ts       # 内容脚本 ↔ 后台的消息类型与守卫
 │   │   ├── selection.ts      # 选中行为的默认值与文本上限
+│   │   ├── themes.ts         # 弹窗配色清单、类型与守卫
 │   │   └── storage.ts        # storage 键与守卫
 │   ├── i18n/
 │   │   ├── dictionaries.ts   # 12 份 JSON 文案的索引与取值函数
@@ -197,7 +199,7 @@ src/
 │   └── dom-i18n.ts           # 把文案写进 [data-i18n] 元素
 ├── popup/                    # 弹窗即设置页
 │   ├── popup.html            # 结构（含 [data-i18n] 占位）
-│   ├── popup.css             # 原生 CSS，语义类 .card / .field / .select / .button
+│   ├── popup.css             # 原生 CSS：语义类 + 七套 [data-theme] 变量
 │   ├── popup.ts              # 入口：装配依赖、启动页面
 │   ├── popup.page.ts         # 页面逻辑：读设置、渲染、保存、状态提示
 │   ├── dom.ts                # 元素引用与状态行
@@ -231,7 +233,7 @@ CHANGELOG.md                  # 版本变更记录
 - **新增/修改文案**：只改 `src/core/i18n/locales/<scope>/<lang>.json`。`dictionaries.ts` 把六种语言聚合成类型安全的索引，键集合不一致会被 `i18n.test.ts` 拦住；某语言漏翻或写成空串时，运行时会自动回退英文，不会出现空白控件。
 - **改扩展名称/描述**：改 `src/public/_locales/<lang>/messages.json`，manifest 里用 `__MSG_extensionName__` 占位；`default_locale` 是 `zh_CN`，六份文件的键集合必须一致，`localization.test.ts` 会校验。
 - **改 Forvo 链接规则**：`src/core/forvo-url.ts`，配套测试放在 `tests/forvo-url.test.ts`。
-- **改设置持久化**：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`，不要在页面里硬编码字符串。新增开关要同步四处：`ExtensionOptions`、`loadOptions/saveOptions`、设置页的 `popup.html` / `dom.ts` / `popup.page.ts`、六份 `locales/options/*.json`。
+- **改设置持久化**：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`，不要在页面里硬编码字符串。新增开关要同步四处：`ExtensionOptions`、`loadOptions/saveOptions`、设置页的 `popup.html` / `dom.ts` / `popup.page.ts`、六份 `locales/options/*.json`。新增配色除了改 `themes.ts` 与 `popup.css` 的 `[data-theme]` 变量块，还要在 `popup.page.ts` 的 `THEME_LABEL_KEYS` 与六份文案里补名称，漏一处 i18n 测试会报错。
 - **改内容脚本**：逻辑放 `src/content/`，纯计算尽量挪进 `selection.ts` 以便单测；样式与 DOM 全部关在 Shadow DOM 里，别直接往页面插节点。改完必须 `npm run build`（主构建不会处理它）。
 - **改打开方式**：内容脚本一律走 `src/content/open-forvo.ts` 的 `createOpenForvo()`（先请后台开页，后台没响应再自己兜底），后台侧只改 `src/background/open-forvo.ts`。两处同时开就会出现「点一次蹦出两个标签页」，`tests/content-open-forvo.test.ts` 专门守着这条。
 - **改页面**：`src/popup/popup.html` 写结构与 `data-i18n` 占位，`popup.page.ts` 负责流程，文案写入用 `shared/dom-i18n.ts`、storage 监听用 `shared/storage-watch.ts`，不要各写一份。
