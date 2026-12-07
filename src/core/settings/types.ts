@@ -1,7 +1,8 @@
 /**
  * 插件设置的数据形状。
  *
- * 两项设置互相独立：界面语言决定菜单与设置页文案，Forvo 页面语言只决定跳转链接的子域名。
+ * 可以分成两组：语言（界面语言、Forvo 页面语言）与选中文本行为（悬浮按钮、双击直跳）。
+ * 两组互不影响，界面语言变了不会改变跳转的站点语言。
  */
 import type { ExtensionLangCode, ForvoLangCode } from "@/core/constants";
 
@@ -10,6 +11,12 @@ export interface ExtensionOptions {
   /** 插件界面语言，控制菜单与设置页文案。 */
   extensionLangCode: ExtensionLangCode;
 
-  /** 右键菜单打开 Forvo 时使用的页面语言。 */
+  /** 打开 Forvo 时使用的页面语言（决定子域名）。 */
   forvoPageLangCode: ForvoLangCode;
+
+  /** 选中文本后是否在选区旁显示悬浮按钮。 */
+  showSelectionButton: boolean;
+
+  /** 双击单词时是否直接跳转 Forvo。 */
+  jumpOnDoubleClick: boolean;
 }

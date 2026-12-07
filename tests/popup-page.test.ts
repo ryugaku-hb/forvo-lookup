@@ -15,6 +15,14 @@ const POPUP_HTML = `
     <label class="label" for="forvoPageLangSelect" data-i18n="forvoPageLanguageLabel"></label>
     <select class="select" id="forvoPageLangSelect"></select>
   </div>
+  <label class="toggle">
+    <input class="toggle-input" type="checkbox" id="showSelectionButtonCheckbox" />
+    <span class="toggle-text" data-i18n="showSelectionButtonLabel"></span>
+  </label>
+  <label class="toggle">
+    <input class="toggle-input" type="checkbox" id="jumpOnDoubleClickCheckbox" />
+    <span class="toggle-text" data-i18n="jumpOnDoubleClickLabel"></span>
+  </label>
   <button class="button" id="saveSettingsButton" data-i18n="saveButton"></button>
   <p class="status" id="statusMessage" role="status"></p>
 </main>
@@ -144,6 +152,12 @@ describe("initPopupPage 初始化渲染", () => {
     expect(document.documentElement.lang).toBe("zh");
     expect(el<HTMLSelectElement>("extensionLangSelect").value).toBe("zh");
     expect(el<HTMLSelectElement>("forvoPageLangSelect").value).toBe("zh");
+    expect(el<HTMLInputElement>("showSelectionButtonCheckbox").checked).toBe(
+      true,
+    );
+    expect(el<HTMLInputElement>("jumpOnDoubleClickCheckbox").checked).toBe(
+      false,
+    );
   });
 });
 
@@ -167,6 +181,8 @@ describe("保存设置", () => {
     expect(chrome.set).toHaveBeenCalledWith({
       [STORAGE_KEYS.EXTENSION_LANG_CODE]: "ko",
       [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: "fr",
+      [STORAGE_KEYS.SHOW_SELECTION_BUTTON]: true,
+      [STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK]: false,
     });
 
     const status = el<HTMLParagraphElement>("statusMessage");
@@ -174,6 +190,25 @@ describe("保存设置", () => {
     expect(status.classList.contains("is-success")).toBe(true);
     expect(status.classList.contains("is-error")).toBe(false);
     expect(document.documentElement.lang).toBe("ko");
+  });
+
+  it("开关状态会一并写入存储", async () => {
+    const chrome = stubChrome();
+    await loadPopupPage();
+
+    // 默认是「显示按钮开、双击直跳关」，这里把两个都反过来
+    el<HTMLInputElement>("showSelectionButtonCheckbox").checked = false;
+    el<HTMLInputElement>("jumpOnDoubleClickCheckbox").checked = true;
+
+    el<HTMLButtonElement>("saveSettingsButton").click();
+
+    await vi.waitFor(() => expect(chrome.set).toHaveBeenCalledOnce());
+    expect(chrome.set).toHaveBeenCalledWith({
+      [STORAGE_KEYS.EXTENSION_LANG_CODE]: "zh",
+      [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: "zh",
+      [STORAGE_KEYS.SHOW_SELECTION_BUTTON]: false,
+      [STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK]: true,
+    });
   });
 
   it("写入失败时显示错误提示，不抛到控制流外", async () => {
@@ -220,6 +255,8 @@ describe("保存设置", () => {
     expect(chrome.set).toHaveBeenCalledWith({
       [STORAGE_KEYS.EXTENSION_LANG_CODE]: "zh",
       [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: "zh",
+      [STORAGE_KEYS.SHOW_SELECTION_BUTTON]: true,
+      [STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK]: false,
     });
   });
 });

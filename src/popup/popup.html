@@ -7,7 +7,7 @@
     <script type="module" src="./popup.ts"></script>
   </head>
   <body>
-    <!-- 弹窗就是设置页：语言偏好 + 保存 -->
+    <!-- 弹窗就是设置页：语言偏好 + 选中行为开关 + 保存 -->
     <main class="card">
       <h1 class="title" data-i18n="optionsTitle"></h1>
 
@@ -27,6 +27,31 @@
           data-i18n="forvoPageLanguageLabel"
         ></label>
         <select class="select" id="forvoPageLangSelect"></select>
+      </div>
+
+      <!-- 选中文本后可选的两种快捷方式，各自独立开关 -->
+      <p class="section-label" data-i18n="selectionLabel"></p>
+
+      <div class="toggles">
+        <label class="toggle">
+          <input
+            class="toggle-input"
+            type="checkbox"
+            id="showSelectionButtonCheckbox"
+          />
+          <span class="toggle-control" aria-hidden="true"></span>
+          <span class="toggle-text" data-i18n="showSelectionButtonLabel"></span>
+        </label>
+
+        <label class="toggle">
+          <input
+            class="toggle-input"
+            type="checkbox"
+            id="jumpOnDoubleClickCheckbox"
+          />
+          <span class="toggle-control" aria-hidden="true"></span>
+          <span class="toggle-text" data-i18n="jumpOnDoubleClickLabel"></span>
+        </label>
       </div>
 
       <button

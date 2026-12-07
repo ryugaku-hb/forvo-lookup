@@ -4,6 +4,9 @@
   "forvoPageLanguageLabel": "Ngôn ngữ trang Forvo mở:",
   "commonLanguagesLabel": "Ngôn ngữ phổ biến",
   "otherLanguagesLabel": "Ngôn ngữ khác",
+  "selectionLabel": "Lối tắt khi chọn văn bản",
+  "showSelectionButtonLabel": "Hiện nút Forvo khi chọn văn bản",
+  "jumpOnDoubleClickLabel": "Mở Forvo khi nhấp đúp vào một từ",
   "saveButton": "Lưu cài đặt",
   "saveSuccessMessage": "Cài đặt đã được lưu thành công",
   "saveErrorMessage": "Lưu không thành công, vui lòng thử lại."

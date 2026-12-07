@@ -116,6 +116,80 @@ button {
   box-shadow: 0 0 0 2px var(--primary-ring);
 }
 
+/* 分组标题：用一条细线把「语言」和「选中行为」两段分开 */
+.section-label {
+  margin: 0;
+  padding-top: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280; /* gray-500：比正文轻，不与 .label 抢层级 */
+  border-top: 1px solid var(--border);
+}
+
+.toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 自绘开关：原生 checkbox 只留语义与焦点，视觉交给 .toggle-control */
+.toggle {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--label);
+  cursor: pointer;
+}
+
+.toggle-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toggle-control {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  background: #d1d5db; /* gray-300：关闭态 */
+  border-radius: 999px;
+  transition: background-color 0.15s ease;
+}
+
+.toggle-control::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  content: "";
+  background: var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: transform 0.15s ease;
+}
+
+.toggle-input:checked + .toggle-control {
+  background: var(--primary);
+}
+
+/* 14px = 轨道宽 34 - 滑块 16 - 两侧各 2 的留白 */
+.toggle-input:checked + .toggle-control::after {
+  transform: translateX(14px);
+}
+
+.toggle-input:focus-visible + .toggle-control {
+  box-shadow: 0 0 0 2px var(--primary-ring);
+}
+
+.toggle-text {
+  line-height: 1.35;
+}
+
 .button {
   width: 100%;
   padding: 8px 16px;

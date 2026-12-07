@@ -4,15 +4,17 @@
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Manifest](https://img.shields.io/badge/manifest-v3-blue.svg)](src/public/manifest.json)
 
-选中网页上的任意文本，右键即可跳到 [Forvo](https://forvo.com) 查看真人发音。支持搜索页与单词详情页两种跳转方式，界面语言六种，Forvo 页面语言覆盖官网全部 43 种语言子域名；点扩展图标打开弹窗即可改设置，保存后右键菜单文案立刻刷新。
+选中网页上的任意文本，右键即可跳到 [Forvo](https://forvo.com) 查看真人发音；也可以在选区旁冒出的 Forvo 按钮上点一下，或打开「双击直跳」后双击单词直接跳转。支持搜索页与单词详情页两种跳转方式，界面语言六种，Forvo 页面语言覆盖官网全部 43 种语言子域名；点扩展图标打开弹窗即可改设置，保存后立即生效。
 
 ![弹窗设置页](docs/popup.png)
 
-> 弹窗本身就是设置页：选择插件界面语言与 Forvo 打开页面的语言，保存即生效。
+> 弹窗本身就是设置页：选择插件界面语言与 Forvo 打开页面的语言，再决定选中文本后显示按钮还是双击直跳，保存即生效。
 
 ## 1. 功能
 
 - **右键菜单查询**：选中单词或词组后，右键菜单直接打开 Forvo，省掉复制粘贴与切标签页。
+- **选中悬浮按钮**：松开鼠标后在选区下方冒出一个小按钮，点一下即跳转；输入框、文本域里的选中不打扰。
+- **双击直跳（可选）**：在设置里打开后，双击页面上的任意单词直接打开 Forvo；默认关闭，避免误触。
 - **两种跳转方式**：`搜索页`（带查询参数，适合查短语）与 `单词详情页`（直达发音页，适合单个词）。
 - **界面语言六种**：`zh`、`en`、`ja`、`ko`、`th`、`vi`，切换后右键菜单文案实时更新，无需重新加载扩展。
 - **Forvo 页面语言可配置**：43 种语言子域名（`en` / `ja` / `zh` / `ko` / `fr` / `de` … ），下拉框按「常用语言 / 其他语言」分组。
@@ -41,9 +43,14 @@ npm run build
 ## 3. 使用
 
 1. 在任意网页选中一个单词或词组。
-2. 右键点击选中内容，菜单里会出现 Forvo 的两个选项。
-3. 点击其一，扩展会在新标签页打开对应页面。
-4. 想换语言，点扩展图标打开弹窗，改完点「保存设置」；右键菜单文案与之后的跳转都会立刻按新设置生效。
+2. 三种方式任选其一：
+   - 右键点击选中内容，菜单里会出现 Forvo 的两个选项；
+   - 松开鼠标后点选区下方冒出的 **Forvo** 按钮（搜索页）；
+   - 在设置里打开「双击单词时直接打开 Forvo」后，双击单词即可。
+3. 扩展会在新标签页打开对应页面。
+4. 想换语言或关掉悬浮按钮，点扩展图标打开弹窗，改完点「保存设置」；右键菜单文案、悬浮按钮与之后的跳转都会立刻按新设置生效，不需要刷新页面。
+
+![选中单词后出现的 Forvo 按钮](docs/selection-button.png)
 
 ## 4. 语言支持
 
@@ -59,14 +66,17 @@ npm run build
 
 ## 5. 权限与隐私
 
-`src/public/manifest.json` 只申请两个权限，均为静默权限，安装时不会弹授权框：
+`src/public/manifest.json` 只申请两个 API 权限，另外用一个内容脚本在所有网页里工作：
 
-| 权限           | 用途                                                      |
-| -------------- | --------------------------------------------------------- |
-| `contextMenus` | 创建右键菜单项；选中文本由 `info.selectionText` 提供      |
-| `storage`      | 用 `chrome.storage.local` 持久化界面语言与 Forvo 页面语言 |
+| 项                                               | 用途                                                                             |
+| ------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `contextMenus`                                   | 创建右键菜单项；选中文本由 `info.selectionText` 提供                             |
+| `storage`                                        | 用 `chrome.storage.local` 持久化界面语言、Forvo 页面语言与两个选中行为开关       |
+| `content_scripts`（`http://*/*`、`https://*/*`） | 读取当前选区、在选区旁显示悬浮按钮、响应双击；点击后把查询词交给后台打开新标签页 |
 
-扩展**不申请** `host_permissions` 或 `tabs`，因此无法读取网页内容和浏览记录；除用户主动点击菜单打开 Forvo 外不发起任何网络请求，也没有埋点与第三方统计。
+扩展**不申请** `host_permissions` 与 `tabs`：内容脚本的匹配范围只是让它能在网页里运行，并不赋予后台读取标签页列表、浏览记录或注入任意脚本的能力。内容脚本只读取 `window.getSelection()` 得到的选中文本和鼠标事件，不遍历页面内容，也不把任何数据发往外部——查询词只在本扩展的后台与 Forvo 页面之间传递，没有埋点与第三方统计。
+
+> 因为要在所有网站运行，Chrome 安装时会提示「读取和更改您在所有网站上的数据」。这是内容脚本方案的固有代价；如果只需要右键菜单，把 `manifest.json` 里的 `content_scripts` 与 `src/content/` 一并删掉即可回到零网页权限状态。
 
 ## 6. 开发
 
@@ -77,20 +87,20 @@ npm run build
 
 ### 6.2. 常用命令
 
-| 命令                   | 作用                                                         |
-| ---------------------- | ------------------------------------------------------------ |
-| `npm run dev`          | Vite 开发服务器，改代码即时热更新                            |
-| `npm run build`        | 打包到 `dist/`，并复制 `src/public/` 下的 manifest 与图标    |
-| `npm run typecheck`    | 只做类型检查（含 `tests/` 与配置文件）                       |
-| `npm run lint`         | ESLint 检查（忽略 `dist` 与 `node_modules`）                 |
-| `npm test`             | Vitest 跑一次全部单元测试                                    |
-| `npm run test:watch`   | Vitest 监听模式，改代码自动重跑                              |
-| `npm run format`       | Prettier 格式化全仓                                          |
-| `npm run format:check` | 只检查格式，不改文件（CI 里用这个）                          |
-| `npm run check:dist`   | 校验 `dist` 可发布：版本号一致、必需文件齐全、无垃圾文件     |
-| `npm run zip`          | 校验后打包成 `release/forvo-lookup-<版本>.zip`（商店可直传） |
+| 命令                   | 作用                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Vite 开发服务器，改代码即时热更新                                                                       |
+| `npm run build`        | 打包到 `dist/`（页面与后台走 Vite，内容脚本再单独打成 IIFE），并复制 `src/public/` 下的 manifest 与图标 |
+| `npm run typecheck`    | 只做类型检查（含 `tests/` 与配置文件）                                                                  |
+| `npm run lint`         | ESLint 检查（忽略 `dist` 与 `node_modules`）                                                            |
+| `npm test`             | Vitest 跑一次全部单元测试                                                                               |
+| `npm run test:watch`   | Vitest 监听模式，改代码自动重跑                                                                         |
+| `npm run format`       | Prettier 格式化全仓                                                                                     |
+| `npm run format:check` | 只检查格式，不改文件（CI 里用这个）                                                                     |
+| `npm run check:dist`   | 校验 `dist` 可发布：版本号一致、必需文件齐全、无垃圾文件                                                |
+| `npm run zip`          | 校验后打包成 `release/forvo-lookup-<版本>.zip`（商店可直传）                                            |
 
-> **注意**：`npm run dev` 打开的是普通网页环境，没有 `chrome.*` API，右键菜单与设置读写都不可用，只适合调界面样式。验证真实功能请按「安装」一节加载 `dist`。
+> **注意**：`npm run dev` 打开的是普通网页环境，没有 `chrome.*` API，右键菜单、内容脚本与设置读写都不可用，只适合调界面样式。验证真实功能请按「安装」一节加载 `dist`。
 
 `dev` / `build` 都以 `node --disable-warning=DEP0205 node_modules/vite/bin/vite.js` 启动，用来屏蔽 Vite 7 在 Node 22 下的 `module.register()` 弃用警告；升级 Vite 后可以去掉这层包装。
 
@@ -102,7 +112,8 @@ npm run build
 | -------------------------------- | --------- | ------------------------------------------------------------------- |
 | `context-menu-url.test.ts`       | node      | Forvo URL 拼接：主域名/子域名、路径、URL 编码、非法参数抛错         |
 | `context-menu-lifecycle.test.ts` | node      | 监听同步注册与注销、按语言重建菜单、点击后开标签页（含窗口与异常）  |
-| `options-storage.test.ts`        | node      | 设置读取默认值、已存值回读、写入键名、写入失败抛错                  |
+| `options-storage.test.ts`        | node      | 设置读取默认值与回退、四个键的读写、脏数据守卫、写入失败抛错        |
+| `selection.test.ts`              | happy-dom | 选区文本归一化与截断、可编辑区域判断、悬浮按钮定位与夹取            |
 | `i18n.test.ts`                   | node      | 两处文案的六语言文件齐全、键集合一致、值非空、查询服务可用          |
 | `constants.test.ts`              | node      | 菜单动作与 ID 双向映射、语言代码守卫、存储键守卫                    |
 | `popup-page.test.ts`             | happy-dom | 初始化渲染、保存成功/失败提示、非法值回退、切语言预览、外部变更刷新 |
@@ -146,17 +157,25 @@ npm run build   # dist/manifest.json 会自动带上新版本
 
 ```text
 src/
-├── background/               # Service Worker 与右键菜单逻辑
+├── background/               # Service Worker 与后台消息
 │   ├── context-menu/
 │   │   ├── lifecycle.ts      # 初始化 / 重建菜单 / 监听界面语言变化
 │   │   ├── create.ts         # 调用 chrome.contextMenus.create
 │   │   ├── handler.ts        # 点击菜单后新开标签页
 │   │   └── url.ts            # Forvo 链接拼接（含单元测试）
-│   └── index.ts              # 后台入口
+│   ├── open-forvo.ts         # 读设置、拼链接、开标签页的统一入口
+│   ├── messages.ts           # 处理内容脚本发来的「打开 Forvo」消息
+│   └── index.ts              # 后台入口（顶层同步注册所有监听）
+├── content/                  # 内容脚本（页面内运行，单独打成 IIFE）
+│   ├── index.ts              # 入口：读设置、挂按钮、监听设置变化
+│   ├── selection.ts          # 选区归一化、可编辑判断、按钮定位（纯函数）
+│   └── selection-toolbar.ts  # Shadow DOM 悬浮按钮与显示/隐藏时机
 ├── core/                     # 全项目共用的底座
-│   ├── constants/            # 语言、动作、存储键
+│   ├── constants/            # 语言、动作、存储键、消息协议
 │   │   ├── actions.ts        # 菜单动作与 ID 互转
 │   │   ├── languages.ts      # Forvo / 插件语言清单与语言名
+│   │   ├── messages.ts       # 内容脚本 ↔ 后台的消息类型与守卫
+│   │   ├── selection.ts      # 选中行为的默认值与文本上限
 │   │   └── storage.ts        # storage 键与守卫
 │   ├── i18n/
 │   │   ├── dictionaries.ts   # 12 份 JSON 文案的索引与取值函数
@@ -180,6 +199,7 @@ src/
 
 tests/                        # Vitest 单元测试（纯逻辑 + happy-dom 弹窗交互）
 scripts/                      # 发布相关脚本（不参与扩展运行时）
+├── build-content.mjs         # 把内容脚本单独打成 IIFE（MV3 不支持模块化内容脚本）
 ├── check-dist.mjs            # 产物校验：版本一致 / 必需文件 / 垃圾文件
 └── zip.mjs                   # 校验后打成 release/forvo-lookup-<版本>.zip
 docs/popup.png                # README 与商店页用的弹窗截图
@@ -195,7 +215,8 @@ vite.config.ts                # 两入口构建（popup + background）+ 版本�
 - **新增/修改文案**：只改 `src/core/i18n/locales/<scope>/<lang>.json`。`dictionaries.ts` 把六种语言聚合成类型安全的索引，键集合不一致会被 `i18n.test.ts` 拦住；某语言漏翻或写成空串时，运行时会自动回退英文，不会出现空白控件。
 - **改扩展名称/描述**：改 `src/public/_locales/<lang>/messages.json`，manifest 里用 `__MSG_extensionName__` 占位；`default_locale` 是 `zh_CN`，六份文件的键集合必须一致，`localization.test.ts` 会校验。
 - **改 Forvo 链接规则**：`src/background/context-menu/url.ts`，配套测试放在 `tests/context-menu-url.test.ts`。
-- **改设置持久化**：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`，不要在页面里硬编码字符串。
+- **改设置持久化**：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`，不要在页面里硬编码字符串。新增开关要同步四处：`ExtensionOptions`、`loadOptions/saveOptions`、设置页的 `popup.html` / `dom.ts` / `popup.page.ts`、六份 `locales/options/*.json`。
+- **改内容脚本**：逻辑放 `src/content/`，纯计算尽量挪进 `selection.ts` 以便单测；样式与 DOM 全部关在 Shadow DOM 里，别直接往页面插节点。改完必须 `npm run build`（主构建不会处理它）。
 - **改页面**：`src/popup/popup.html` 写结构与 `data-i18n` 占位，`popup.page.ts` 负责流程，文案写入用 `shared/dom-i18n.ts`、storage 监听用 `shared/storage-watch.ts`，不要各写一份。
 - **改菜单**：`lifecycle.ts` 负责何时重建、`create.ts` 负责建项、`handler.ts` 负责点击行为，三者不要互相调用对方的内部实现。
 - **样式**：原生 CSS + CSS 变量，没有 Tailwind 或任何 CSS 框架；主色定义在 `popup.css` 的 `:root`，换色只改变量。

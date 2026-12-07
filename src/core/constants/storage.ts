@@ -12,6 +12,12 @@ export const STORAGE_KEYS = {
 
   /** 右键跳转的 Forvo 页面语言。 */
   FORVO_PAGE_LANG_CODE: "forvoPageLang",
+
+  /** 选中文本后是否显示悬浮按钮。 */
+  SHOW_SELECTION_BUTTON: "showSelectionButton",
+
+  /** 双击单词时是否直接跳转 Forvo。 */
+  JUMP_ON_DOUBLE_CLICK: "jumpOnDoubleClick",
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

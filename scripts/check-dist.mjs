@@ -17,6 +17,7 @@ export const REQUIRED_ENTRIES = [
   "popup/popup.html",
   "popup/popup.js",
   "background/index.js",
+  "content/index.js",
   "_locales/zh_CN/messages.json",
   "icons/icon16.png",
   "icons/icon32.png",

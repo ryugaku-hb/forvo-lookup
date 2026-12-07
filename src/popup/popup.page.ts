@@ -61,10 +61,17 @@ function renderLanguageSelects(options: ExtensionOptions): void {
   );
 }
 
+/** 把两个选中行为开关刷成传入设置的状态。 */
+function renderToggles(options: ExtensionOptions): void {
+  dom.showSelectionButtonCheckbox.checked = options.showSelectionButton;
+  dom.jumpOnDoubleClickCheckbox.checked = options.jumpOnDoubleClick;
+}
+
 /**
- * 读取下拉框当前值。
+ * 读取表单当前值。
  *
  * 值来自 DOM，可能是扩展更新后已不支持的旧代码，所以照样过一遍守卫、非法就退回默认值。
+ * 开关只可能来自 checkbox，读出来天然是布尔值。
  */
 function readOptionsFromForm(): ExtensionOptions {
   const extensionLangCode = dom.extensionLangSelect.value;
@@ -77,6 +84,8 @@ function readOptionsFromForm(): ExtensionOptions {
     forvoPageLangCode: isForvoLangCode(forvoPageLangCode)
       ? forvoPageLangCode
       : DEFAULT_FORVO_LANG_CODE,
+    showSelectionButton: dom.showSelectionButtonCheckbox.checked,
+    jumpOnDoubleClick: dom.jumpOnDoubleClickCheckbox.checked,
   };
 }
 
@@ -85,6 +94,7 @@ async function refreshFromStorage(): Promise<void> {
   const options = await settingsStorage.loadOptions();
   renderTranslations(options.extensionLangCode);
   renderLanguageSelects(options);
+  renderToggles(options);
 }
 
 /** 保存设置，成功 / 失败都写在状态行里，不弹阻塞式 alert。 */

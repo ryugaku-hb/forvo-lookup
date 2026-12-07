@@ -1,13 +1,12 @@
 /**
  * 处理右键菜单点击：校验选中文本与菜单项，然后新开标签页打开 Forvo。
  *
- * 所有校验都失败即返回，不向外抛错——这个函数直接挂在 Chrome 事件上，
+ * 任何校验失败都只是返回，不向外抛错——这个函数直接挂在 Chrome 事件上，
  * 抛出的东西没有人接，只会变成控制台里一条未处理的 rejection。
  */
 import { getContextMenuAction } from "@/core/constants";
-import { settingsStorage } from "@/core/settings";
 
-import { buildForvoUrl } from "./url";
+import { openForvoPage } from "../open-forvo";
 
 /**
  * 右键菜单点击的处理函数。
@@ -35,18 +34,8 @@ export async function handleContextMenuClick(
       return;
     }
 
-    // Forvo 页面语言只影响链接里的子域名，与插件界面语言互不影响
-    const { forvoPageLangCode } = await settingsStorage.loadOptions();
-
-    await chrome.tabs.create({
-      url: buildForvoUrl(selectedText, menuAction, forvoPageLangCode),
-      // 紧跟当前标签页，读完词条回到原来的页面只隔一次切换
-      index: (tab.index ?? 0) + 1,
-      // 显式带上窗口：多窗口时新标签页要开在右键的那个窗口，
-      // 否则会落到当前聚焦窗口里
-      windowId: tab.windowId,
-      active: true,
-    });
+    // 统一入口负责读设置、拼链接、开标签页
+    await openForvoPage(selectedText, { action: menuAction, tab });
   } catch (error: unknown) {
     console.error("[context-menu] 处理右键菜单点击失败", error);
   }

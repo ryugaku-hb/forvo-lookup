@@ -4,6 +4,9 @@
   "forvoPageLanguageLabel": "열 페이지의 Forvo 언어:",
   "commonLanguagesLabel": "자주 쓰는 언어",
   "otherLanguagesLabel": "기타 언어",
+  "selectionLabel": "텍스트 선택 시 바로가기",
+  "showSelectionButtonLabel": "텍스트를 선택하면 Forvo 버튼 표시",
+  "jumpOnDoubleClickLabel": "단어를 더블클릭하면 Forvo 열기",
   "saveButton": "설정 저장",
   "saveSuccessMessage": "설정이 성공적으로 저장되었습니다",
   "saveErrorMessage": "저장하지 못했습니다. 다시 시도해 주세요."

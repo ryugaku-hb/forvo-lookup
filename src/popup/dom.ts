@@ -20,6 +20,12 @@ export const dom = {
   forvoPageLangSelect: requireElementById<HTMLSelectElement>(
     "forvoPageLangSelect",
   ),
+  showSelectionButtonCheckbox: requireElementById<HTMLInputElement>(
+    "showSelectionButtonCheckbox",
+  ),
+  jumpOnDoubleClickCheckbox: requireElementById<HTMLInputElement>(
+    "jumpOnDoubleClickCheckbox",
+  ),
   saveSettingsButton:
     requireElementById<HTMLButtonElement>("saveSettingsButton"),
   statusMessage: requireElementById<HTMLParagraphElement>("statusMessage"),

@@ -4,6 +4,9 @@
   "forvoPageLanguageLabel": "ภาษาของหน้า Forvo ที่จะเปิด:",
   "commonLanguagesLabel": "ภาษาที่ใช้บ่อย",
   "otherLanguagesLabel": "ภาษาอื่น ๆ",
+  "selectionLabel": "ทางลัดเมื่อเลือกข้อความ",
+  "showSelectionButtonLabel": "แสดงปุ่ม Forvo เมื่อเลือกข้อความ",
+  "jumpOnDoubleClickLabel": "เปิด Forvo เมื่อดับเบิลคลิกคำ",
   "saveButton": "บันทึกการตั้งค่า",
   "saveSuccessMessage": "บันทึกการตั้งค่าสำเร็จแล้ว",
   "saveErrorMessage": "บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง"

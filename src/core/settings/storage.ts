@@ -8,6 +8,8 @@
 import {
   DEFAULT_EXTENSION_LANG_CODE,
   DEFAULT_FORVO_LANG_CODE,
+  DEFAULT_JUMP_ON_DOUBLE_CLICK,
+  DEFAULT_SHOW_SELECTION_BUTTON,
   STORAGE_KEYS,
   isExtensionLangCode,
   isForvoLangCode,
@@ -19,6 +21,8 @@ import type { ExtensionOptions } from "./types";
 const OPTIONS_STORAGE_KEYS = [
   STORAGE_KEYS.EXTENSION_LANG_CODE,
   STORAGE_KEYS.FORVO_PAGE_LANG_CODE,
+  STORAGE_KEYS.SHOW_SELECTION_BUTTON,
+  STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK,
 ] as const;
 
 /**
@@ -27,12 +31,16 @@ const OPTIONS_STORAGE_KEYS = [
  * 返回值总是完整的 `ExtensionOptions`，调用方不必处理 `undefined`。
  *
  * @example
- * const { extensionLangCode } = await settingsStorage.loadOptions();
+ * const { forvoPageLangCode } = await settingsStorage.loadOptions();
  */
 async function loadOptions(): Promise<ExtensionOptions> {
   const storedValues = await chrome.storage.local.get(OPTIONS_STORAGE_KEYS);
   const storedExtensionLang = storedValues[STORAGE_KEYS.EXTENSION_LANG_CODE];
   const storedForvoPageLang = storedValues[STORAGE_KEYS.FORVO_PAGE_LANG_CODE];
+  const storedShowSelectionButton =
+    storedValues[STORAGE_KEYS.SHOW_SELECTION_BUTTON];
+  const storedJumpOnDoubleClick =
+    storedValues[STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK];
 
   return {
     extensionLangCode: isExtensionLangCode(storedExtensionLang)
@@ -41,21 +49,32 @@ async function loadOptions(): Promise<ExtensionOptions> {
     forvoPageLangCode: isForvoLangCode(storedForvoPageLang)
       ? storedForvoPageLang
       : DEFAULT_FORVO_LANG_CODE,
+    // 布尔值只认真正的 boolean，历史脏数据一律退回默认
+    showSelectionButton:
+      typeof storedShowSelectionButton === "boolean"
+        ? storedShowSelectionButton
+        : DEFAULT_SHOW_SELECTION_BUTTON,
+    jumpOnDoubleClick:
+      typeof storedJumpOnDoubleClick === "boolean"
+        ? storedJumpOnDoubleClick
+        : DEFAULT_JUMP_ON_DOUBLE_CLICK,
   };
 }
 
 /**
  * 覆盖写入插件设置。
  *
- * 只写这两个键，不会碰 `storage.local` 里的其它数据。
+ * 只写这四个键，不会碰 `storage.local` 里的其它数据。
  *
  * @example
- * await settingsStorage.saveOptions({ extensionLangCode: "ja", forvoPageLangCode: "en" });
+ * await settingsStorage.saveOptions({ ... });
  */
 async function saveOptions(options: ExtensionOptions): Promise<void> {
   await chrome.storage.local.set({
     [STORAGE_KEYS.EXTENSION_LANG_CODE]: options.extensionLangCode,
     [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: options.forvoPageLangCode,
+    [STORAGE_KEYS.SHOW_SELECTION_BUTTON]: options.showSelectionButton,
+    [STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK]: options.jumpOnDoubleClick,
   });
 }
 

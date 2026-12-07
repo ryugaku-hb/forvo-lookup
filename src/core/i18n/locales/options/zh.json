@@ -4,6 +4,9 @@
   "forvoPageLanguageLabel": "Forvo 打开页面语言：",
   "commonLanguagesLabel": "常用语言",
   "otherLanguagesLabel": "其他语言",
+  "selectionLabel": "选中文本的快捷方式",
+  "showSelectionButtonLabel": "选中文本时显示 Forvo 按钮",
+  "jumpOnDoubleClickLabel": "双击单词时直接打开 Forvo",
   "saveButton": "保存设置",
   "saveSuccessMessage": "设置已成功保存",
   "saveErrorMessage": "保存失败，请重试"

@@ -4,6 +4,9 @@
   "forvoPageLanguageLabel": "Forvo page language to open:",
   "commonLanguagesLabel": "Common languages",
   "otherLanguagesLabel": "Other languages",
+  "selectionLabel": "Selection shortcuts",
+  "showSelectionButtonLabel": "Show a Forvo button next to selected text",
+  "jumpOnDoubleClickLabel": "Open Forvo when a word is double-clicked",
   "saveButton": "Save settings",
   "saveSuccessMessage": "Settings saved successfully",
   "saveErrorMessage": "Failed to save. Please try again."

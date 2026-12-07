@@ -4,6 +4,25 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+
+- **选中悬浮按钮**：内容脚本监听选区，松开鼠标后在选区下方弹出 Forvo 按钮，点击即在新标签页打开搜索页；输入框、文本域与 `contenteditable` 区域内的选中不触发。
+- **双击直跳**：设置页可打开「双击单词时直接打开 Forvo」，默认关闭。
+- 设置项从 2 个扩展到 4 个：新增 `showSelectionButton`、`jumpOnDoubleClick`，老用户未保存过时按「按钮开、双击关」的默认值工作，无需迁移。
+- `scripts/build-content.mjs`：内容脚本单独打成 IIFE（MV3 的 `content_scripts` 不支持 ES Module，主构建会拆出共享 chunk 导致加载失败）。
+- 测试新增 `selection.test.ts`（选区归一化、可编辑判断、按钮定位）与 `background-messages.test.ts`（内容脚本消息 → 开标签页），共 82 例。
+
+### 变更
+
+- 后台打开 Forvo 的逻辑收敛到 `background/open-forvo.ts`，右键菜单与内容脚本共用同一条「读设置 → 拼链接 → 开标签页」路径，查询词统一裁掉首尾空白。
+- `manifest.json` 新增 `content_scripts`，匹配 `http://*/*` 与 `https://*/*`；安装时会提示「读取和更改您在所有网站上的数据」，README 权限说明已同步改写。
+
+### 文档与工程
+
+- `docs/popup.png` 重拍为新版设置页，新增 `docs/selection-button.png` 展示悬浮按钮；`check:dist` 把 `content/index.js` 纳入必需产物。
+
 ## [1.1.2] - 2026-11-23
 
 ### 新增

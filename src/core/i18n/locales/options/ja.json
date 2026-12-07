@@ -4,6 +4,9 @@
   "forvoPageLanguageLabel": "Forvo を開くページの言語：",
   "commonLanguagesLabel": "よく使う言語",
   "otherLanguagesLabel": "その他の言語",
+  "selectionLabel": "テキスト選択時のショートカット",
+  "showSelectionButtonLabel": "テキストを選択すると Forvo ボタンを表示",
+  "jumpOnDoubleClickLabel": "単語をダブルクリックすると Forvo を開く",
   "saveButton": "設定を保存",
   "saveSuccessMessage": "設定を保存しました",
   "saveErrorMessage": "保存に失敗しました。もう一度お試しください。"

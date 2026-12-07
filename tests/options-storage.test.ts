@@ -33,12 +33,14 @@ afterEach(() => {
 });
 
 describe("settingsStorage.loadOptions", () => {
-  it("存储为空时回退到默认值（简体中文）", async () => {
+  it("存储为空时回退到默认值（简体中文、显示按钮、双击不跳转）", async () => {
     stubChromeStorage();
 
     await expect(settingsStorage.loadOptions()).resolves.toEqual({
       extensionLangCode: "zh",
       forvoPageLangCode: "zh",
+      showSelectionButton: true,
+      jumpOnDoubleClick: false,
     });
   });
 
@@ -46,15 +48,19 @@ describe("settingsStorage.loadOptions", () => {
     stubChromeStorage({
       [STORAGE_KEYS.EXTENSION_LANG_CODE]: "ja",
       [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: "ko",
+      [STORAGE_KEYS.SHOW_SELECTION_BUTTON]: false,
+      [STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK]: true,
     });
 
     await expect(settingsStorage.loadOptions()).resolves.toEqual({
       extensionLangCode: "ja",
       forvoPageLangCode: "ko",
+      showSelectionButton: false,
+      jumpOnDoubleClick: true,
     });
   });
 
-  it("只请求两个配置键", async () => {
+  it("请求全部四个配置键", async () => {
     const { get } = stubChromeStorage();
 
     await settingsStorage.loadOptions();
@@ -62,22 +68,40 @@ describe("settingsStorage.loadOptions", () => {
     expect(get).toHaveBeenCalledWith([
       STORAGE_KEYS.EXTENSION_LANG_CODE,
       STORAGE_KEYS.FORVO_PAGE_LANG_CODE,
+      STORAGE_KEYS.SHOW_SELECTION_BUTTON,
+      STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK,
     ]);
+  });
+
+  it("布尔项遇到非布尔脏数据时回退默认值", async () => {
+    stubChromeStorage({
+      [STORAGE_KEYS.SHOW_SELECTION_BUTTON]: "false",
+      [STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK]: 1,
+    });
+
+    const options = await settingsStorage.loadOptions();
+
+    expect(options.showSelectionButton).toBe(true);
+    expect(options.jumpOnDoubleClick).toBe(false);
   });
 });
 
 describe("settingsStorage.saveOptions", () => {
-  it("按常量定义的键名写入两项配置", async () => {
+  it("按常量定义的键名写入四项配置", async () => {
     const { set } = stubChromeStorage();
 
     await settingsStorage.saveOptions({
       extensionLangCode: "th",
       forvoPageLangCode: "vi",
+      showSelectionButton: false,
+      jumpOnDoubleClick: true,
     });
 
     expect(set).toHaveBeenCalledWith({
       [STORAGE_KEYS.EXTENSION_LANG_CODE]: "th",
       [STORAGE_KEYS.FORVO_PAGE_LANG_CODE]: "vi",
+      [STORAGE_KEYS.SHOW_SELECTION_BUTTON]: false,
+      [STORAGE_KEYS.JUMP_ON_DOUBLE_CLICK]: true,
     });
   });
 
@@ -92,6 +116,8 @@ describe("settingsStorage.saveOptions", () => {
       settingsStorage.saveOptions({
         extensionLangCode: "en",
         forvoPageLangCode: "zh",
+        showSelectionButton: true,
+        jumpOnDoubleClick: false,
       }),
     ).rejects.toThrow("quota exceeded");
   });

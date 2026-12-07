@@ -4,6 +4,9 @@
  * 输入是 `src/` 下的两个入口（弹窗页 + Service Worker），产物固定落到 `dist/`；
  * `src/public/` 里的 manifest、图标、`_locales` 原样复制，因此源码里改设置页
  * 不会影响扩展清单。
+ *
+ * 内容脚本不在这里：MV3 的 `content_scripts` 不支持 ES Module，混进多入口构建
+ * 会被拆成共享 chunk 而加载失败，所以它由 `scripts/build-content.mjs` 单独打成 IIFE。
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
