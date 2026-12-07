@@ -15,7 +15,7 @@ const ACTION_PATHS: Record<ContextMenuAction, string> = {
 /**
  * 生成 Forvo 页面链接。
  *
- * 英文站不使务子域名，走 `forvo.com`；其它语言走 `{lang}.forvo.com`。
+ * 英文站不使用子域名，走 `forvo.com`；其它语言走 `{lang}.forvo.com`。
  * 选中文本会做 URL 编码，动作与文本非法时直接抛错。
  *
  * @example

@@ -98,14 +98,15 @@ npm run build
 
 `tests/` 用 Vitest 跑纯逻辑、可打桩的 chrome API，以及用 `happy-dom` 渲染的弹窗交互（每个 DOM 用例文件顶部用 `// @vitest-environment happy-dom` 单独切换环境）：
 
-| 测试文件                   | 环境      | 覆盖内容                                                            |
-| -------------------------- | --------- | ------------------------------------------------------------------- |
-| `context-menu-url.test.ts` | node      | Forvo URL 拼接：主域名/子域名、路径、URL 编码、非法参数抛错         |
-| `options-storage.test.ts`  | node      | 设置读取默认值、已存值回读、写入键名、写入失败抛错                  |
-| `i18n.test.ts`             | node      | 两处文案的六语言文件齐全、键集合一致、值非空、查询服务可用          |
-| `constants.test.ts`        | node      | 菜单动作与 ID 双向映射、语言代码守卫、存储键守卫                    |
-| `popup-page.test.ts`       | happy-dom | 初始化渲染、保存成功/失败提示、非法值回退、切语言预览、外部变更刷新 |
-| `localization.test.ts`     | node      | `__MSG__` 占位与 `default_locale`、六种 `_locales` 键集合与文案非空 |
+| 测试文件                         | 环境      | 覆盖内容                                                            |
+| -------------------------------- | --------- | ------------------------------------------------------------------- |
+| `context-menu-url.test.ts`       | node      | Forvo URL 拼接：主域名/子域名、路径、URL 编码、非法参数抛错         |
+| `context-menu-lifecycle.test.ts` | node      | 监听同步注册与注销、按语言重建菜单、点击后开标签页（含窗口与异常）  |
+| `options-storage.test.ts`        | node      | 设置读取默认值、已存值回读、写入键名、写入失败抛错                  |
+| `i18n.test.ts`                   | node      | 两处文案的六语言文件齐全、键集合一致、值非空、查询服务可用          |
+| `constants.test.ts`              | node      | 菜单动作与 ID 双向映射、语言代码守卫、存储键守卫                    |
+| `popup-page.test.ts`             | happy-dom | 初始化渲染、保存成功/失败提示、非法值回退、切语言预览、外部变更刷新 |
+| `localization.test.ts`           | node      | `__MSG__` 占位与 `default_locale`、六种 `_locales` 键集合与文案非空 |
 
 弹窗仍然靠加载扩展后手动验证外观；自动测试覆盖的是 DOM 结构与交互结果，不替代真实浏览器里的视觉检查。
 

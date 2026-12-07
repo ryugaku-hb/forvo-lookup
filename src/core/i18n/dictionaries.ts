@@ -43,12 +43,6 @@ const OPTIONS_STRINGS: Record<ExtensionLangCode, OptionsStrings> = {
 };
 
 /**
- * 取设置页文案。
- *
- * @example
- * getOptionsStrings("en").optionsTitle;
- */
-/**
  * 用基准语言补全缺失或空白的文案，避免某个语言漏翻时界面出现空串。
  *
  * @example

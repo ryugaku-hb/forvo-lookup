@@ -36,6 +36,9 @@ export async function handleContextMenuClick(
     await chrome.tabs.create({
       url: buildForvoUrl(selectedText, action, forvoPageLangCode),
       index: (tab.index ?? 0) + 1,
+      // 显式带上窗口：多窗口时新标签页要开在右键的那个窗口，
+      // 否则会落到当前聚焦窗口里
+      windowId: tab.windowId,
       active: true,
     });
   } catch (error: unknown) {

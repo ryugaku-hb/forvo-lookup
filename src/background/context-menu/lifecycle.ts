@@ -25,19 +25,18 @@ export async function refreshContextMenus(
 }
 
 /**
- * 初始化右键菜单：按当前设置建菜单、注册点击与语言变更监听。
+ * 同步注册右键菜单相关的事件监听。
  *
- * 重复调用是安全的，Service Worker 重启后由入口再调一次即可。
+ * 必须在 Service Worker 顶层同步调用：监听器若排在 `await` 之后再注册，
+ * Chrome 可能已经派发完唤醒该 worker 的事件，这一次点击就丢了。
+ * 重复调用是安全的。
  *
  * @example
  * // src/background/index.ts
- * initContextMenus().catch((error) => console.error(error));
+ * registerContextMenuListeners();
  */
-export async function initContextMenus(): Promise<void> {
+export function registerContextMenuListeners(): void {
   if (stopWatchingLang) return;
-
-  const { extensionLangCode } = await settingsStorage.loadOptions();
-  await refreshContextMenus(extensionLangCode);
 
   chrome.contextMenus.onClicked.addListener(handleContextMenuClick);
 
@@ -50,6 +49,20 @@ export async function initContextMenus(): Promise<void> {
       });
     },
   );
+}
+
+/**
+ * 按当前设置创建右键菜单。
+ *
+ * 只负责建菜单，事件监听由 `registerContextMenuListeners` 在顶层完成；
+ * Service Worker 每次重启后由入口再调一次即可。
+ *
+ * @example
+ * initContextMenus().catch((error) => console.error(error));
+ */
+export async function initContextMenus(): Promise<void> {
+  const { extensionLangCode } = await settingsStorage.loadOptions();
+  await refreshContextMenus(extensionLangCode);
 }
 
 /** 注销监听并清空菜单，仅测试或卸载场景需要。 */
