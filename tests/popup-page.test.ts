@@ -329,6 +329,34 @@ describe("主题色板", () => {
   });
 });
 
+describe("保存按钮反馈", () => {
+  it("点击时给按钮打上按压波纹标记", async () => {
+    stubChrome();
+    await loadPopupPage();
+
+    const button = el<HTMLButtonElement>("saveSettingsButton");
+    button.click();
+
+    // happy-dom 的量取结果都是 0，坐标应退回按钮中心
+    expect(button.classList.contains("is-pressing")).toBe(true);
+    expect(button.style.getPropertyValue("--press-x")).toBe("50%");
+    expect(button.style.getPropertyValue("--press-y")).toBe("50%");
+  });
+
+  it("保存成功后给按钮打上完成扫光标记，文案保持不变", async () => {
+    stubChrome();
+    await loadPopupPage();
+
+    const button = el<HTMLButtonElement>("saveSettingsButton");
+    button.click();
+
+    await vi.waitFor(() =>
+      expect(button.classList.contains("is-done")).toBe(true),
+    );
+    expect(button.textContent).toBe("保存设置");
+  });
+});
+
 describe("交互联动", () => {
   it("切换界面语言只即时预览文案，不写入存储", async () => {
     const chrome = stubChrome({

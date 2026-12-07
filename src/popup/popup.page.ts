@@ -52,6 +52,10 @@ let selectedPopupTheme: PopupTheme = DEFAULT_POPUP_THEME;
 let themeTransitionTimer: number | undefined;
 let themeRippleTimer: number | undefined;
 
+/** 保存按钮的按压波纹与完成扫光定时器。 */
+let savePressTimer: number | undefined;
+let buttonSheenTimer: number | undefined;
+
 /** 涟漪起点：相对卡片宽高的百分比，正好喂给 CSS 的 radial-gradient。 */
 interface RippleOrigin {
   x: number;
@@ -289,6 +293,52 @@ async function refreshFromStorage(): Promise<void> {
   renderToggles(options);
 }
 
+/**
+ * 保存按钮的按压波纹：从鼠标落点铺开一层白光。
+ *
+ * 键盘回车触发的 click 没有真实坐标（`detail` 为 0），退回按钮中心。
+ */
+function playButtonPress(event: MouseEvent): void {
+  const button = dom.saveSettingsButton;
+  const rect = button.getBoundingClientRect();
+  const hasPointer = event.detail > 0 && rect.width > 0 && rect.height > 0;
+
+  button.style.setProperty(
+    "--press-x",
+    `${hasPointer ? ((event.clientX - rect.left) / rect.width) * 100 : 50}%`,
+  );
+  button.style.setProperty(
+    "--press-y",
+    `${hasPointer ? ((event.clientY - rect.top) / rect.height) * 100 : 50}%`,
+  );
+  button.classList.remove("is-pressing");
+  void button.offsetWidth;
+  button.classList.add("is-pressing");
+
+  window.clearTimeout(savePressTimer);
+  savePressTimer = window.setTimeout(() => {
+    button.classList.remove("is-pressing");
+  }, 400);
+}
+
+/**
+ * 保存成功后让一道白光从按钮左侧扫到右侧。
+ *
+ * 不换底色也不换文案：结果提示交给状态行，按钮只负责「动作完成」的手感。
+ */
+function playButtonDoneSheen(): void {
+  const button = dom.saveSettingsButton;
+
+  button.classList.remove("is-done");
+  void button.offsetWidth;
+  button.classList.add("is-done");
+
+  window.clearTimeout(buttonSheenTimer);
+  buttonSheenTimer = window.setTimeout(() => {
+    button.classList.remove("is-done");
+  }, 480);
+}
+
 /** 保存设置，成功 / 失败都写在状态行里，不弹阻塞式 alert。 */
 async function saveSettings(): Promise<void> {
   const options = readOptionsFromForm();
@@ -299,6 +349,7 @@ async function saveSettings(): Promise<void> {
     await settingsStorage.saveOptions(options);
     renderTranslations(options.extensionLangCode);
     renderLanguageSelects(options);
+    playButtonDoneSheen();
     setStatus(translations.saveSuccessMessage, "success");
   } catch (error: unknown) {
     console.error("[popup] 保存设置失败", error);
@@ -324,7 +375,8 @@ export async function initPopupPage(): Promise<void> {
     setStatus("");
   });
 
-  dom.saveSettingsButton.addEventListener("click", () => {
+  dom.saveSettingsButton.addEventListener("click", (event) => {
+    playButtonPress(event);
     // 事件回调不接 Promise，把失败留在 saveSettings 内部处理
     void saveSettings();
   });

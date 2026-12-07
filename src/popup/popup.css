@@ -342,15 +342,88 @@ button {
 }
 
 .button {
+  position: relative;
   width: 100%;
   padding: 8px 16px;
+  overflow: hidden;
   font-size: 14px;
   font-weight: 500;
   color: var(--button-text);
   background: var(--primary);
   border-radius: 6px;
   box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  transition: background-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    transform 0.12s ease;
+}
+
+/* 按下时整体沉 1px，松开回弹，给出「确实按到了」的手感 */
+.button:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+/* 保存成功：一道白光从按钮左侧扫到右侧。
+   不换底色、不换文字，避免和状态行重复表达「已保存」 */
+.button::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgb(255 255 255 / 0.45) 50%,
+    transparent 80%
+  );
+  opacity: 0;
+  transform: translateX(-120%);
+}
+
+.button.is-done::before {
+  animation: button-sheen 0.45s ease-out;
+}
+
+@keyframes button-sheen {
+  from {
+    opacity: 0.9;
+    transform: translateX(-120%);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(120%);
+  }
+}
+
+/* 从鼠标落点扩散的一层白光，落在按钮之上、文字几乎不受影响 */
+.button::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--press-x, 50%) var(--press-y, 50%),
+    rgb(255 255 255 / 0.5) 0%,
+    transparent 65%
+  );
+  opacity: 0;
+  transform-origin: var(--press-x, 50%) var(--press-y, 50%);
+}
+
+.button.is-pressing::after {
+  animation: press-ripple 0.35s ease-out;
+}
+
+@keyframes press-ripple {
+  from {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
 }
 
 .button:hover {
@@ -531,7 +604,13 @@ html.is-theme-transition *::after {
     animation: none;
   }
 
-  .swatch:active {
+  .swatch:active,
+  .button:active {
     transform: none;
+  }
+
+  .button.is-pressing::after,
+  .button.is-done::before {
+    animation: none;
   }
 }
