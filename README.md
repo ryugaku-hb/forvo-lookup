@@ -162,16 +162,17 @@ src/
 │   ├── context-menu/
 │   │   ├── lifecycle.ts      # 初始化 / 重建菜单 / 监听界面语言变化
 │   │   ├── create.ts         # 调用 chrome.contextMenus.create
-│   │   ├── handler.ts        # 点击菜单后新开标签页
-│   │   └── url.ts            # Forvo 链接拼接（含单元测试）
+│   │   └── handler.ts        # 点击菜单后新开标签页
 │   ├── open-forvo.ts         # 读设置、拼链接、开标签页的统一入口
 │   ├── messages.ts           # 处理内容脚本发来的「打开 Forvo」消息
 │   └── index.ts              # 后台入口（顶层同步注册所有监听）
 ├── content/                  # 内容脚本（页面内运行，单独打成 IIFE）
 │   ├── index.ts              # 入口：读设置、挂按钮、监听设置变化
+│   ├── open-forvo.ts         # 请后台开页，后台没响应就自己开（含单元测试）
 │   ├── selection.ts          # 选区归一化、可编辑判断、按钮定位（纯函数）
 │   └── selection-toolbar.ts  # Shadow DOM 悬浮按钮与显示/隐藏时机
 ├── core/                     # 全项目共用的底座
+│   ├── forvo-url.ts          # Forvo 链接拼接（含单元测试，后台与内容脚本共用）
 │   ├── constants/            # 语言、动作、存储键、消息协议
 │   │   ├── actions.ts        # 菜单动作与 ID 互转
 │   │   ├── languages.ts      # Forvo / 插件语言清单与语言名
@@ -215,7 +216,7 @@ vite.config.ts                # 两入口构建（popup + background）+ 版本�
 
 - **新增/修改文案**：只改 `src/core/i18n/locales/<scope>/<lang>.json`。`dictionaries.ts` 把六种语言聚合成类型安全的索引，键集合不一致会被 `i18n.test.ts` 拦住；某语言漏翻或写成空串时，运行时会自动回退英文，不会出现空白控件。
 - **改扩展名称/描述**：改 `src/public/_locales/<lang>/messages.json`，manifest 里用 `__MSG_extensionName__` 占位；`default_locale` 是 `zh_CN`，六份文件的键集合必须一致，`localization.test.ts` 会校验。
-- **改 Forvo 链接规则**：`src/background/context-menu/url.ts`，配套测试放在 `tests/context-menu-url.test.ts`。
+- **改 Forvo 链接规则**：`src/core/forvo-url.ts`，配套测试放在 `tests/forvo-url.test.ts`。
 - **改设置持久化**：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`，不要在页面里硬编码字符串。新增开关要同步四处：`ExtensionOptions`、`loadOptions/saveOptions`、设置页的 `popup.html` / `dom.ts` / `popup.page.ts`、六份 `locales/options/*.json`。
 - **改内容脚本**：逻辑放 `src/content/`，纯计算尽量挪进 `selection.ts` 以便单测；样式与 DOM 全部关在 Shadow DOM 里，别直接往页面插节点。改完必须 `npm run build`（主构建不会处理它）。
 - **改页面**：`src/popup/popup.html` 写结构与 `data-i18n` 占位，`popup.page.ts` 负责流程，文案写入用 `shared/dom-i18n.ts`、storage 监听用 `shared/storage-watch.ts`，不要各写一份。

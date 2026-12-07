@@ -6,7 +6,7 @@
 import { type ContextMenuAction } from "@/core/constants";
 import { settingsStorage } from "@/core/settings";
 
-import { buildForvoUrl } from "./context-menu/url";
+import { buildForvoUrl } from "@/core/forvo-url";
 
 /** 打开页面的上下文：用哪种菜单动作、从哪个标签页发起。 */
 export interface ForvoOpenContext {

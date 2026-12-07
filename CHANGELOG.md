@@ -12,16 +12,19 @@
 - **双击直跳**：设置页可打开「双击单词时直接打开 Forvo」，默认关闭。
 - 设置项从 2 个扩展到 4 个：新增 `showSelectionButton`、`jumpOnDoubleClick`，老用户未保存过时按「按钮开、双击关」的默认值工作，无需迁移。
 - `scripts/build-content.mjs`：内容脚本单独打成 IIFE（MV3 的 `content_scripts` 不支持 ES Module，主构建会拆出共享 chunk 导致加载失败）。
-- 测试新增 `selection.test.ts`（选区归一化、可编辑判断、按钮定位）与 `background-messages.test.ts`（内容脚本消息 → 开标签页），共 82 例。
+- 测试新增 `selection.test.ts`（选区归一化、可编辑判断、按钮定位）、`background-messages.test.ts`（内容脚本消息 → 开标签页）与 `content-open-forvo.test.ts`（后台应答 ok / 失败 / 抛错 / 不回包），共 89 例。
 
 ### 变更
 
 - 后台打开 Forvo 的逻辑收敛到 `background/open-forvo.ts`，右键菜单与内容脚本共用同一条「读设置 → 拼链接 → 开标签页」路径，查询词统一裁掉首尾空白。
+- Forvo 链接拼接从 `background/context-menu/url.ts` 挪到 `core/forvo-url.ts`，后台与内容脚本共用一份规则；对应测试改名 `tests/forvo-url.test.ts`。
+- 内容脚本的打开策略抽到 `content/open-forvo.ts`，依赖注入，后台应答与兜底两条路径都能单测。
 - `manifest.json` 新增 `content_scripts`，匹配 `http://*/*` 与 `https://*/*`；安装时会提示「读取和更改您在所有网站上的数据」，README 权限说明已同步改写。
 
 ### 修复
 
 - 悬浮按钮改为三路触发：`window` 捕获的鼠标事件、`pointerup`、以及选区稳定后的 `selectionchange`。页面或其他扩展拦截 `mouseup`、或用键盘选区时，按钮依然会弹出。
+- **点悬浮按钮后不跳转**：后台消息从「只处理不回包」改为回执 `{ ok }`，内容脚本据此判断结果；Service Worker 没被唤醒、注册失败或 `tabs.create` 报错时，内容脚本自己 `window.open` 兜底开页。后台已开成时不会重复开第二个标签页，双击直跳走同一套逻辑一并受益。
 - 设置读取失败（扩展刚重载、`chrome.storage` 不可用）不再让内容脚本停摆，按默认值继续工作，避免「什么都不弹」。
 - `docs/popup.png` 重拍为新版设置页，新增 `docs/selection-button.png` 展示悬浮按钮；`check:dist` 把 `content/index.js` 纳入必需产物。
 

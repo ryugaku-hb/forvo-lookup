@@ -4,33 +4,39 @@
  * 提供右键菜单之外的第二条路径：选中单词后，在选区旁冒出一个小按钮；
  * 也可以在设置里打开「双击直跳」，双击即开。
  *
- * 内容脚本本身没有 `chrome.tabs` 权限，开标签页只能发消息交给后台，
- * 这里只负责识别意图。
+ * 内容脚本本身没有 `chrome.tabs` 权限，正常路径是发消息请后台开标签页；
+ * 但后台可能没响应（Service Worker 未唤醒、注册失败、`tabs.create` 报错），
+ * 所以这里带一条兜底：后台说没开成，就自己 `window.open` 开。
  */
 import {
   DEFAULT_EXTENSION_LANG_CODE,
   DEFAULT_FORVO_LANG_CODE,
   DEFAULT_JUMP_ON_DOUBLE_CLICK,
   DEFAULT_SHOW_SELECTION_BUTTON,
-  MESSAGE_TYPES,
   STORAGE_KEYS,
 } from "@/core/constants";
 import { type ExtensionOptions, settingsStorage } from "@/core/settings";
 import { onLocalStorageChange } from "@/shared/storage-watch";
 
+import { createOpenForvo } from "./open-forvo";
 import { SelectionToolbar } from "./selection-toolbar";
 
-/**
- * 请求后台打开 Forvo。
- *
- * 发不出去也不能影响页面本身，所以只留一条警告日志。
- */
+/** 最近一次读到的设置，兜底开页时要用其中的 Forvo 页面语言。 */
+let currentOptions: ExtensionOptions | null = null;
+
+/** 先请后台开页，后台没开成再自己开（细节见 `./open-forvo`）。 */
+const openForvo = createOpenForvo({
+  sendMessage: (message) => chrome.runtime.sendMessage(message),
+  openTab: (url) => {
+    window.open(url, "_blank", "noopener");
+  },
+  getForvoLangCode: () =>
+    currentOptions?.forvoPageLangCode ?? DEFAULT_FORVO_LANG_CODE,
+});
+
+/** 按钮/双击的回调入口，不关心内部走哪条路径。 */
 function requestOpenForvo(query: string): void {
-  chrome.runtime
-    .sendMessage({ type: MESSAGE_TYPES.OPEN_FORVO, query })
-    .catch((error: unknown) => {
-      console.warn("[content] 请求后台打开 Forvo 失败", error);
-    });
+  void openForvo(query);
 }
 
 /**
@@ -70,6 +76,7 @@ function watchSettings(toolbar: SelectionToolbar): void {
     for (const storageKey of storageKeys) {
       onLocalStorageChange(storageKey, () => {
         void loadOptionsSafely().then((options) => {
+          currentOptions = options;
           toolbar.setOptions(options);
         });
       });
@@ -90,7 +97,8 @@ async function bootstrap(): Promise<void> {
   const toolbar = new SelectionToolbar(requestOpenForvo);
 
   toolbar.start();
-  toolbar.setOptions(await loadOptionsSafely());
+  currentOptions = await loadOptionsSafely();
+  toolbar.setOptions(currentOptions);
   watchSettings(toolbar);
 }
 

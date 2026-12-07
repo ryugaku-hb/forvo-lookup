@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildForvoUrl } from "@/background/context-menu/url";
+import { buildForvoUrl } from "@/core/forvo-url";
 
 describe("buildForvoUrl", () => {
   it("英文使用主域名，路径为 search", () => {

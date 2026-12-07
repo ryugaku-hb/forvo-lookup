@@ -48,7 +48,11 @@ function stubBackgroundChrome({
   return { listener: listeners[0], createTab };
 }
 
-/** 模拟内容脚本发消息，`sender` 默认带一个位于窗口 7、第 3 个位置的标签页。 */
+/**
+ * 模拟内容脚本发消息，`sender` 默认带一个位于窗口 7、第 3 个位置的标签页。
+ *
+ * 返回监听器的同步返回值与应答回调，用来验证「是否占用响应通道」和「回了什么」。
+ */
 function sendMessage(
   listener: RuntimeListener,
   message: unknown,
@@ -56,7 +60,9 @@ function sendMessage(
     tab: { id: 1, index: 3, windowId: 7 } as chrome.tabs.Tab,
   },
 ) {
-  return listener(message, sender, () => undefined);
+  const sendResponse = vi.fn();
+
+  return { result: listener(message, sender, sendResponse), sendResponse };
 }
 
 afterEach(() => {
@@ -64,19 +70,28 @@ afterEach(() => {
 });
 
 describe("registerMessageListeners", () => {
-  it("注册一个监听器，并同步返回 false（不占用响应通道）", () => {
+  it("注册一个监听器：合法消息占用响应通道，非法消息直接放行", () => {
     const { listener } = stubBackgroundChrome();
 
     expect(listener).toBeTypeOf("function");
     expect(
-      sendMessage(listener, { type: MESSAGE_TYPES.OPEN_FORVO, query: "hello" }),
-    ).toBe(false);
+      sendMessage(listener, { type: MESSAGE_TYPES.OPEN_FORVO, query: "hello" })
+        .result,
+    ).toBe(true);
+
+    // 不认识的格式必须立刻返回 false，否则会一直占着响应通道
+    expect(sendMessage(listener, { type: "something-else" }).result).toBe(
+      false,
+    );
   });
 
-  it("收到合法消息后按设置开搜索页，贴在新标签页右边", async () => {
+  it("收到合法消息后按设置开搜索页，贴在新标签页右边，并回执 ok", async () => {
     const { listener, createTab } = stubBackgroundChrome();
 
-    sendMessage(listener, { type: MESSAGE_TYPES.OPEN_FORVO, query: " hello " });
+    const { sendResponse } = sendMessage(listener, {
+      type: MESSAGE_TYPES.OPEN_FORVO,
+      query: " hello ",
+    });
 
     await vi.waitFor(() => expect(createTab).toHaveBeenCalledOnce());
     expect(createTab).toHaveBeenCalledWith({
@@ -85,9 +100,10 @@ describe("registerMessageListeners", () => {
       windowId: 7,
       index: 4,
     });
+    expect(sendResponse).toHaveBeenCalledWith({ ok: true });
   });
 
-  it("非法消息一律忽略，不打开标签页", async () => {
+  it("非法消息一律忽略，不打开标签页也不应答", async () => {
     const { listener, createTab } = stubBackgroundChrome();
 
     sendMessage(listener, { type: "something-else", query: "hello" });
@@ -99,7 +115,7 @@ describe("registerMessageListeners", () => {
     expect(createTab).not.toHaveBeenCalled();
   });
 
-  it("打开失败只记日志，不抛出未处理的 rejection", async () => {
+  it("打开失败只记日志并回执 ok:false，不抛出未处理的 rejection", async () => {
     const consoleError = vi
       .spyOn(console, "error")
       .mockImplementation(() => {});
@@ -107,7 +123,10 @@ describe("registerMessageListeners", () => {
       tabCreateError: new Error("no chrome.tabs here"),
     });
 
-    sendMessage(listener, { type: MESSAGE_TYPES.OPEN_FORVO, query: "hello" });
+    const { sendResponse } = sendMessage(listener, {
+      type: MESSAGE_TYPES.OPEN_FORVO,
+      query: "hello",
+    });
 
     await vi.waitFor(() =>
       expect(consoleError).toHaveBeenCalledWith(
@@ -115,6 +134,8 @@ describe("registerMessageListeners", () => {
         expect.any(Error),
       ),
     );
+    // ok:false 是内容脚本自己兜底开页的信号
+    expect(sendResponse).toHaveBeenCalledWith({ ok: false });
     consoleError.mockRestore();
   });
 });
