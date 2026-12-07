@@ -374,3 +374,86 @@ button {
 .status.is-error {
   color: var(--danger);
 }
+
+/* ---------- 动效 ----------
+   弹窗每次点图标都会整体重新加载，所以动画统一压在 200ms 以内，
+   且只做颜色、透明度、4px 以内位移这类便宜属性。 */
+
+/* 只在点色板时临时挂上：让整页换色有 0.18s 过渡。
+   首屏与保存不加，否则一进弹窗就慢慢淡进来，反而显得迟钝。 */
+html.is-theme-transition *,
+html.is-theme-transition *::before,
+html.is-theme-transition *::after {
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+/* 状态行：淡入 + 上移 4px，每次写入都重播 */
+.status.is-entering {
+  animation: status-in 0.16s ease-out;
+}
+
+/* 失败时多抖一下，幅度只有 ±2px：够区分成功，又不至于吓人 */
+.status.is-entering.is-shaking {
+  animation:
+    status-in 0.16s ease-out,
+    status-shake 0.28s ease-in-out;
+}
+
+@keyframes status-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes status-shake {
+  25% {
+    transform: translateX(-2px);
+  }
+
+  50% {
+    transform: translateX(2px);
+  }
+
+  75% {
+    transform: translateX(-1px);
+  }
+}
+
+/* 色板：按下缩到 0.94，选中的那颗再从 0.94 弹回 1 */
+.swatch:active {
+  transform: scale(0.94);
+}
+
+.swatch.is-popping {
+  animation: swatch-pop 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes swatch-pop {
+  from {
+    transform: scale(0.94);
+  }
+}
+
+/* 系统里开了「减少动态效果」就全部关掉，只留状态色 */
+@media (prefers-reduced-motion: reduce) {
+  html.is-theme-transition *,
+  html.is-theme-transition *::before,
+  html.is-theme-transition *::after {
+    transition: none;
+  }
+
+  .status.is-entering,
+  .status.is-entering.is-shaking,
+  .swatch.is-popping {
+    animation: none;
+  }
+
+  .swatch:active {
+    transform: none;
+  }
+}

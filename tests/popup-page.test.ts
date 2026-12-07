@@ -192,6 +192,7 @@ describe("保存设置", () => {
     expect(status.textContent).toBe("설정이 성공적으로 저장되었습니다");
     expect(status.classList.contains("is-success")).toBe(true);
     expect(status.classList.contains("is-error")).toBe(false);
+    expect(status.classList.contains("is-entering")).toBe(true);
     expect(document.documentElement.lang).toBe("ko");
   });
 
@@ -237,6 +238,8 @@ describe("保存设置", () => {
     const status = el<HTMLParagraphElement>("statusMessage");
     expect(status.classList.contains("is-error")).toBe(true);
     expect(status.classList.contains("is-success")).toBe(false);
+    // 失败比成功多一个抖动标记
+    expect(status.classList.contains("is-shaking")).toBe(true);
 
     consoleError.mockRestore();
   });

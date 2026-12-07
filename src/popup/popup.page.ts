@@ -48,14 +48,31 @@ const THEME_LABEL_KEYS = {
 /** 当前选中但可能尚未保存的主题（点色板即预览，保存才落盘）。 */
 let selectedPopupTheme: PopupTheme = DEFAULT_POPUP_THEME;
 
-/** 写状态行；空字符串即清空。 */
+/** 换色过渡的收尾定时器：连点色板时只保留最后一个。 */
+let themeTransitionTimer: number | undefined;
+
+/**
+ * 写状态行；空字符串即清空。
+ *
+ * 文本直接替换不会重播动画，所以先摘掉动画类、强制回流一次再挂回去，
+ * 连续两次保存（成功→失败）也能各播一遍。
+ */
 function setStatus(
   message: string,
   tone: "success" | "error" | "none" = "none",
 ): void {
-  dom.statusMessage.textContent = message;
-  dom.statusMessage.classList.toggle("is-success", tone === "success");
-  dom.statusMessage.classList.toggle("is-error", tone === "error");
+  const { statusMessage } = dom;
+
+  statusMessage.textContent = message;
+  statusMessage.classList.toggle("is-success", tone === "success");
+  statusMessage.classList.toggle("is-error", tone === "error");
+  statusMessage.classList.toggle("is-shaking", tone === "error");
+  statusMessage.classList.remove("is-entering");
+
+  if (message) {
+    void statusMessage.offsetWidth;
+    statusMessage.classList.add("is-entering");
+  }
 }
 
 /**
@@ -101,11 +118,45 @@ function renderThemeSwatches(
   );
 }
 
+/**
+ * 给整页换色临时打开 0.18s 过渡。
+ *
+ * 只在这一刻挂 `is-theme-transition`，播完就摘：首屏渲染与保存都不走过渡，
+ * 否则一进弹窗就看着颜色慢慢爬上来。
+ */
+function beginThemeTransition(): void {
+  const root = document.documentElement;
+
+  root.classList.add("is-theme-transition");
+  window.clearTimeout(themeTransitionTimer);
+  themeTransitionTimer = window.setTimeout(() => {
+    root.classList.remove("is-theme-transition");
+  }, 220);
+}
+
+/**
+ * 让刚选中的色点弹一下。
+ *
+ * 色板按钮是每次重新渲染的，所以必须在新节点上加类；
+ * `prefers-reduced-motion` 下 CSS 已把动画关掉，这里照常加类也无害。
+ */
+function popThemeSwatch(theme: PopupTheme): void {
+  const swatch = dom.themeSwatches.querySelector<HTMLButtonElement>(
+    `[data-theme="${theme}"]`,
+  );
+
+  if (!swatch) return;
+  swatch.classList.add("is-popping");
+  window.setTimeout(() => swatch.classList.remove("is-popping"), 160);
+}
+
 /** 点色板：立即套用配色并更新选中态，是否保存由用户按按钮决定。 */
 function selectTheme(theme: PopupTheme): void {
   selectedPopupTheme = theme;
+  beginThemeTransition();
   applyTheme(theme);
   renderThemeSwatches(theme, getOptionsStrings(resolveFormExtensionLang()));
+  popThemeSwatch(theme);
   setStatus("");
 }
 

@@ -12,6 +12,8 @@
 - 配色全部走 CSS 变量（`:root[data-theme="…"]`），`--muted`、`--switch-off`、`--button-text`、`--shadow` 一并收进变量，深色主题只有一段覆盖块。
 - 测试新增 5 例（主题读写回退、色板渲染与即时切换、保存后落盘、文案跟随界面语言），共 94 例。
 
+- **弹窗动效**：点色板时整页换色走 0.18s 过渡（只在那一刻挂 `is-theme-transition`，首屏与保存不受影响）；保存提示淡入 4px，失败时额外轻抖 ±2px；色点按下缩到 0.94、选中后回弹。全部受 `prefers-reduced-motion: reduce` 控制。
+
 ### 变更
 
 - `docs/popup.png` 重拍为新版设置页（含色板）。
