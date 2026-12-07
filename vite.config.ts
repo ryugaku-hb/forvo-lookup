@@ -22,6 +22,7 @@ import { createHtmlPlugin } from "vite-plugin-html";
 function injectManifestVersion(): Plugin {
   return {
     name: "inject-manifest-version",
+    // 只在 build 时生效，`npm run dev` 不需要改写任何文件
     apply: "build",
     closeBundle() {
       const manifestPath = resolve(__dirname, "dist/manifest.json");
@@ -29,6 +30,7 @@ function injectManifestVersion(): Plugin {
         readFileSync(resolve(__dirname, "package.json"), "utf-8"),
       ) as { version?: string };
 
+      // 没有版本号就说明发版流程被绕过了，直接让构建失败，而不是发出一个 0.0.0 的包
       if (!version) throw new Error("package.json 缺少合法的 version 字段");
 
       const manifest = JSON.parse(
@@ -36,21 +38,29 @@ function injectManifestVersion(): Plugin {
       ) as Record<string, unknown>;
       manifest.version = version;
 
+      // 保留 2 空格缩进与末尾换行，人工 diff 时更易读
       writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
     },
   };
 }
 
 export default defineConfig({
+  // 以 src/ 为项目根：popup.html 在 src/popup/ 下，构建时省掉一长串相对路径
   root: "src",
+  // src/public/ 整体复制到 dist/（manifest、_locales、icons 都不经过打包）
   publicDir: "public",
   resolve: {
+    // 与 tsconfig.json 的 paths、vitest.config.ts 的 alias 保持一致
     alias: { "@": resolve(__dirname, "src") },
   },
   build: {
+    // 产物固定落在仓库根的 dist/，Chrome「加载已解压的扩展程序」直接指向它
     outDir: "../dist",
+    // 每次构建先清空，避免旧版本的 chunk 残留在包里
     emptyOutDir: true,
+    // 扩展包不需要 sourcemap：体积更小，也不会把源码结构带进商店包
     sourcemap: false,
+    // 与 tsconfig.json 的 target 对齐
     target: "es2020",
     rollupOptions: {
       // 两个入口：弹窗页（含内嵌设置视图）、Service Worker
@@ -63,11 +73,18 @@ export default defineConfig({
         entryFileNames(chunk) {
           if (chunk.name === "popup") return "popup/popup.js";
           if (chunk.name === "background") return "background/index.js";
+          // 其余按内容哈希命名，便于缓存失效（扩展场景下基本用不到，但保持一致）
           return "assets/[name]-[hash].js";
         },
+        // CSS 与其它静态资源同样带哈希，避免与浏览器缓存里的旧样式打架
         assetFileNames: "assets/[name]-[hash][extname]",
       },
     },
   },
-  plugins: [createHtmlPlugin({ minify: true }), injectManifestVersion()],
+  plugins: [
+    // 把 popup.html 里的引用重写为哈希后的产物路径，并压缩 HTML
+    createHtmlPlugin({ minify: true }),
+    // 版本注入必须最后执行：要等 publicDir 复制完成才有 dist/manifest.json 可改
+    injectManifestVersion(),
+  ],
 });

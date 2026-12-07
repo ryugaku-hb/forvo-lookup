@@ -76,6 +76,8 @@ npm run build
 
 扩展**不申请** `host_permissions` 与 `tabs`：内容脚本的匹配范围只是让它能在网页里运行，并不赋予后台读取标签页列表、浏览记录或注入任意脚本的能力。内容脚本只读取 `window.getSelection()` 得到的选中文本和鼠标事件，不遍历页面内容，也不把任何数据发往外部——查询词只在本扩展的后台与 Forvo 页面之间传递，没有埋点与第三方统计。
 
+内容脚本同时匹配 `file:///*`，方便在本地 HTML 文件里查词；Chrome 默认不允许扩展访问文件网址，需要在 `chrome://extensions` 的扩展详情页手动打开「允许访问文件网址」才会生效，普通网页不受影响。
+
 > 因为要在所有网站运行，Chrome 安装时会提示「读取和更改您在所有网站上的数据」。这是内容脚本方案的固有代价；如果只需要右键菜单，把 `manifest.json` 里的 `content_scripts` 与 `src/content/` 一并删掉即可回到零网页权限状态。
 
 ## 6. 开发
@@ -87,37 +89,41 @@ npm run build
 
 ### 6.2. 常用命令
 
-| 命令                   | 作用                                                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| `npm run dev`          | Vite 开发服务器，改代码即时热更新                                                                       |
-| `npm run build`        | 打包到 `dist/`（页面与后台走 Vite，内容脚本再单独打成 IIFE），并复制 `src/public/` 下的 manifest 与图标 |
-| `npm run typecheck`    | 只做类型检查（含 `tests/` 与配置文件）                                                                  |
-| `npm run lint`         | ESLint 检查（忽略 `dist` 与 `node_modules`）                                                            |
-| `npm test`             | Vitest 跑一次全部单元测试                                                                               |
-| `npm run test:watch`   | Vitest 监听模式，改代码自动重跑                                                                         |
-| `npm run format`       | Prettier 格式化全仓                                                                                     |
-| `npm run format:check` | 只检查格式，不改文件（CI 里用这个）                                                                     |
-| `npm run check:dist`   | 校验 `dist` 可发布：版本号一致、必需文件齐全、无垃圾文件                                                |
-| `npm run zip`          | 校验后打包成 `release/forvo-lookup-<版本>.zip`（商店可直传）                                            |
+`package.json` 是标准 JSON，语法上不允许写注释（写了 `npm install` 会直接解析失败），所以每个脚本的含义集中记在这里，改脚本时请同步更新本表。
+
+| 命令                   | 实际执行                                        | 作用                                                                                                    |
+| ---------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `npm run dev`          | `vite`                                          | Vite 开发服务器，改代码即时热更新                                                                       |
+| `npm run build`        | `vite build` + `node scripts/build-content.mjs` | 打包到 `dist/`（页面与后台走 Vite，内容脚本再单独打成 IIFE），并复制 `src/public/` 下的 manifest 与图标 |
+| `npm run typecheck`    | `tsc --noEmit`                                  | 只做类型检查（含 `tests/` 与配置文件）                                                                  |
+| `npm run lint`         | `eslint .`                                      | ESLint 检查（忽略 `dist`、`release` 与 `node_modules`）                                                 |
+| `npm test`             | `vitest run`                                    | 跑一次全部单元测试                                                                                      |
+| `npm run test:watch`   | `vitest`                                        | 监听模式，改代码自动重跑                                                                                |
+| `npm run format`       | `prettier --write .`                            | 格式化全仓                                                                                              |
+| `npm run format:check` | `prettier --check .`                            | 只检查格式，不改文件（CI 里用这个）                                                                     |
+| `npm run check:dist`   | `node scripts/check-dist.mjs`                   | 校验 `dist` 可发布：版本号一致、必需文件齐全、无垃圾文件                                                |
+| `npm run zip`          | `node scripts/zip.mjs`                          | 校验后打包成 `release/forvo-lookup-<版本>.zip`（商店可直传）                                            |
 
 > **注意**：`npm run dev` 打开的是普通网页环境，没有 `chrome.*` API，右键菜单、内容脚本与设置读写都不可用，只适合调界面样式。验证真实功能请按「安装」一节加载 `dist`。
 
-`dev` / `build` 都以 `node --disable-warning=DEP0205 node_modules/vite/bin/vite.js` 启动，用来屏蔽 Vite 7 在 Node 22 下的 `module.register()` 弃用警告；升级 Vite 后可以去掉这层包装。
+`dev` / `build` 都以 `node --disable-warning=DEP0205 node_modules/vite/bin/vite.js` 启动，用来屏蔽 Vite 7 在 Node 22 下的 `module.register()` 弃用警告；升级 Vite 后可以去掉这层包装，把脚本改回 `vite` / `vite build`。
 
 ### 6.3. 测试
 
-`tests/` 用 Vitest 跑纯逻辑、可打桩的 chrome API，以及用 `happy-dom` 渲染的弹窗交互（每个 DOM 用例文件顶部用 `// @vitest-environment happy-dom` 单独切换环境）：
+`tests/` 用 Vitest 跑纯逻辑、可打桩的 chrome API，以及用 `happy-dom` 渲染的弹窗交互（每个 DOM 用例文件顶部用 `// @vitest-environment happy-dom` 单独切换环境），当前共 11 个文件、89 个用例：
 
 | 测试文件                         | 环境      | 覆盖内容                                                            |
 | -------------------------------- | --------- | ------------------------------------------------------------------- |
-| `context-menu-url.test.ts`       | node      | Forvo URL 拼接：主域名/子域名、路径、URL 编码、非法参数抛错         |
+| `forvo-url.test.ts`              | node      | Forvo URL 拼接：主域名/子域名、路径、URL 编码、非法参数抛错         |
 | `context-menu-lifecycle.test.ts` | node      | 监听同步注册与注销、按语言重建菜单、点击后开标签页（含窗口与异常）  |
+| `background-messages.test.ts`    | node      | 消息守卫、异步回执 `{ ok }`、开标签页失败时记日志并回 `ok:false`    |
+| `content-open-forvo.test.ts`     | node      | 后台成功时不重复开页；应答失败、消息抛错、不回包时自行兜底开页      |
 | `options-storage.test.ts`        | node      | 设置读取默认值与回退、四个键的读写、脏数据守卫、写入失败抛错        |
 | `selection.test.ts`              | happy-dom | 选区文本归一化与截断、可编辑区域判断、悬浮按钮定位与夹取            |
 | `selection-toolbar.test.ts`      | happy-dom | 选区变化兜底弹按钮、点击回传查询词并收起、开关关闭时不出现          |
+| `popup-page.test.ts`             | happy-dom | 初始化渲染、保存成功/失败提示、非法值回退、切语言预览、外部变更刷新 |
 | `i18n.test.ts`                   | node      | 两处文案的六语言文件齐全、键集合一致、值非空、查询服务可用          |
 | `constants.test.ts`              | node      | 菜单动作与 ID 双向映射、语言代码守卫、存储键守卫                    |
-| `popup-page.test.ts`             | happy-dom | 初始化渲染、保存成功/失败提示、非法值回退、切语言预览、外部变更刷新 |
 | `localization.test.ts`           | node      | `__MSG__` 占位与 `default_locale`、六种 `_locales` 键集合与文案非空 |
 
 弹窗仍然靠加载扩展后手动验证外观；自动测试覆盖的是 DOM 结构与交互结果，不替代真实浏览器里的视觉检查。
@@ -133,10 +139,10 @@ npm run build
 推 `v*` 标签即自动发版，流水线在 `.github/workflows/release.yml`：
 
 1. 改版本号并提交（见下）；
-2. 打标签并推送：
+2. 打标签并推送（标签名必须与 `package.json` 的版本号一致，工作流会校验）：
    ```bash
-   git tag v1.1.2
-   git push origin v1.1.2
+   git tag -a v1.1.3 -m "Forvo Lookup 1.1.3"
+   git push origin dev --follow-tags
    ```
 3. 工作流会跑完整检查 → 校验标签与 `package.json` 版本是否一致 → 构建 → `npm run zip` → 用 `gh release create` 建 Release 并附上 `forvo-lookup-<版本>.zip`，更新说明由 `--generate-notes` 按 commit 自动生成；
 4. 需要上架商店时，从 Release 下载该 zip 直接上传 Chrome Web Store 开发者后台。
@@ -199,17 +205,23 @@ src/
     ├── _locales/             # 六种语言的扩展名称与描述（zh_CN / en / ja / ko / th / vi）
     └── icons/                # 16 / 32 / 48 / 128 px 图标
 
-tests/                        # Vitest 单元测试（纯逻辑 + happy-dom 弹窗交互）
+tests/                        # Vitest 单元测试（11 个文件，纯逻辑 + happy-dom 弹窗交互）
 scripts/                      # 发布相关脚本（不参与扩展运行时）
 ├── build-content.mjs         # 把内容脚本单独打成 IIFE（MV3 不支持模块化内容脚本）
 ├── check-dist.mjs            # 产物校验：版本一致 / 必需文件 / 垃圾文件
 └── zip.mjs                   # 校验后打成 release/forvo-lookup-<版本>.zip
-docs/popup.png                # README 与商店页用的弹窗截图
-CHANGELOG.md                  # 版本变更记录
+docs/
+├── popup.png                 # 设置页截图（README 与商店页共用）
+└── selection-button.png      # 选中文本后悬浮按钮的截图
 .github/workflows/ci.yml      # 持续集成 + 产物校验 + artifact
 .github/workflows/release.yml # 推 v* 标签自动构建并发布 GitHub Release
-vitest.config.ts              # 测试配置（默认 node 环境 + @ 别名）
+package.json                  # 版本号唯一来源 + npm 脚本（脚本含义见 6.2）
+.nvmrc                        # 开发用 Node 版本（22）
+tsconfig.json                 # 类型检查配置（路径别名、strict、JSONC 注释）
 vite.config.ts                # 两入口构建（popup + background）+ 版本注入 + @ 别名
+vitest.config.ts              # 测试配置（默认 node 环境 + @ 别名）
+eslint.config.mjs             # ESLint 扁平配置（推荐规则，格式交给 Prettier）
+CHANGELOG.md                  # 版本变更记录
 ```
 
 ## 8. 开发提示
@@ -219,15 +231,43 @@ vite.config.ts                # 两入口构建（popup + background）+ 版本�
 - **改 Forvo 链接规则**：`src/core/forvo-url.ts`，配套测试放在 `tests/forvo-url.test.ts`。
 - **改设置持久化**：`src/core/settings/storage.ts`，读写键统一来自 `core/constants/storage.ts`，不要在页面里硬编码字符串。新增开关要同步四处：`ExtensionOptions`、`loadOptions/saveOptions`、设置页的 `popup.html` / `dom.ts` / `popup.page.ts`、六份 `locales/options/*.json`。
 - **改内容脚本**：逻辑放 `src/content/`，纯计算尽量挪进 `selection.ts` 以便单测；样式与 DOM 全部关在 Shadow DOM 里，别直接往页面插节点。改完必须 `npm run build`（主构建不会处理它）。
+- **改打开方式**：内容脚本一律走 `src/content/open-forvo.ts` 的 `createOpenForvo()`（先请后台开页，后台没响应再自己兜底），后台侧只改 `src/background/open-forvo.ts`。两处同时开就会出现「点一次蹦出两个标签页」，`tests/content-open-forvo.test.ts` 专门守着这条。
 - **改页面**：`src/popup/popup.html` 写结构与 `data-i18n` 占位，`popup.page.ts` 负责流程，文案写入用 `shared/dom-i18n.ts`、storage 监听用 `shared/storage-watch.ts`，不要各写一份。
 - **改菜单**：`lifecycle.ts` 负责何时重建、`create.ts` 负责建项、`handler.ts` 负责点击行为，三者不要互相调用对方的内部实现。
 - **样式**：原生 CSS + CSS 变量，没有 Tailwind 或任何 CSS 框架；主色定义在 `popup.css` 的 `:root`，换色只改变量。
 - **清单**：`src/public/manifest.json` 定义入口、权限与页面配置；新增页面要同步改 `vite.config.ts` 的 `input` 与 `entryFileNames`。
 
-## 9. 贡献
+## 9. 常见问题
+
+**选中文本后没有出现 Forvo 按钮**
+
+1. `chrome://extensions` 里确认版本号与本 README 对应，且卡片上没有「错误」按钮；
+2. 改过代码并重新构建后，需要点「重新加载」，并**刷新目标网页**——已打开的页面里跑的仍是旧内容脚本；
+3. 打开弹窗看「选中文本时显示按钮」是否被关掉了；
+4. 输入框、文本域与 `contenteditable` 区域按设计不弹按钮，换个普通段落再试。
+
+**点了按钮没有打开新标签页**
+
+1.1.3 起内容脚本会先请后台开页，后台没响应（Service Worker 未唤醒、注册失败、`tabs.create` 抛错）时自己 `window.open` 兜底，正常不会再出现「点了没反应」。若仍然不跳转，打开该扩展的「服务工作进程」控制台，看有没有 `[message] 打开 Forvo 失败` 或 `[content] 后台没有响应` 的日志；多数情况是扩展刚被重新加载、后台还没注册好，再点一次或重新加载扩展即可。
+
+新标签页出现在最后而不是当前标签页右边，说明走的是兜底路径（后台消息没成功），功能不受影响。
+
+**右键菜单里没有 Forvo 选项**
+
+菜单在扩展启动后异步创建，刚装好或刚重载时等一两秒；仍然没有就点扩展卡片上的「错误」看具体报错。
+
+**双击没有直接跳转**
+
+「双击单词时直接打开 Forvo」默认关闭，需要先在弹窗里打开；它和悬浮按钮共用同一套打开逻辑。
+
+**本地 `file://` 页面不弹按钮**
+
+默认不允许扩展访问文件网址，需要在扩展详情页打开「允许访问文件网址」。
+
+## 10. 贡献
 
 欢迎提交 Issue 与 Pull Request。提 PR 前请本地跑通 `npm run typecheck && npm run lint && npm test && npm run format:check`，CI 会做同样的检查。
 
-## 10. 许可证
+## 11. 许可证
 
 [MIT License](LICENSE)

@@ -1,26 +1,44 @@
 {
+  // 仅用于 `npm run typecheck` 与编辑器提示；打包由 Vite（vite.config.ts）负责，
+  // 所以这里没有 outDir / declaration 之类的产物选项，也不需要 project references。
   "compilerOptions": {
-    // 构建交由 Vite 完成，这里只做类型检查（target 与 Vite 的 build.target 对齐）
+    // 与 vite.config.ts 的 build.target 保持一致：类型层面允许的语法，运行时也得支持
     "target": "ES2020",
+    // 只做类型检查、不产出 JS，模块语法保留给打包器处理
     "module": "ESNext",
+    // 交给打包器解析模块：可省略扩展名，并按 package.json 的 exports 解析依赖
     "moduleResolution": "bundler",
+    // 运行环境是 Chrome：ES2020 标准库 + DOM（内容脚本直接用 document / window / Shadow DOM）
     "lib": ["ES2020", "DOM"],
 
+    // 路径别名 `@/...` → `src/...`。
+    // 必须与 vite.config.ts、vitest.config.ts 里的 alias 三处保持一致，否则测试或构建会找不到模块。
     "paths": {
       "@/*": ["./src/*"]
     },
 
+    // 只检查不产出：产物全部来自 Vite 的 dist/
     "noEmit": true,
+    // chrome：扩展 API 类型；node：vite.config.ts 与 scripts 里用到的 process / __dirname
     "types": ["chrome", "node"],
 
+    // 严格模式一次全开：strictNullChecks、noImplicitAny、strictFunctionTypes 等都在其中
     "strict": true,
+    // 允许 `import path from "node:path"` 这类 CommonJS 模块的默认导入
     "esModuleInterop": true,
+    // 跳过 node_modules 里 .d.ts 的检查以加快 typecheck；自己的代码仍然完整检查
     "skipLibCheck": true,
+    // 文件名大小写敏感：macOS 默认不敏感，写上才能拦住只在 Linux CI 上暴露的引用错误
     "forceConsistentCasingInFileNames": true,
+    // 每个文件必须能独立转译（Vite/esbuild 逐文件处理），因此禁止 const enum 与依赖跨文件类型推断的写法
     "isolatedModules": true,
+    // 允许 `import data from "./x.json"`：i18n 文案与 manifest 片段都是 JSON
     "resolveJsonModule": true
   },
 
+  // 检查范围：源码、测试，以及两个配置文件本身（配置写错同样应该让 CI 失败）
   "include": ["src/**/*", "tests/**/*", "vite.config.ts", "vitest.config.ts"],
+
+  // 依赖与构建产物不参与检查
   "exclude": ["node_modules", "dist"]
 }
