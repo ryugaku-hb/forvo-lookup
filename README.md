@@ -1,6 +1,6 @@
 # Forvo Lookup
 
-[![CI](https://github.com/ryugaku-hb/forvo-lookup/actions/workflows/ci.yml/badge.svg)](https://github.com/ryugaku-hb/forvo-lookup/actions/workflows/ci.yml)
+[![CI](https://github.com/ryugaku-hb/forvo-lookup/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryugaku-hb/forvo-lookup/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Manifest](https://img.shields.io/badge/manifest-v3-blue.svg)](src/public/manifest.json)
 
@@ -129,6 +129,8 @@ npm run build
 弹窗仍然靠加载扩展后手动验证外观；自动测试覆盖的是 DOM 结构与交互结果，不替代真实浏览器里的视觉检查。
 
 ### 6.4. 持续集成
+
+> 顶部徽章是 GitHub 的动态图片，由远端渲染，本地打开 README 时不一定能加载。它依赖三个条件：代码已推到远端、`.github/workflows/ci.yml` 在默认分支上存在、仓库对外可见（私有仓库的徽章不向匿名访问者显示）。首次 push 后跑完一轮 CI，徽章才会从「no status」变成具体状态。
 
 `.github/workflows/ci.yml` 在每次 push 与每个 PR 上依次执行 `npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run format:check` → `npm run build` → `npm run check:dist`，任一步失败即为红灯。构建完成后 `dist` 会作为 artifact 上传（保留 7 天），可以直接从 Actions 页面下载试装。
 
