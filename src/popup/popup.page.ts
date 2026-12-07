@@ -1,3 +1,10 @@
+/**
+ * 弹窗页逻辑：它就是设置页。
+ *
+ * 页面状态只有一个来源——`chrome.storage.local`：
+ * 打开时读一次，保存时写一次，外部改动时再读一次；
+ * 只有「切换界面语言」这一种情况会先改文字做预览，但仍要按「保存」才落盘。
+ */
 import {
   DEFAULT_EXTENSION_LANG_CODE,
   DEFAULT_FORVO_LANG_CODE,
@@ -16,7 +23,7 @@ import { translateDom } from "@/shared/dom-i18n";
 import { onLocalStorageChange } from "@/shared/storage-watch";
 
 import { dom } from "./dom";
-import { renderOptionGroups, renderOptions } from "./selects";
+import { renderGroupedLanguageOptions, renderLanguageOptions } from "./selects";
 
 /** 写状态行；空字符串即清空。 */
 function setStatus(
@@ -28,34 +35,38 @@ function setStatus(
   dom.statusMessage.classList.toggle("is-error", tone === "error");
 }
 
-/** 按界面语言刷新文案。 */
-function renderText(langCode: ExtensionLangCode): void {
+/** 按界面语言刷新页面文案，并同步 `<html lang>`（影响字体与断行）。 */
+function renderTranslations(langCode: ExtensionLangCode): void {
   document.documentElement.lang = langCode;
   translateDom(getOptionsStrings(langCode));
 }
 
 /** 重建两个下拉框，选中值取自传入设置。 */
-function renderSelects(options: ExtensionOptions): void {
-  const strings = getOptionsStrings(options.extensionLangCode);
+function renderLanguageSelects(options: ExtensionOptions): void {
+  const translations = getOptionsStrings(options.extensionLangCode);
 
-  renderOptions(
+  renderLanguageOptions(
     dom.extensionLangSelect,
     getExtensionLanguageItems(),
     options.extensionLangCode,
   );
 
-  renderOptionGroups(
+  renderGroupedLanguageOptions(
     dom.forvoPageLangSelect,
     getForvoLanguageGroups({
-      common: strings.commonLanguagesLabel,
-      other: strings.otherLanguagesLabel,
+      common: translations.commonLanguagesLabel,
+      other: translations.otherLanguagesLabel,
     }),
     options.forvoPageLangCode,
   );
 }
 
-/** 读取下拉框当前值，非法时退回默认值。 */
-function readFormOptions(): ExtensionOptions {
+/**
+ * 读取下拉框当前值。
+ *
+ * 值来自 DOM，可能是扩展更新后已不支持的旧代码，所以照样过一遍守卫、非法就退回默认值。
+ */
+function readOptionsFromForm(): ExtensionOptions {
   const extensionLangCode = dom.extensionLangSelect.value;
   const forvoPageLangCode = dom.forvoPageLangSelect.value;
 
@@ -72,23 +83,24 @@ function readFormOptions(): ExtensionOptions {
 /** 从存储重读设置并刷新界面。 */
 async function refreshFromStorage(): Promise<void> {
   const options = await settingsStorage.loadOptions();
-  renderText(options.extensionLangCode);
-  renderSelects(options);
+  renderTranslations(options.extensionLangCode);
+  renderLanguageSelects(options);
 }
 
 /** 保存设置，成功 / 失败都写在状态行里，不弹阻塞式 alert。 */
 async function saveSettings(): Promise<void> {
-  const options = readFormOptions();
-  const strings = getOptionsStrings(options.extensionLangCode);
+  const options = readOptionsFromForm();
+  // 先按「即将生效」的语言取文案，成功提示才不会还是旧语言
+  const translations = getOptionsStrings(options.extensionLangCode);
 
   try {
     await settingsStorage.saveOptions(options);
-    renderText(options.extensionLangCode);
-    renderSelects(options);
-    setStatus(strings.saveSuccessMessage, "success");
+    renderTranslations(options.extensionLangCode);
+    renderLanguageSelects(options);
+    setStatus(translations.saveSuccessMessage, "success");
   } catch (error: unknown) {
     console.error("[popup] 保存设置失败", error);
-    setStatus(strings.saveErrorMessage, "error");
+    setStatus(translations.saveErrorMessage, "error");
   }
 }
 
@@ -104,17 +116,18 @@ export async function initPopupPage(): Promise<void> {
 
   // 切界面语言时即时预览：只改文案与分组标题，落盘仍靠「保存」
   dom.extensionLangSelect.addEventListener("change", () => {
-    const next = readFormOptions();
-    renderText(next.extensionLangCode);
-    renderSelects(next);
+    const nextOptions = readOptionsFromForm();
+    renderTranslations(nextOptions.extensionLangCode);
+    renderLanguageSelects(nextOptions);
     setStatus("");
   });
 
   dom.saveSettingsButton.addEventListener("click", () => {
+    // 事件回调不接 Promise，把失败留在 saveSettings 内部处理
     void saveSettings();
   });
 
-  // 语言设置被外部改动时（例如菜单被重建），弹窗文案跟着刷新
+  // 别的上下文改了界面语言（例如后台重建菜单）时，弹窗文案跟着刷新
   onLocalStorageChange(STORAGE_KEYS.EXTENSION_LANG_CODE, (nextValue) => {
     if (!isExtensionLangCode(nextValue)) return;
     void refreshFromStorage();

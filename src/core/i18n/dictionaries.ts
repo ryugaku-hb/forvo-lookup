@@ -1,3 +1,10 @@
+/**
+ * 文案索引：把 12 份 JSON（options / context-menu × 六语言）聚合成类型安全的查表。
+ *
+ * 两层结构是有意为之：
+ * - `RAW_*` 是原样导入的 JSON，漏翻时会缺键或为空串；
+ * - `RESOLVED_*` 是启动时用英文补齐后的结果，运行期直接取，不必每次兜底。
+ */
 import {
   DEFAULT_EXTENSION_LANG_CODE,
   type ContextMenuAction,
@@ -33,7 +40,8 @@ const CONTEXT_MENU_TITLES: Record<
   zh: contextMenuZh,
 };
 
-const OPTIONS_STRINGS: Record<ExtensionLangCode, OptionsStrings> = {
+/** 原样导入的设置页文案，可能缺键或含空串。 */
+const RAW_OPTIONS_STRINGS: Record<ExtensionLangCode, OptionsStrings> = {
   en: optionsEn,
   ja: optionsJa,
   ko: optionsKo,
@@ -55,6 +63,7 @@ export function mergeWithFallback<T extends Record<string, string>>(
   const merged = { ...base };
   for (const key of Object.keys(base) as (keyof T)[]) {
     const value = override[key];
+    // 只有非空译文才覆盖基准语言，空串等同于没翻
     if (typeof value === "string" && value.trim() !== "") {
       merged[key] = value as T[keyof T];
     }
@@ -63,13 +72,13 @@ export function mergeWithFallback<T extends Record<string, string>>(
 }
 
 /** 以英文为兜底，预先合并出六种语言的完整文案表。 */
-const RESOLVED_OPTIONS: Record<ExtensionLangCode, OptionsStrings> = {
-  en: OPTIONS_STRINGS.en,
-  ja: mergeWithFallback(OPTIONS_STRINGS.en, OPTIONS_STRINGS.ja),
-  ko: mergeWithFallback(OPTIONS_STRINGS.en, OPTIONS_STRINGS.ko),
-  th: mergeWithFallback(OPTIONS_STRINGS.en, OPTIONS_STRINGS.th),
-  vi: mergeWithFallback(OPTIONS_STRINGS.en, OPTIONS_STRINGS.vi),
-  zh: mergeWithFallback(OPTIONS_STRINGS.en, OPTIONS_STRINGS.zh),
+const RESOLVED_OPTIONS_STRINGS: Record<ExtensionLangCode, OptionsStrings> = {
+  en: RAW_OPTIONS_STRINGS.en,
+  ja: mergeWithFallback(RAW_OPTIONS_STRINGS.en, RAW_OPTIONS_STRINGS.ja),
+  ko: mergeWithFallback(RAW_OPTIONS_STRINGS.en, RAW_OPTIONS_STRINGS.ko),
+  th: mergeWithFallback(RAW_OPTIONS_STRINGS.en, RAW_OPTIONS_STRINGS.th),
+  vi: mergeWithFallback(RAW_OPTIONS_STRINGS.en, RAW_OPTIONS_STRINGS.vi),
+  zh: mergeWithFallback(RAW_OPTIONS_STRINGS.en, RAW_OPTIONS_STRINGS.zh),
 };
 
 /**
@@ -81,11 +90,13 @@ const RESOLVED_OPTIONS: Record<ExtensionLangCode, OptionsStrings> = {
 export function getOptionsStrings(
   lang: ExtensionLangCode = DEFAULT_EXTENSION_LANG_CODE,
 ): OptionsStrings {
-  return RESOLVED_OPTIONS[lang];
+  return RESOLVED_OPTIONS_STRINGS[lang];
 }
 
 /**
  * 取右键菜单标题，缺失时回退英文菜单标题。
+ *
+ * 标题里的 `%s` 留给 Chrome 替换成选中文本，不要在这里拼词。
  *
  * @example
  * getContextMenuTitle("zh", "SEARCH"); // "使用 Forvo 搜索「%s」"

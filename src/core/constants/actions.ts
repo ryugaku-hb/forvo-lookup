@@ -1,3 +1,10 @@
+/**
+ * 右键菜单动作，以及「动作 ↔ 菜单 ID」的双向映射。
+ *
+ * 菜单 ID 是 Chrome 回调里唯一能拿到的身份信息，所以格式固定为
+ * `forvo_` + 动作小写，任何一端改动都要让另一端的测试跟着变。
+ */
+
 /** 插件支持的右键菜单动作。 */
 export const CONTEXT_MENU_ACTIONS = ["SEARCH", "WORD_PAGE"] as const;
 
@@ -42,10 +49,10 @@ export function getContextMenuId(action: ContextMenuAction): ContextMenuId {
  * getContextMenuAction("forvo_unknown"); // undefined
  */
 export function getContextMenuAction(
-  id: string,
+  menuId: string,
 ): ContextMenuAction | undefined {
-  if (!id.startsWith(CONTEXT_MENU_ID_PREFIX)) return undefined;
+  if (!menuId.startsWith(CONTEXT_MENU_ID_PREFIX)) return undefined;
 
-  const action = id.slice(CONTEXT_MENU_ID_PREFIX.length).toUpperCase();
+  const action = menuId.slice(CONTEXT_MENU_ID_PREFIX.length).toUpperCase();
   return isContextMenuAction(action) ? action : undefined;
 }

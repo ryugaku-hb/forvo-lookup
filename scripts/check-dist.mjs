@@ -1,3 +1,9 @@
+/**
+ * 发布前校验 `dist/`：版本号、必需文件、垃圾文件三件事。
+ *
+ * 这里宁可失败也不发坏包：manifest 版本与 package.json 不一致、缺图标、
+ * 混进 `.map` / `.DS_Store` 都会让商店审核直接打回。
+ */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

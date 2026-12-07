@@ -1,20 +1,27 @@
+/**
+ * 两个语言下拉框的渲染。
+ *
+ * 下拉框每次都是整体重建（`replaceChildren`）而不是增量更新：
+ * 分组标题随界面语言变化，增量改反而更容易漏掉某一段。
+ */
 import type { LanguageGroup, LanguageItem } from "@/core/constants";
 
-/** 往容器里追加一组 `<option>`。 */
-function appendOptions(
-  parent: HTMLElement,
-  items: readonly LanguageItem[],
+/** 把一组语言追加成 `<option>`，挂到传入的容器上（`select` 或 `optgroup`）。 */
+function appendLanguageOptions(
+  container: HTMLElement,
+  languages: readonly LanguageItem[],
 ): void {
+  // 先攒进 fragment 再一次性插入，避免多次触发重排
   const fragment = document.createDocumentFragment();
 
-  for (const item of items) {
-    const option = document.createElement("option");
-    option.value = item.code;
-    option.textContent = item.name;
-    fragment.append(option);
+  for (const language of languages) {
+    const optionElement = document.createElement("option");
+    optionElement.value = language.code;
+    optionElement.textContent = language.name;
+    fragment.append(optionElement);
   }
 
-  parent.append(fragment);
+  container.append(fragment);
 }
 
 /**
@@ -24,39 +31,42 @@ function appendOptions(
  * 各浏览器与 happy-dom 的表现不一致，实测会把 `zh` 落到 `ja`。
  * 插入完成后直接赋 `select.value` 才确定。
  */
-function selectByValue(select: HTMLSelectElement, code: string): void {
-  const hasOption = Array.from(select.options).some(
-    (option) => option.value === code,
+function selectLanguageByCode(
+  select: HTMLSelectElement,
+  langCode: string,
+): void {
+  const hasMatchingOption = Array.from(select.options).some(
+    (optionElement) => optionElement.value === langCode,
   );
-  if (hasOption) select.value = code;
+  if (hasMatchingOption) select.value = langCode;
 }
 
 /** 用平铺列表重建下拉框。 */
-export function renderOptions(
+export function renderLanguageOptions(
   select: HTMLSelectElement,
-  items: readonly LanguageItem[],
+  languages: readonly LanguageItem[],
   selectedCode: string,
 ): void {
   select.replaceChildren();
-  appendOptions(select, items);
-  selectByValue(select, selectedCode);
+  appendLanguageOptions(select, languages);
+  selectLanguageByCode(select, selectedCode);
 }
 
 /** 用分组列表重建下拉框（`<optgroup>` + `<option>`）。 */
-export function renderOptionGroups(
+export function renderGroupedLanguageOptions(
   select: HTMLSelectElement,
-  groups: readonly LanguageGroup[],
+  languageGroups: readonly LanguageGroup[],
   selectedCode: string,
 ): void {
   const fragment = document.createDocumentFragment();
 
-  for (const group of groups) {
+  for (const languageGroup of languageGroups) {
     const optgroup = document.createElement("optgroup");
-    optgroup.label = group.label;
-    appendOptions(optgroup, group.items);
+    optgroup.label = languageGroup.label;
+    appendLanguageOptions(optgroup, languageGroup.items);
     fragment.append(optgroup);
   }
 
   select.replaceChildren(fragment);
-  selectByValue(select, selectedCode);
+  selectLanguageByCode(select, selectedCode);
 }

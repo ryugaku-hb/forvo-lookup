@@ -1,3 +1,9 @@
+/**
+ * 右键菜单的生命周期：建菜单、响应界面语言变化、注销监听。
+ *
+ * 菜单项由浏览器持久化，但标题取决于插件界面语言，所以语言一变就要整组重建；
+ * `removeAll` + 重新创建也能顺带纠正上一次留下的脏菜单。
+ */
 import { settingsStorage } from "@/core/settings";
 
 import {
@@ -9,7 +15,8 @@ import { onLocalStorageChange } from "@/shared/storage-watch";
 import { createContextMenus } from "./create";
 import { handleContextMenuClick } from "./handler";
 
-let stopWatchingLang: (() => void) | undefined;
+/** 取消「界面语言变化」监听的函数，同时充当「是否已注册」的标记。 */
+let unsubscribeLanguageChange: (() => void) | undefined;
 
 /**
  * 清空并重建全部右键菜单。
@@ -29,20 +36,21 @@ export async function refreshContextMenus(
  *
  * 必须在 Service Worker 顶层同步调用：监听器若排在 `await` 之后再注册，
  * Chrome 可能已经派发完唤醒该 worker 的事件，这一次点击就丢了。
- * 重复调用是安全的。
+ * 重复调用是安全的，模块级变量会记住是否已经注册过。
  *
  * @example
  * // src/background/index.ts
  * registerContextMenuListeners();
  */
 export function registerContextMenuListeners(): void {
-  if (stopWatchingLang) return;
+  if (unsubscribeLanguageChange) return;
 
   chrome.contextMenus.onClicked.addListener(handleContextMenuClick);
 
-  stopWatchingLang = onLocalStorageChange(
+  unsubscribeLanguageChange = onLocalStorageChange(
     STORAGE_KEYS.EXTENSION_LANG_CODE,
     (nextValue) => {
+      // 存储可能被外部写脏，非法值直接忽略，菜单保持原样
       if (!isExtensionLangCode(nextValue)) return;
       refreshContextMenus(nextValue).catch((error: unknown) => {
         console.error("[context-menu] 语言变更后刷新菜单失败", error);
@@ -69,6 +77,6 @@ export async function initContextMenus(): Promise<void> {
 export async function disposeContextMenus(): Promise<void> {
   await chrome.contextMenus.removeAll();
   chrome.contextMenus.onClicked.removeListener(handleContextMenuClick);
-  stopWatchingLang?.();
-  stopWatchingLang = undefined;
+  unsubscribeLanguageChange?.();
+  unsubscribeLanguageChange = undefined;
 }

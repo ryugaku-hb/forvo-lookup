@@ -1,3 +1,9 @@
+/**
+ * ESLint 扁平配置。
+ *
+ * 只做「推荐规则 + TypeScript」这一档，不引入风格类规则——格式统一交给 Prettier，
+ * 两边各管一件事，避免规则互相打架。
+ */
 import { defineConfig } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";

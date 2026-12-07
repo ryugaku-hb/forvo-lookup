@@ -1,18 +1,28 @@
 /**
- * 用文案表替换页面中所有 `[data-i18n]` 元素的文本。
+ * 把文案表写进页面。
  *
- * HTML 里写 `data-i18n="saveButton"`，这里按同名 key 取文案；取不到就保留原样。
+ * 界面文案走自建 JSON 文案表而不是 `chrome.i18n`：`_locales` 只负责扩展名称、
+ * 描述这类浏览器 UI 元数据，无法随插件内的「界面语言」设置切换。
+ *
+ * HTML 里只需要写占位属性（`data-i18n="saveButton"`），这里按同名 key 填内容；
+ * 取不到 key 就保留原样，避免把已写好的静态文字清空。
+ */
+
+/**
+ * 用文案表替换页面中所有 `[data-i18n]` 元素的文本。
  *
  * @example
  * translateDom(getOptionsStrings("zh"));
  */
 export function translateDom(
-  strings: Record<string, string>,
-  root: ParentNode = document,
+  translations: Record<string, string>,
+  rootNode: ParentNode = document,
 ): void {
-  root.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
-    const key = el.dataset.i18n;
-    const text = key ? strings[key] : undefined;
-    if (text) el.textContent = text;
+  rootNode.querySelectorAll<HTMLElement>("[data-i18n]").forEach((element) => {
+    const translationKey = element.dataset.i18n;
+    const translatedText = translationKey
+      ? translations[translationKey]
+      : undefined;
+    if (translatedText) element.textContent = translatedText;
   });
 }

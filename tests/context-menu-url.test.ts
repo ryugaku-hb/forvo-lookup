@@ -33,14 +33,14 @@ describe("buildForvoUrl", () => {
     );
   });
 
-  it("单词为空时抛错", () => {
-    expect(() => buildForvoUrl("", "SEARCH", "en")).toThrow(/无效的单词参数/);
+  it("查询文本为空时抛错", () => {
+    expect(() => buildForvoUrl("", "SEARCH", "en")).toThrow(/无效的查询文本/);
   });
 
-  it("非字符串单词时抛错", () => {
+  it("查询文本不是字符串时抛错", () => {
     expect(() =>
       buildForvoUrl(123 as unknown as string, "SEARCH", "en"),
-    ).toThrow(/无效的单词参数/);
+    ).toThrow(/无效的查询文本/);
   });
 
   it("不支持的菜单动作抛错", () => {

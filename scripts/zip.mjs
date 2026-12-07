@@ -1,3 +1,8 @@
+/**
+ * 打包发布 zip：先跑 `check-dist` 校验，再压缩 `dist/` 到 `release/`。
+ *
+ * 文件名带上 `package.json` 的版本号，方便和 GitHub Release、商店版本一一对应。
+ */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";

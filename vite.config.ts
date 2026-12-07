@@ -1,3 +1,10 @@
+/**
+ * 扩展构建配置。
+ *
+ * 输入是 `src/` 下的两个入口（弹窗页 + Service Worker），产物固定落到 `dist/`；
+ * `src/public/` 里的 manifest、图标、`_locales` 原样复制，因此源码里改设置页
+ * 不会影响扩展清单。
+ */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";

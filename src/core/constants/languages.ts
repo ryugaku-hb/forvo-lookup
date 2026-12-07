@@ -1,4 +1,12 @@
 /**
+ * 语言清单。
+ *
+ * 这里同时维护两套代码：Forvo 官网支持的 43 种（决定跳转链接的子域名），
+ * 以及插件自己翻译了界面的 6 种（必须是前者的子集）。两者互不影响，
+ * 不要为了界面语言去动 Forvo 清单。
+ */
+
+/**
  * Forvo 站点支持的全部语言代码，同时用于拼语言子域名。
  */
 export const FORVO_AVAILABLE_LANG_CODES = [
@@ -178,6 +186,6 @@ const LANGUAGE_NAME_BY_CODE = new Map(
  * @example
  * getLanguageName("ja"); // "日本語"
  */
-export function getLanguageName(code: ForvoLangCode): string {
-  return LANGUAGE_NAME_BY_CODE.get(code) ?? code;
+export function getLanguageName(langCode: ForvoLangCode): string {
+  return LANGUAGE_NAME_BY_CODE.get(langCode) ?? langCode;
 }
