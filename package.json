@@ -1,6 +1,6 @@
 {
   "name": "forvo-lookup",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "private": true,
   "description": "通过右键菜单快速使用 Forvo 搜索所选文本，方便快捷地发音查询。",
   "author": "=OwO= (https://github.com/ryugaku-hb)",

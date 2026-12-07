@@ -144,7 +144,7 @@ npm run build
 1. 改版本号并提交（见下）；
 2. 打标签并推送（标签名必须与 `package.json` 的版本号一致，工作流会校验）：
    ```bash
-   git tag -a v1.1.4 -m "Forvo Lookup 1.1.4"
+   git tag -a v1.1.5 -m "Forvo Lookup 1.1.5"
    git push origin dev --follow-tags
    ```
 3. 工作流会跑完整检查 → 校验标签与 `package.json` 版本是否一致 → 构建 → `npm run zip` → 用 `gh release create` 建 Release 并附上 `forvo-lookup-<版本>.zip`，更新说明由 `--generate-notes` 按 commit 自动生成；
