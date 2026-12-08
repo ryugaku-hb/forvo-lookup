@@ -16,13 +16,17 @@ import {
   DEFAULT_SHOW_SELECTION_BUTTON,
   STORAGE_KEYS,
 } from "@/core/constants";
-import { type ExtensionOptions, settingsStorage } from "@/core/settings";
+import {
+  type ExtensionOptions,
+  mergeSettingsChange,
+  settingsStorage,
+} from "@/core/settings";
 import { onLocalStorageChange } from "@/shared/storage-watch";
 
 import { createOpenForvo } from "./open-forvo";
 import { SelectionToolbar } from "./selection-toolbar";
 
-/** 最近一次读到的设置，兜底开页时要用其中的 Forvo 页面语言。 */
+/** 最近一次生效的设置，兜底开页时要用其中的 Forvo 页面语言。 */
 let currentOptions: ExtensionOptions | null = null;
 
 /** 先请后台开页，后台没开成再自己开（细节见 `./open-forvo`）。 */
@@ -40,6 +44,15 @@ function requestOpenForvo(query: string): void {
   void openForvo(query);
 }
 
+/** 读不到设置时的兜底值，与存储层的默认口径保持一致。 */
+const DEFAULT_OPTIONS: ExtensionOptions = {
+  extensionLangCode: DEFAULT_EXTENSION_LANG_CODE,
+  forvoPageLangCode: DEFAULT_FORVO_LANG_CODE,
+  showSelectionButton: DEFAULT_SHOW_SELECTION_BUTTON,
+  jumpOnDoubleClick: DEFAULT_JUMP_ON_DOUBLE_CLICK,
+  popupTheme: DEFAULT_POPUP_THEME,
+};
+
 /**
  * 读取设置，读不到就用默认值。
  *
@@ -53,18 +66,45 @@ async function loadOptionsSafely(): Promise<ExtensionOptions> {
   } catch (error: unknown) {
     console.warn("[content] 读取设置失败，使用默认值", error);
 
-    return {
-      extensionLangCode: DEFAULT_EXTENSION_LANG_CODE,
-      forvoPageLangCode: DEFAULT_FORVO_LANG_CODE,
-      showSelectionButton: DEFAULT_SHOW_SELECTION_BUTTON,
-      jumpOnDoubleClick: DEFAULT_JUMP_ON_DOUBLE_CLICK,
-      popupTheme: DEFAULT_POPUP_THEME,
-    };
+    return DEFAULT_OPTIONS;
   }
 }
 
 /**
+ * 事件里收到的最新值，按存储键记录。
+ *
+ * 启动时那次「读全部设置」是异步的，可能在用户已经改了配色之后才返回；
+ * 记下这些「现场收到的值」，让它们永远压过快照，就不会出现
+ * 「刚换的配色被启动时的旧值盖回去」。
+ */
+const liveChanges = new Map<string, unknown>();
+
+/** 把现场收到的变化依次叠到一份基准设置上。 */
+function composeOptions(base: ExtensionOptions): ExtensionOptions {
+  let merged = base;
+  for (const [storageKey, value] of liveChanges) {
+    merged = mergeSettingsChange(merged, storageKey, value);
+  }
+
+  return merged;
+}
+
+/**
+ * 套用一份设置：先记下来（兜底开页要用），再推给悬浮按钮。
+ */
+function applyOptions(
+  toolbar: SelectionToolbar,
+  options: ExtensionOptions,
+): void {
+  currentOptions = options;
+  toolbar.setOptions(options);
+}
+
+/**
  * 设置改动后刷新按钮开关与配色，用户不必刷新页面。
+ *
+ * 直接用变化事件里的新值，不再回读存储：少一次往返，也不会因为两次读取
+ * 返回的先后顺序不同而把新配色写成旧配色。
  */
 function watchSettings(toolbar: SelectionToolbar): void {
   const storageKeys = [
@@ -77,11 +117,12 @@ function watchSettings(toolbar: SelectionToolbar): void {
 
   try {
     for (const storageKey of storageKeys) {
-      onLocalStorageChange(storageKey, () => {
-        void loadOptionsSafely().then((options) => {
-          currentOptions = options;
-          toolbar.setOptions(options);
-        });
+      onLocalStorageChange(storageKey, (newValue) => {
+        liveChanges.set(storageKey, newValue);
+        applyOptions(
+          toolbar,
+          composeOptions(currentOptions ?? DEFAULT_OPTIONS),
+        );
       });
     }
   } catch (error: unknown) {
@@ -94,15 +135,23 @@ function watchSettings(toolbar: SelectionToolbar): void {
  * 启动：先挂监听，再读设置。
  *
  * 顺序有意为之——读设置是异步的，先 `start()` 才不会漏掉用户在这段时间里的操作；
- * 读完后 `setOptions` 把开关补上。
+ * `watchSettings` 也放在读之前，读的过程中改的设置会记进 `liveChanges`，
+ * 等快照回来时叠上去，不会丢。
  */
 async function bootstrap(): Promise<void> {
   const toolbar = new SelectionToolbar(requestOpenForvo);
 
   toolbar.start();
-  currentOptions = await loadOptionsSafely();
-  toolbar.setOptions(currentOptions);
   watchSettings(toolbar);
+  applyOptions(toolbar, await loadOptionsSafely());
+
+  // 从往返缓存（bfcache）恢复的页面，冻结期间的变化通知可能没送到，重读一次
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+
+    liveChanges.clear();
+    void loadOptionsSafely().then((options) => applyOptions(toolbar, options));
+  });
 }
 
 void bootstrap().catch((error: unknown) => {

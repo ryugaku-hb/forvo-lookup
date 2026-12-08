@@ -15,6 +15,7 @@ import {
   isExtensionLangCode,
   isForvoLangCode,
   isPopupTheme,
+  type PopupTheme,
 } from "@/core/constants";
 
 import type { ExtensionOptions } from "./types";
@@ -87,5 +88,19 @@ async function saveOptions(options: ExtensionOptions): Promise<void> {
   });
 }
 
+/**
+ * 只写弹窗主题这一个键。
+ *
+ * 主题是纯外观偏好，点色板就该立刻生效——页面上那个 Forvo 悬浮按钮不在弹窗里，
+ * 只能靠存储变化通知它。走 `saveOptions` 会把表单里还没按保存的语言与开关一起写掉，
+ * 所以这里单独开一个只碰主题的入口。
+ *
+ * @example
+ * await settingsStorage.savePopupTheme("rose");
+ */
+async function savePopupTheme(theme: PopupTheme): Promise<void> {
+  await chrome.storage.local.set({ [STORAGE_KEYS.POPUP_THEME]: theme });
+}
+
 /** 设置读写工具。 */
-export const settingsStorage = { loadOptions, saveOptions };
+export const settingsStorage = { loadOptions, saveOptions, savePopupTheme };

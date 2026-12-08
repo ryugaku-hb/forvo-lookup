@@ -41,14 +41,6 @@ const SELECTION_SETTLE_DELAY = 220;
  */
 const POSITION_JITTER = 4;
 
-/**
- * 按钮最多能离选区多远。
- *
- * 「躲到段落下方的空白处」是个好落点，但段落很长时按钮会被甩到几十行开外，
- * 所以超过这个距离就不再往远处找，宁可贴着选区压一点字。
- */
-const MAX_AVOID_DISTANCE = 96;
-
 /** 单个元素最多检查多少个文本节点，防止在超长列表页里量到手软。 */
 const TEXT_NODE_BUDGET = 800;
 

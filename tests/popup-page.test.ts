@@ -294,7 +294,7 @@ describe("主题色板", () => {
     ).toBe("false");
   });
 
-  it("点色板即时换配色，但不写入存储；保存后才落盘", async () => {
+  it("点色板即时换配色，并立刻把主题写进存储", async () => {
     const chrome = stubChrome();
     await loadPopupPage();
 
@@ -303,12 +303,43 @@ describe("主题色板", () => {
       ?.click();
 
     expect(document.documentElement.dataset.theme).toBe("amber");
-    expect(chrome.set).not.toHaveBeenCalled();
 
-    el<HTMLButtonElement>("saveSettingsButton").click();
+    // 页面里的悬浮按钮只能靠存储变化同步配色，所以主题不能等「保存」
+    await vi.waitFor(() => expect(chrome.set).toHaveBeenCalledOnce());
+    expect(chrome.set).toHaveBeenCalledWith({
+      [STORAGE_KEYS.POPUP_THEME]: "amber",
+    });
+  });
+
+  it("点色板只写主题，不会顺手把没保存的语言与开关写进去", async () => {
+    const chrome = stubChrome();
+    await loadPopupPage();
+
+    el<HTMLSelectElement>("extensionLangSelect").value = "ko";
+    el<HTMLInputElement>("jumpOnDoubleClickCheckbox").checked = true;
+
+    document
+      .querySelector<HTMLButtonElement>('.swatch[data-theme="rose"]')
+      ?.click();
 
     await vi.waitFor(() => expect(chrome.set).toHaveBeenCalledOnce());
-    expect(chrome.set).toHaveBeenCalledWith(
+    expect(chrome.set).toHaveBeenCalledWith({
+      [STORAGE_KEYS.POPUP_THEME]: "rose",
+    });
+    expect(chrome.store[STORAGE_KEYS.EXTENSION_LANG_CODE]).not.toBe("ko");
+  });
+
+  it("保存按钮仍然写入全部配置", async () => {
+    const chrome = stubChrome();
+    await loadPopupPage();
+
+    document
+      .querySelector<HTMLButtonElement>('.swatch[data-theme="amber"]')
+      ?.click();
+    el<HTMLButtonElement>("saveSettingsButton").click();
+
+    await vi.waitFor(() => expect(chrome.set).toHaveBeenCalledTimes(2));
+    expect(chrome.set).toHaveBeenLastCalledWith(
       expect.objectContaining({ [STORAGE_KEYS.POPUP_THEME]: "amber" }),
     );
   });

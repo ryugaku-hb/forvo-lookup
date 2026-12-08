@@ -144,3 +144,25 @@ describe("settingsStorage.saveOptions", () => {
     ).rejects.toThrow("quota exceeded");
   });
 });
+
+describe("settingsStorage.savePopupTheme", () => {
+  it("只写主题一个键，不动其它配置", async () => {
+    const { set } = stubChromeStorage();
+
+    await settingsStorage.savePopupTheme("violet");
+
+    expect(set).toHaveBeenCalledOnce();
+    expect(set).toHaveBeenCalledWith({ [STORAGE_KEYS.POPUP_THEME]: "violet" });
+  });
+
+  it("写入失败时把错误抛给调用方", async () => {
+    const set = vi.fn(async () => {
+      throw new Error("quota exceeded");
+    });
+    vi.stubGlobal("chrome", { storage: { local: { get: vi.fn(), set } } });
+
+    await expect(settingsStorage.savePopupTheme("dark")).rejects.toThrow(
+      "quota exceeded",
+    );
+  });
+});

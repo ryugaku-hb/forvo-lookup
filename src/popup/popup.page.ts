@@ -2,8 +2,9 @@
  * 弹窗页逻辑：它就是设置页。
  *
  * 页面状态只有一个来源——`chrome.storage.local`：
- * 打开时读一次，保存时写一次，外部改动时再读一次；
- * 「切换界面语言」和「点主题色板」都只做即时预览，仍要按「保存」才落盘。
+ * 打开时读一次，保存时写一次，外部改动时再读一次。
+ * 两个例外都源于「所见即所得」：切换界面语言只做即时预览，仍要按「保存」才落盘；
+ * 主题则点了就写，因为页面里的悬浮按钮要靠存储变化才能同步换色。
  */
 import {
   DEFAULT_EXTENSION_LANG_CODE,
@@ -45,7 +46,7 @@ const THEME_LABEL_KEYS = {
   dark: "themeDark",
 } as const satisfies Record<PopupTheme, keyof OptionsStrings>;
 
-/** 当前选中但可能尚未保存的主题（点色板即预览，保存才落盘）。 */
+/** 当前选中的主题。点色板即写盘，这里与存储保持一致。 */
 let selectedPopupTheme: PopupTheme = DEFAULT_POPUP_THEME;
 
 /** 换色过渡与涟漪的收尾定时器：连点色板时只保留最后一个。 */
@@ -208,7 +209,13 @@ function popThemeSwatch(theme: PopupTheme): void {
   window.setTimeout(() => swatch.classList.remove("is-popping"), 160);
 }
 
-/** 点色板：立即套用配色并更新选中态，是否保存由用户按按钮决定。 */
+/**
+ * 点色板：立即套用配色并更新选中态，同时把主题落盘。
+ *
+ * 配色是全插件共用的外观——弹窗自己换色了，页面里的 Forvo 悬浮按钮也得跟着变，
+ * 而它只能通过存储变化知道这件事。所以主题不走「按保存才生效」，
+ * 点了就写；保存按钮仍负责语言与两个开关。
+ */
 function selectTheme(theme: PopupTheme): void {
   // 先量坐标：下面重建色板会把旧节点换掉
   const rippleOrigin = measureRippleOrigin(
@@ -222,6 +229,11 @@ function selectTheme(theme: PopupTheme): void {
   playThemeRipple(rippleOrigin);
   popThemeSwatch(theme);
   setStatus("");
+
+  void settingsStorage.savePopupTheme(theme).catch((error: unknown) => {
+    // 存不进去只影响「下次打开还是旧色」，当前预览仍然有效
+    console.warn("[popup] 保存主题失败", error);
+  });
 }
 
 /** 按界面语言刷新页面文案，并同步 `<html lang>`（影响字体与断行）。 */
