@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildForvoUrl } from "@/core/forvo-url";
+import { buildForvoUrl, isForvoHost } from "@/core/forvo-url";
 
 describe("buildForvoUrl", () => {
   it("英文使用主域名，路径为 search", () => {
@@ -47,5 +47,19 @@ describe("buildForvoUrl", () => {
     expect(() =>
       buildForvoUrl("hello", "UNKNOWN" as unknown as "SEARCH", "en"),
     ).toThrow(/不支持的菜单动作/);
+  });
+});
+
+describe("isForvoHost", () => {
+  it("认主域与语言子域", () => {
+    expect(isForvoHost("forvo.com")).toBe(true);
+    expect(isForvoHost("ja.forvo.com")).toBe(true);
+    expect(isForvoHost("ZH.Forvo.com")).toBe(true);
+  });
+
+  it("不误伤名字里带 forvo 的非 Forvo 站点", () => {
+    expect(isForvoHost("notforvo.com")).toBe(false);
+    expect(isForvoHost("forvo.com.evil.io")).toBe(false);
+    expect(isForvoHost("localhost")).toBe(false);
   });
 });

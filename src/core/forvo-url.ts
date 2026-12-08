@@ -12,6 +12,20 @@ import {
   type ForvoLangCode,
 } from "@/core/constants";
 
+/**
+ * 判断某个主机名是不是 Forvo 自己的站点（含各语言子域名）。
+ *
+ * 用来把内容脚本从 Forvo 页面里摘出去：在 Forvo 上选中一个词，
+ * 再弹一个「Forvo」按钮或两个右键菜单项，全是废动作。
+ *
+ * @example
+ * isForvoHost("ja.forvo.com"); // true
+ * isForvoHost("notforvo.com"); // false
+ */
+export function isForvoHost(hostname: string): boolean {
+  return /(^|\.)forvo\.com$/i.test(hostname);
+}
+
 /** 菜单动作到 Forvo 路径段的映射。 */
 const FORVO_PATH_BY_ACTION: Record<ContextMenuAction, string> = {
   SEARCH: "search",

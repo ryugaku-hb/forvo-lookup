@@ -336,4 +336,33 @@ describe("SelectionToolbar", () => {
 
     expect(hostElement()).toBeNull();
   });
+
+  it("双击直跳之后，同一选区不会再把按钮弹回原页面", () => {
+    const onActivate = vi.fn();
+    toolbar = new SelectionToolbar(onActivate);
+    toolbar.setOptions({
+      showSelectionButton: true,
+      jumpOnDoubleClick: true,
+      popupTheme: "teal",
+    });
+    toolbar.start();
+
+    const paragraph = selectWord();
+
+    // 双击：浏览器先丢掉 dblclick，再把词选上
+    paragraph.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    vi.advanceTimersByTime(0);
+    expect(onActivate).toHaveBeenCalledWith("Pronunciation");
+
+    // 双击本身也会触发 selectionchange，这一轮不该让按钮复活
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+    expect(hostElement()).toBeNull();
+
+    // 重新按下鼠标算新的交互，同一个词再选一次可以正常弹按钮
+    document.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+    expect(hostElement()?.style.display).toBe("block");
+  });
 });

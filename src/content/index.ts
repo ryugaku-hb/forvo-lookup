@@ -23,6 +23,8 @@ import {
 } from "@/core/settings";
 import { onLocalStorageChange } from "@/shared/storage-watch";
 
+import { isForvoHost } from "@/core/forvo-url";
+
 import { createOpenForvo } from "./open-forvo";
 import { SelectionToolbar } from "./selection-toolbar";
 
@@ -139,6 +141,9 @@ function watchSettings(toolbar: SelectionToolbar): void {
  * 等快照回来时叠上去，不会丢。
  */
 async function bootstrap(): Promise<void> {
+  // 已经在 Forvo 上了，再弹一个「Forvo」按钮没有意义，直接不启动
+  if (isForvoHost(location.hostname)) return;
+
   const toolbar = new SelectionToolbar(requestOpenForvo);
 
   toolbar.start();

@@ -100,6 +100,9 @@ export class SelectionToolbar {
   /** 上一次真正显示出去的「词 + 落位 + 位置」，用来吞掉重复的同步请求。 */
   private shownKey = "";
 
+  /** 双击直跳刚处理过的词：紧接着那次 selectionchange 不要再把按钮弹出来。 */
+  private suppressedQuery = "";
+
   /** 上一次显示用的词与落位：同一个词重复同步时沿用，不重新打分。 */
   private shownQuery = "";
   private shownPlacement: ButtonPlacement = "below";
@@ -202,8 +205,9 @@ export class SelectionToolbar {
     this.pendingQuery = "";
   }
 
-  /** 按下鼠标：点到按钮以外就收起。 */
+  /** 按下鼠标：点到按钮以外就收起，并解除上一次双击留下的抑制。 */
   private handleMouseDown = (event: MouseEvent): void => {
+    this.suppressedQuery = "";
     if (this.isInsideToolbar(event)) return;
     this.hide();
   };
@@ -248,12 +252,18 @@ export class SelectionToolbar {
       const query = this.readSelectionQuery(target);
       if (!query) return;
 
+      // 双击本身也会触发一次 selectionchange，220ms 后按钮会重新冒出来。
+      // 记下这个词让那一轮同步跳过；下一次真实的按下或按键会清掉它。
+      this.suppressedQuery = query;
       this.hide();
       this.onActivate(query);
     }, 0);
   };
 
   private handleKeyDown = (event: KeyboardEvent): void => {
+    // 键盘选词（Shift + 方向键）同样是一次新的交互，解除双击留下的抑制
+    this.suppressedQuery = "";
+
     if (event.key === "Escape") this.hide();
   };
 
@@ -275,6 +285,12 @@ export class SelectionToolbar {
   private syncFromSelection(): void {
     const selection = window.getSelection();
     const query = this.readSelectionQuery(null, selection);
+
+    // 刚被双击直跳处理过的词，别在跳转之后又把按钮挂回原页面
+    if (query && query === this.suppressedQuery) {
+      this.hide();
+      return;
+    }
 
     if (!query) {
       this.hide();
