@@ -40,6 +40,9 @@ const SELECTION_SETTLE_DELAY = 220;
  */
 const MAX_AVOID_DISTANCE = 96;
 
+/** 单个元素最多检查多少个文本节点，防止在超长列表页里量到手软。 */
+const TEXT_NODE_BUDGET = 800;
+
 /**
  * 按钮样式，写死在这个组件里，不依赖页面或扩展自身的 CSS 文件。
  *
@@ -378,34 +381,84 @@ export class SelectionToolbar {
     );
   }
 
-  /** 按钮覆盖区域里命中几个采样点（按钮左中右三点，取垂直中线）。 */
+  /**
+   * 按钮覆盖区域里命中几个采样点。
+   *
+   * 3×3 九个点：只打中线的话，按钮正好压住半行字（文字在按钮上沿）时测不出来。
+   */
   private countTextAt(position: ButtonPosition): number {
-    const y = position.top + BUTTON_SIZE.height / 2;
     const xs = [0.2, 0.5, 0.8].map(
       (ratio) => position.left + BUTTON_SIZE.width * ratio,
     );
+    const ys = [0.25, 0.5, 0.75].map(
+      (ratio) => position.top + BUTTON_SIZE.height * ratio,
+    );
 
-    return xs.filter((x) => this.hasTextAt(x, y)).length;
+    let hits = 0;
+    for (const x of xs) {
+      for (const y of ys) {
+        if (this.hasTextAt(x, y)) hits += 1;
+      }
+    }
+
+    return hits;
   }
 
   /**
    * 视口坐标上是否压着文字。
    *
-   * 不能用插入点 API 直接判断：`caretRangeFromPoint` 在紧贴文字下方的空白处
-   * 也会返回那一行文字（光标能落在那儿），于是全部候选都被判成「有字」。
-   * 这里改成量真实字形区域——取该点最上层的元素，逐个文本节点算行盒矩形，
-   * 点落在某个矩形里才算压字。
+   * 两个坑都踩过，所以这里不用单点 `elementFromPoint` 直判：
+   *
+   * 1. 透明遮罩。页面上一层层盖着 `pointer-events` 正常的装饰层时，
+   *    `elementFromPoint` 只回最上面那层（它没有文字），下面的正文就被当成「没有字」。
+   *    改用 `elementsFromPoint` 拿到整条图层链，逐层往下找。
+   * 2. 自定义元素。正文在 Shadow DOM 里时，命中到的是宿主元素，
+   *    宿主自己的 light DOM 是空的，于是也判成「没有字」。遇到带 `shadowRoot`
+   *    的元素就在影子树里再查一遍。
+   *
+   * 判断方式是把该元素的文本节点逐个算出行盒矩形，点落进某个矩形才算压字——
+   * 插入点 API 不能用：紧贴文字的空白处它也会返回那一行文字。
    */
   private hasTextAt(x: number, y: number): boolean {
-    const element = document.elementFromPoint(x, y);
-    if (!element) return false;
+    return this.rootHasTextAt(document, x, y, 0);
+  }
+
+  /** 在文档或某棵影子树里查该点是否有字，最多下钻四层影子树。 */
+  private rootHasTextAt(
+    root: Document | ShadowRoot,
+    x: number,
+    y: number,
+    depth: number,
+  ): boolean {
+    if (depth > 4) return false;
+
+    const stack =
+      typeof root.elementsFromPoint === "function"
+        ? root.elementsFromPoint(x, y)
+        : [];
+
+    for (const element of stack) {
+      if (
+        element.shadowRoot &&
+        this.rootHasTextAt(element.shadowRoot, x, y, depth + 1)
+      ) {
+        return true;
+      }
+      if (this.elementHasTextAt(element, x, y)) return true;
+    }
+
+    return false;
+  }
+
+  /** 单个元素的文字是否盖住该点（限流，避免在超大页面上逐个节点量下去）。 */
+  private elementHasTextAt(element: Element, x: number, y: number): boolean {
+    if (!element.textContent?.trim()) return false;
 
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     let checked = 0;
 
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      // 一屏之内的按钮最多压到几个段落，超过这个量说明结构异常，直接放弃
-      if (checked > 400) break;
+      if (checked > TEXT_NODE_BUDGET) break;
       if (!node.textContent?.trim()) continue;
 
       checked += 1;

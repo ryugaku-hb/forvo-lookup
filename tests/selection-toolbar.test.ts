@@ -178,7 +178,10 @@ describe("SelectionToolbar", () => {
     paragraph.textContent = "Pronunciation matters";
     document.body.append(paragraph);
 
-    vi.spyOn(document, "elementFromPoint").mockReturnValue(paragraph);
+    Object.defineProperty(document, "elementsFromPoint", {
+      configurable: true,
+      value: () => [paragraph],
+    });
     Object.defineProperty(Range.prototype, "getClientRects", {
       configurable: true,
       value: () => [{ top: 128, bottom: 148, left: 0, right: 1000 }],
@@ -188,6 +191,39 @@ describe("SelectionToolbar", () => {
     vi.advanceTimersByTime(300);
 
     // 上空候选落在上方：纵向 100 − 8 − 32 = 60；横向按选区居中 100 − 32 = 68
+    expect(hostElement()?.style.transform).toBe("translate(68px, 60px)");
+  });
+
+  it("最上层是透明遮罩时，仍能看见底下那层文字", () => {
+    toolbar = new SelectionToolbar(vi.fn());
+    toolbar.setOptions({
+      showSelectionButton: true,
+      jumpOnDoubleClick: false,
+      popupTheme: "teal",
+    });
+    toolbar.start();
+
+    selectWord();
+
+    const veil = document.createElement("div");
+    veil.className = "veil";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = "Pronunciation matters";
+    document.body.append(veil, paragraph);
+
+    // 图层链：遮罩在上（没字），正文在下
+    Object.defineProperty(document, "elementsFromPoint", {
+      configurable: true,
+      value: () => [veil, paragraph],
+    });
+    Object.defineProperty(Range.prototype, "getClientRects", {
+      configurable: true,
+      value: () => [{ top: 128, bottom: 148, left: 0, right: 1000 }],
+    });
+
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+
     expect(hostElement()?.style.transform).toBe("translate(68px, 60px)");
   });
 
