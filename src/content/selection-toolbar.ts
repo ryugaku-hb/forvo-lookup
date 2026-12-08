@@ -155,10 +155,16 @@ export class SelectionToolbar {
     if (!button) return;
 
     const accent = getThemeAccent(theme);
-    button.style.setProperty("--forvo-primary", accent.primary);
-    button.style.setProperty("--forvo-primary-hover", accent.primaryHover);
-    button.style.setProperty("--forvo-text", accent.text);
-    button.style.setProperty("--forvo-ring", accent.ring);
+
+    // 一次写完整段，而不是分四次 setProperty：改单条自定义属性时，
+    // 浏览器偶尔不会重算依赖它的 `background: var(--forvo-primary)`，
+    // 表现就是换过配色后按钮还留着上一套颜色。整体替换能确保重新计算。
+    button.style.cssText = [
+      `--forvo-primary: ${accent.primary}`,
+      `--forvo-primary-hover: ${accent.primaryHover}`,
+      `--forvo-text: ${accent.text}`,
+      `--forvo-ring: ${accent.ring}`,
+    ].join("; ");
   }
 
   /** 挂上监听并开始工作。 */

@@ -134,6 +134,27 @@ function watchSettings(toolbar: SelectionToolbar): void {
 }
 
 /**
+ * 页面重新回到前台时重读一次设置。
+ *
+ * 两条路都会漏：用户可能在别的窗口改了配色，变化通知也可能在被冻结的后台页里
+ * 丢掉。回到前台时补读一次，按钮配色就跟存档一致了。
+ *
+ * 读不到时保持现状——这里不能用默认值兜底，否则遇到扩展刚被重新加载、
+ * 旧内容脚本接口失效的页面，按钮会被刷回默认的深青。
+ */
+async function refreshOptionsOnWake(toolbar: SelectionToolbar): Promise<void> {
+  // 扩展被重新加载后，旧内容脚本的 `chrome` 接口已经失效，再读只会抛异常
+  if (!chrome.runtime?.id) return;
+
+  try {
+    liveChanges.clear();
+    applyOptions(toolbar, await settingsStorage.loadOptions());
+  } catch (error: unknown) {
+    console.warn("[content] 回到前台时重读设置失败，保持现状", error);
+  }
+}
+
+/**
  * 启动：先挂监听，再读设置。
  *
  * 顺序有意为之——读设置是异步的，先 `start()` 才不会漏掉用户在这段时间里的操作；
@@ -154,8 +175,15 @@ async function bootstrap(): Promise<void> {
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
 
-    liveChanges.clear();
-    void loadOptionsSafely().then((options) => applyOptions(toolbar, options));
+    void refreshOptionsOnWake(toolbar);
+  });
+
+  // 切回这个标签页时也补一次：用户可能刚在设置页换过配色
+  window.addEventListener("focus", () => void refreshOptionsOnWake(toolbar));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      void refreshOptionsOnWake(toolbar);
+    }
   });
 }
 
