@@ -70,7 +70,12 @@
         data-i18n="saveButton"
       ></button>
 
-      <p class="status" id="statusMessage" role="status"></p>
+      <!-- 状态行与版本号共用一行：提示居中，版本贴右侧 -->
+      <footer class="popup-footer">
+        <p class="status" id="statusMessage" role="status"></p>
+        <!-- 版本号由 popup.page.ts 读 manifest 注入，报问题时方便对照 -->
+        <p class="version" id="versionLabel"></p>
+      </footer>
     </main>
   </body>
 </html>

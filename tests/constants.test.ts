@@ -85,7 +85,7 @@ describe("主题取色", () => {
     return css.slice(start, css.indexOf("}", start));
   }
 
-  it("七套配色都有悬浮按钮的取色", () => {
+  it("每套配色都有悬浮按钮的取色", () => {
     for (const theme of POPUP_THEMES) {
       const accent = getThemeAccent(theme);
       expect(accent.primary).toMatch(/^#[0-9a-f]{6}$/);

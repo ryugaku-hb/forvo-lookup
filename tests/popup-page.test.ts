@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { STORAGE_KEYS } from "@/core/constants";
+import { POPUP_THEMES, STORAGE_KEYS } from "@/core/constants";
 
 /** 与 src/popup/popup.html 保持一致的最小结构，只保留页面逻辑用到的元素。 */
 const POPUP_HTML = `
@@ -26,7 +26,10 @@ const POPUP_HTML = `
     <span class="toggle-text" data-i18n="jumpOnDoubleClickLabel"></span>
   </label>
   <button class="button" id="saveSettingsButton" data-i18n="saveButton"></button>
-  <p class="status" id="statusMessage" role="status"></p>
+  <footer class="popup-footer">
+    <p class="status" id="statusMessage" role="status"></p>
+    <p class="version" id="versionLabel"></p>
+  </footer>
 </main>
 `;
 
@@ -62,6 +65,7 @@ function stubChrome(
   });
 
   vi.stubGlobal("chrome", {
+    runtime: { getManifest: () => ({ version: "1.2.3" }) },
     storage: {
       local: { get, set },
       onChanged: { addListener, removeListener },
@@ -119,6 +123,14 @@ describe("initPopupPage 初始化渲染", () => {
     expect(el("statusMessage").textContent).toBe("");
     expect(el<HTMLSelectElement>("extensionLangSelect").value).toBe("ja");
     expect(el<HTMLSelectElement>("forvoPageLangSelect").value).toBe("ko");
+  });
+
+  it("页脚显示扩展版本号，取值来自 manifest", async () => {
+    stubChrome({});
+
+    await loadPopupPage();
+
+    expect(el("versionLabel").textContent).toBe("v1.2.3");
   });
 
   it("把文案写进 data-i18n 元素，并按分组渲染 Forvo 语言下拉框", async () => {
@@ -194,6 +206,20 @@ describe("保存设置", () => {
     expect(status.classList.contains("is-error")).toBe(false);
     expect(status.classList.contains("is-entering")).toBe(true);
     expect(document.documentElement.lang).toBe("ko");
+  });
+
+  it("成功提示两秒多后自动退场，页脚版本号重新露出来", async () => {
+    stubChrome();
+    await loadPopupPage();
+
+    el<HTMLButtonElement>("saveSettingsButton").click();
+    await vi.waitFor(() =>
+      expect(el("statusMessage").textContent).not.toBe(""),
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 2600));
+
+    expect(el("statusMessage").textContent).toBe("");
   });
 
   it("开关状态会一并写入存储", async () => {
@@ -281,7 +307,11 @@ describe("主题色板", () => {
 
     expect(document.documentElement.dataset.theme).toBe("dark");
     const swatches = document.querySelectorAll("#themeSwatches .swatch");
-    expect(swatches).toHaveLength(7);
+    // 数量跟着 POPUP_THEMES 走，增删配色不用回来改这条
+    expect(swatches).toHaveLength(POPUP_THEMES.length);
+    expect(
+      Array.from(swatches, (swatch) => swatch.getAttribute("data-theme")),
+    ).toEqual([...POPUP_THEMES]);
     expect(
       document
         .querySelector<HTMLButtonElement>('.swatch[data-theme="dark"]')

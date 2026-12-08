@@ -42,8 +42,15 @@ const THEME_LABEL_KEYS = {
   violet: "themeViolet",
   rose: "themeRose",
   amber: "themeAmber",
+  pink: "themePink",
+  forest: "themeForest",
   slate: "themeSlate",
+  sky: "themeSky",
+  lime: "themeLime",
+  fuchsia: "themeFuchsia",
+  navy: "themeNavy",
   dark: "themeDark",
+  midnight: "themeMidnight",
 } as const satisfies Record<PopupTheme, keyof OptionsStrings>;
 
 /** 当前选中的主题。点色板即写盘，这里与存储保持一致。 */
@@ -56,6 +63,12 @@ let themeRippleTimer: number | undefined;
 /** 保存按钮的按压波纹与完成扫光定时器。 */
 let savePressTimer: number | undefined;
 let buttonSheenTimer: number | undefined;
+
+/** 状态提示的退场定时器。 */
+let statusTimer: number | undefined;
+
+/** 成功提示停留时长：够看清，又不至于一直挡着页脚的版本号。 */
+const SUCCESS_MESSAGE_DURATION = 2400;
 
 /** 涟漪起点：相对卡片宽高的百分比，正好喂给 CSS 的 radial-gradient。 */
 interface RippleOrigin {
@@ -81,9 +94,18 @@ function setStatus(
   statusMessage.classList.toggle("is-shaking", tone === "error");
   statusMessage.classList.remove("is-entering");
 
-  if (message) {
-    void statusMessage.offsetWidth;
-    statusMessage.classList.add("is-entering");
+  window.clearTimeout(statusTimer);
+
+  if (!message) return;
+
+  void statusMessage.offsetWidth;
+  statusMessage.classList.add("is-entering");
+
+  // 成功提示自己退场，版本号才能回到页脚；失败提示留在屏幕上等用户处理
+  if (tone === "success") {
+    statusTimer = window.setTimeout(() => {
+      setStatus("");
+    }, SUCCESS_MESSAGE_DURATION);
   }
 }
 
@@ -376,7 +398,19 @@ async function saveSettings(): Promise<void> {
  * // src/popup/popup.ts
  * initPopupPage().catch((error) => console.error(error));
  */
+/**
+ * 把扩展版本号填进页脚。
+ *
+ * 直接问 manifest，不写死常量：版本号只在 package.json / dist 里维护一份，
+ * 这里跟着走，发版后弹窗里看到的立刻就是新号。
+ */
+function renderVersion(): void {
+  const version = chrome.runtime?.getManifest?.().version;
+  dom.versionLabel.textContent = version ? `v${version}` : "";
+}
+
 export async function initPopupPage(): Promise<void> {
+  renderVersion();
   await refreshFromStorage();
 
   // 切界面语言时即时预览：只改文案与分组标题，落盘仍靠「保存」

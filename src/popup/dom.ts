@@ -30,4 +30,5 @@ export const dom = {
   saveSettingsButton:
     requireElementById<HTMLButtonElement>("saveSettingsButton"),
   statusMessage: requireElementById<HTMLParagraphElement>("statusMessage"),
+  versionLabel: requireElementById<HTMLParagraphElement>("versionLabel"),
 } as const;

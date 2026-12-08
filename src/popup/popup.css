@@ -82,6 +82,78 @@
 }
 
 /* 深色：仍走 teal，但把底色与文字整体反转；主色提亮，按钮改用深色文字 */
+/* 天蓝：最通用的「链接蓝」，配长词表也不刺眼 */
+:root[data-theme="sky"] {
+  --bg: #f2f8fc;
+  --label: #1f3a4d;
+  --muted: #5b7284;
+  --border: #d6e4ee;
+  --switch-off: #d3e0ea;
+  --primary: #0369a1; /* sky-700 */
+  --primary-hover: #075985;
+  --primary-ring: rgb(3 105 161 / 0.3);
+}
+
+/* 樱粉：比玫瑰更甜、比洋红更暖，落在两者之间 */
+:root[data-theme="pink"] {
+  --bg: #fdf4f8;
+  --label: #4a2436;
+  --muted: #82606f;
+  --border: #eed6e2;
+  --switch-off: #ecd3df;
+  --primary: #db2777; /* pink-600 */
+  --primary-hover: #be185d;
+  --primary-ring: rgb(219 39 119 / 0.3);
+}
+
+/* 森林：纯正的草绿，比深青更「亮一档」 */
+:root[data-theme="forest"] {
+  --bg: #f2f8f4;
+  --label: #1e3a2a;
+  --muted: #5b7264;
+  --border: #d6e6dc;
+  --switch-off: #d3e3d8;
+  --primary: #15803d; /* green-700 */
+  --primary-hover: #166534;
+  --primary-ring: rgb(21 128 61 / 0.3);
+}
+
+/* 青柠：偏苔绿的橄榄色，和满屏的蓝词表反差最大 */
+:root[data-theme="lime"] {
+  --bg: #f6f8ee;
+  --label: #3a4028;
+  --muted: #6b7355;
+  --border: #e2e6d2;
+  --switch-off: #dfe4cd;
+  --primary: #3f6212; /* lime-800：白字才够对比度 */
+  --primary-hover: #365314;
+  --primary-ring: rgb(63 98 18 / 0.3);
+}
+
+/* 洋红：比玫瑰更亮更跳，适合想一眼找到按钮的人 */
+:root[data-theme="fuchsia"] {
+  --bg: #fbf3fc;
+  --label: #45264a;
+  --muted: #7a5b7f;
+  --border: #ead6ec;
+  --switch-off: #e8d2ea;
+  --primary: #a21caf; /* fuchsia-700 */
+  --primary-hover: #86198f;
+  --primary-ring: rgb(162 28 175 / 0.3);
+}
+
+/* 藏青：比靛蓝更暗更沉，偏正式 */
+:root[data-theme="navy"] {
+  --bg: #f2f4fa;
+  --label: #2a3350;
+  --muted: #5f6a86;
+  --border: #d8ddec;
+  --switch-off: #d5dbeb;
+  --primary: #1e3a8a; /* blue-900 */
+  --primary-hover: #172554;
+  --primary-ring: rgb(30 58 138 / 0.3);
+}
+
 :root[data-theme="dark"] {
   --bg: #0f1115;
   --surface: #1a1d23;
@@ -217,11 +289,13 @@ button {
   border-top: 1px solid var(--border);
 }
 
-/* 主题色板：一排圆形色点，选中态加焦点环 */
+/* 主题色板：圆形色点，固定 7 列 —— 十四套正好两行，右边不留空 */
 .themes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(7, 26px);
+  /* 列间距交给 space-between 均分：七个点正好贴着卡片左右内边距，右边不留空 */
+  justify-content: space-between;
+  gap: 8px 0;
 }
 
 .swatch {
@@ -271,10 +345,53 @@ button {
 .swatch[data-theme="slate"] {
   --swatch: #334155;
 }
+/* 午夜：深色 + 冷蓝主色，与上方深色的青绿主色区分开 */
+:root[data-theme="midnight"] {
+  --bg: #0b1220;
+  --surface: #151b28;
+  --text: #e6eaf2;
+  --label: #c3c9d6;
+  --muted: #868fa0;
+  --border: #2b3242;
+  --switch-off: #333a4a;
+  --primary: #38bdf8; /* sky-400：深底上用亮蓝 */
+  --primary-hover: #7dd3fc;
+  --primary-ring: rgb(56 189 248 / 0.35);
+  --button-text: #062a3a;
+  --success: #4ade80;
+  --danger: #f87171;
+  --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+}
+:root[data-theme="midnight"] .select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none' stroke='%23c3c9d6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+}
+.swatch[data-theme="sky"] {
+  --swatch: #0369a1;
+}
+.swatch[data-theme="pink"] {
+  --swatch: #db2777;
+}
+.swatch[data-theme="forest"] {
+  --swatch: #15803d;
+}
+.swatch[data-theme="lime"] {
+  --swatch: #3f6212;
+}
+.swatch[data-theme="fuchsia"] {
+  --swatch: #a21caf;
+}
+.swatch[data-theme="navy"] {
+  --swatch: #1e3a8a;
+}
 .swatch[data-theme="dark"] {
   /* 比深色卡片略亮一档，否则在深色主题里只剩一圈描边 */
   --swatch: #2a2f38;
   border-color: #8b9099;
+}
+.swatch[data-theme="midnight"] {
+  /* 深色底 + 亮蓝描边，与上一个深色点区分 */
+  --swatch: #1b2434;
+  border-color: #38bdf8;
 }
 
 .toggles {
@@ -437,11 +554,37 @@ button {
     0 0 0 4px var(--primary-ring);
 }
 
+/* 状态行与版本号同一行：卡片里子元素间距是 16px，若让版本独占一行，
+   按钮下面会空出三行高度。这里收成一行，谁出现谁居中。 */
+.popup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 16px;
+  margin-top: -6px;
+}
+
 .status {
+  flex: 0 0 auto;
   min-height: 16px;
   margin: 0;
   font-size: 12px;
   text-align: center;
+}
+
+/* 提示与版本号互斥：同一行只留一条信息，避免两段小字挤在一起 */
+.status:not(:empty) + .version {
+  display: none;
+}
+
+/* 版本号：比正文更退后一层，不参与视觉层级 */
+.version {
+  margin: 0 auto;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--muted);
+  letter-spacing: 0.02em;
 }
 
 .status.is-success {

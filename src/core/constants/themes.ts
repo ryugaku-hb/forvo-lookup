@@ -7,13 +7,22 @@
  * 改 id 或增删主题时必须同步 CSS、`POPUP_THEME_ACCENTS` 与六份 `locales/options/*.json` 的文案键。
  */
 export const POPUP_THEMES = [
+  // 第一行：冷色，从青绿一路走到樱粉
   "teal",
+  "sky",
+  "navy",
   "indigo",
   "violet",
+  "fuchsia",
+  "pink",
+  // 第二行：暖色 → 中性 → 深色
   "rose",
   "amber",
+  "lime",
+  "forest",
   "slate",
   "dark",
+  "midnight",
 ] as const;
 
 /** 主题标识，作为 `data-theme` 属性值写进 `<html>`。 */
@@ -44,11 +53,11 @@ export interface ThemeAccent {
   primaryHover: string;
   /** 按钮文字色，深色主题要用深字才看得清。 */
   text: string;
-  /** 投影颜色，跟着主色走，避免七种配色都拖一条灰影。 */
+  /** 投影颜色，跟着主色走，避免十四套配色都拖一条灰影。 */
   ring: string;
 }
 
-/** 七套配色在悬浮按钮上的实际色值。 */
+/** 十四套配色在悬浮按钮上的实际色值。 */
 export const POPUP_THEME_ACCENTS: Record<PopupTheme, ThemeAccent> = {
   teal: {
     primary: "#0f766e",
@@ -86,11 +95,53 @@ export const POPUP_THEME_ACCENTS: Record<PopupTheme, ThemeAccent> = {
     text: "#ffffff",
     ring: "rgb(51 65 85 / 0.28)",
   },
+  sky: {
+    primary: "#0369a1",
+    primaryHover: "#075985",
+    text: "#ffffff",
+    ring: "rgb(3 105 161 / 0.3)",
+  },
+  lime: {
+    primary: "#3f6212",
+    primaryHover: "#365314",
+    text: "#ffffff",
+    ring: "rgb(63 98 18 / 0.3)",
+  },
+  fuchsia: {
+    primary: "#a21caf",
+    primaryHover: "#86198f",
+    text: "#ffffff",
+    ring: "rgb(162 28 175 / 0.3)",
+  },
+  navy: {
+    primary: "#1e3a8a",
+    primaryHover: "#172554",
+    text: "#ffffff",
+    ring: "rgb(30 58 138 / 0.3)",
+  },
+  pink: {
+    primary: "#db2777",
+    primaryHover: "#be185d",
+    text: "#ffffff",
+    ring: "rgb(219 39 119 / 0.3)",
+  },
+  forest: {
+    primary: "#15803d",
+    primaryHover: "#166534",
+    text: "#ffffff",
+    ring: "rgb(21 128 61 / 0.3)",
+  },
   dark: {
     primary: "#14b8a6",
     primaryHover: "#2dd4bf",
     text: "#06231f",
     ring: "rgb(20 184 166 / 0.35)",
+  },
+  midnight: {
+    primary: "#38bdf8",
+    primaryHover: "#7dd3fc",
+    text: "#062a3a",
+    ring: "rgb(56 189 248 / 0.35)",
   },
 };
 
