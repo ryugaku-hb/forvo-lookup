@@ -14,11 +14,12 @@
 import { getThemeAccent, type PopupTheme } from "@/core/constants/themes";
 import type { ExtensionOptions } from "@/core/settings";
 
+import { normalizeSelection } from "@/core/selection-text";
+
 import {
   BUTTON_PLACEMENTS,
   computeFloatingButtonPosition,
   isEditableTarget,
-  normalizeSelection,
   type ButtonPlacement,
   type ButtonPosition,
   type RectLike,

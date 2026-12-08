@@ -5,6 +5,7 @@
  * 抛出的东西没有人接，只会变成控制台里一条未处理的 rejection。
  */
 import { getContextMenuAction } from "@/core/constants";
+import { normalizeSelection } from "@/core/selection-text";
 
 import { openForvoPage } from "../open-forvo";
 
@@ -20,9 +21,11 @@ export async function handleContextMenuClick(
 ): Promise<void> {
   try {
     const tabId = tab?.id;
-    const selectedText = info.selectionText?.trim();
+    // 与悬浮按钮共用同一套归一化：折叠空白、剥掉首尾标点、截断到 100 字。
+    // 只 trim 的话，选中「Hello,」会在 URL 里带上逗号，Forvo 查不到任何发音。
+    const selectedText = normalizeSelection(info.selectionText);
 
-    // 选中空白、或在没有标签页的上下文（例如部分扩展页面）里点击，都直接忽略
+    // 选中空白、纯标点，或在没有标签页的上下文（例如部分扩展页面）里点击，都直接忽略
     if (!tabId || !selectedText) {
       console.warn("[context-menu] 忽略无效点击：缺少标签页或选中文本");
       return;

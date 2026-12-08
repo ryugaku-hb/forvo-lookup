@@ -37,7 +37,10 @@ function stubChrome({
     created.length = 0;
   });
 
-  const tabsCreate = vi.fn(async () => ({}));
+  // 记下传给 chrome.tabs.create 的参数，后面几个用例要取 URL 里的查询词
+  const tabsCreate = vi.fn(
+    async (props: chrome.tabs.CreateProperties) => props,
+  );
 
   const get = vi.fn(async (keys: readonly string[]) => {
     const result: Record<string, unknown> = {};
@@ -255,6 +258,42 @@ describe("handleContextMenuClick", () => {
       windowId: 7,
       active: true,
     });
+  });
+
+  it("选区带首尾标点时先剥标点，和悬浮按钮查的是同一个词", async () => {
+    const chrome = stubChrome();
+    const { handleContextMenuClick } =
+      await import("@/background/context-menu/handler");
+
+    // 中文引号加英文逗号，拖选时最容易顺手框进去的组合
+    await handleContextMenuClick(
+      { menuItemId: "forvo_search", selectionText: "  “Hello,”  " } as never,
+      tab as never,
+    );
+
+    expect(chrome.tabsCreate).toHaveBeenCalledWith(
+      expect.objectContaining({ url: "https://zh.forvo.com/search/Hello" }),
+    );
+  });
+
+  it("选中整段文字时按上限截断，不把长文塞进 URL", async () => {
+    const chrome = stubChrome();
+    const { handleContextMenuClick } =
+      await import("@/background/context-menu/handler");
+
+    await handleContextMenuClick(
+      {
+        menuItemId: "forvo_search",
+        selectionText: "word ".repeat(60),
+      } as never,
+      tab as never,
+    );
+
+    const url = chrome.tabsCreate.mock.calls[0]?.[0]?.url ?? "";
+    const query = decodeURIComponent(url.split("/search/")[1] ?? "");
+    expect(query.length).toBeLessThanOrEqual(100);
+    // 截断点正好落在空格上时，末尾不能留下 %20
+    expect(query.endsWith(" ")).toBe(false);
   });
 
   it("没有选中文本或标签页时不动手，只留一条警告", async () => {

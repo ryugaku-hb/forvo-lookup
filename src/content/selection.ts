@@ -4,8 +4,6 @@
  * 这些函数不碰 DOM 事件、不碰 `chrome.*`，只做「字符串怎么裁」「坐标放哪里」
  * 这类可计算的判断，方便直接单测——内容脚本本身很难在测试里跑起来。
  */
-import { MAX_SELECTION_LENGTH } from "@/core/constants";
-
 /** 视口内的矩形，字段与 `DOMRect` 对齐，测试里可以手写。 */
 export interface RectLike {
   top: number;
@@ -52,36 +50,11 @@ export interface FloatingButtonOptions {
   placement?: ButtonPlacement;
 }
 
-/** 首尾需要剥掉的标点：ASCII 标点与中英文全角标点都在 `\p{P}` 里。 */
-const EDGE_PUNCTUATION = /^[\s\p{P}]+|[\s\p{P}]+$/gu;
-
 /** 默认定距：8px 既不贴字，也不飘太远。 */
 const DEFAULT_GAP = 8;
 
 /** 默认边距：贴边会被圆角或滚动条吃掉。 */
 const DEFAULT_MARGIN = 8;
-
-/**
- * 把选区原文归一化成可查询的关键词。
- *
- * 三步：折叠连续空白、剥掉首尾标点、按 `MAX_SELECTION_LENGTH` 截断。
- *
- * 剥标点是因为用户拖选时很自然会把逗号、引号、句号一起框进去，
- * 而 Forvo 只认单词，`Forvo,` 这种查询词查不到任何结果。
- *
- * @example
- * normalizeSelection("  Hello,\n  world  "); // "Hello, world"
- * normalizeSelection("“Pronunciation”。"); // "Pronunciation"
- */
-export function normalizeSelection(rawText: string | null | undefined): string {
-  if (!rawText) return "";
-
-  const collapsed = rawText.replace(/\s+/g, " ").trim();
-  const unpunctuated = collapsed.replace(EDGE_PUNCTUATION, "").trim();
-
-  // 整段都是标点（例如只选中一个「。」）时，剥完就空了，直接当作没选中
-  return unpunctuated.slice(0, MAX_SELECTION_LENGTH);
-}
 
 /**
  * 判断事件目标是否位于可编辑区域。

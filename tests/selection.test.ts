@@ -5,9 +5,9 @@ import {
   BUTTON_PLACEMENTS,
   computeFloatingButtonPosition,
   isEditableTarget,
-  normalizeSelection,
 } from "@/content/selection";
 import { MAX_SELECTION_LENGTH } from "@/core/constants";
+import { normalizeSelection } from "@/core/selection-text";
 
 describe("normalizeSelection", () => {
   it("空值与空白返回空串", () => {
