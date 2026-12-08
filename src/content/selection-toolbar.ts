@@ -19,6 +19,7 @@ import {
   computeFloatingButtonPosition,
   isEditableTarget,
   normalizeSelection,
+  type ButtonPlacement,
   type ButtonPosition,
   type RectLike,
 } from "./selection";
@@ -31,6 +32,14 @@ const BUTTON_SIZE = { width: 64, height: 32 };
 
 /** 选区停止变化多久后视为「选完了」，用于 selectionchange 兜底。 */
 const SELECTION_SETTLE_DELAY = 220;
+
+/**
+ * 判定「位置没变」的容差（像素）。
+ *
+ * 同一个选区在不同事件里量出来的矩形会有零点几像素的抖动，卡得太死就等于没去重，
+ * 按钮会为了那一像素重新定位、重播动画。
+ */
+const POSITION_JITTER = 4;
 
 /**
  * 按钮最多能离选区多远。
@@ -94,6 +103,13 @@ export class SelectionToolbar {
 
   /** 当前按钮代表的查询词。 */
   private pendingQuery = "";
+
+  /** 上一次真正显示出去的「词 + 落位 + 位置」，用来吞掉重复的同步请求。 */
+  private shownKey = "";
+
+  /** 上一次显示用的词与落位：同一个词重复同步时沿用，不重新打分。 */
+  private shownQuery = "";
+  private shownPlacement: ButtonPlacement = "below";
 
   /** 来自设置的开关，默认都不开，等 `setOptions` 注入真实值。 */
   private options: Pick<
@@ -334,16 +350,46 @@ export class SelectionToolbar {
     const host = this.hostElement;
     if (!button || !host) return;
 
-    const position = this.pickShowPosition(anchorRect);
+    const wasHidden = host.style.display !== "block";
+
+    // 一次鼠标选区会连着触发三条路（mouseup、pointerup、220ms 后的 selectionchange）。
+    // 同一个词已经在显示了，就沿用上次挑好的落位、只跟着选区平移，不再重新打分——
+    // 重新打分时页面可能刚发生一点位移（字体加载、图片撑开），分数变了就会翻到另一侧，
+    // 看上去就是按钮先上一后下地跳一下。
+    const reusePlacement = !wasHidden && this.shownQuery === query;
+    const picked = reusePlacement
+      ? {
+          placement: this.shownPlacement,
+          position: computeFloatingButtonPosition(
+            anchorRect,
+            { width: window.innerWidth, height: window.innerHeight },
+            BUTTON_SIZE,
+            { placement: this.shownPlacement },
+          ),
+        }
+      : this.pickShowPosition(anchorRect);
+
+    const key = `${query}|${picked.placement}|${Math.round(
+      picked.position.top / POSITION_JITTER,
+    )}|${Math.round(picked.position.left / POSITION_JITTER)}`;
+    if (this.shownKey === key) return;
+
+    const position = picked.position;
 
     this.pendingQuery = query;
+    this.shownKey = key;
+    this.shownQuery = query;
+    this.shownPlacement = picked.placement;
     host.style.transform = `translate(${position.left}px, ${position.top}px)`;
     host.style.display = "block";
 
-    // 每次重新显示都重放一次入场动画，让它跟着选区一起出现
-    button.style.animation = "none";
-    void button.offsetWidth;
-    button.style.animation = "";
+    // 只在「从无到有」时播一次入场动画。已经在显示、只是换了个位置时不重播，
+    // 否则每次同步都要淡入一次，看上去就是不停地闪。
+    if (wasHidden) {
+      button.style.animation = "none";
+      void button.offsetWidth;
+      button.style.animation = "";
+    }
   }
 
   /**
@@ -353,10 +399,14 @@ export class SelectionToolbar {
    * 取压字最少的那个，同分则按上面的顺序取靠前的——于是密集排版的页面上，
    * 按钮会翻到上方那行文字较少的空白处，而不是横躺在下一行正文上。
    */
-  private pickShowPosition(anchorRect: RectLike): ButtonPosition {
+  private pickShowPosition(anchorRect: RectLike): {
+    placement: ButtonPlacement;
+    position: ButtonPosition;
+  } {
     const viewport = { width: window.innerWidth, height: window.innerHeight };
 
-    let best: ButtonPosition | null = null;
+    let best: ButtonPlacement | null = null;
+    let bestPosition: ButtonPosition | null = null;
     let bestScore = Number.POSITIVE_INFINITY;
 
     for (const placement of BUTTON_PLACEMENTS) {
@@ -370,15 +420,19 @@ export class SelectionToolbar {
 
       // 严格小于才替换，保证同分时保留排在前面的落位
       if (score < bestScore) {
-        best = position;
+        best = placement;
+        bestPosition = position;
         bestScore = score;
       }
       if (score === 0) break;
     }
 
-    return (
-      best ?? computeFloatingButtonPosition(anchorRect, viewport, BUTTON_SIZE)
-    );
+    return {
+      placement: best ?? "below",
+      position:
+        bestPosition ??
+        computeFloatingButtonPosition(anchorRect, viewport, BUTTON_SIZE),
+    };
   }
 
   /**
@@ -438,6 +492,10 @@ export class SelectionToolbar {
         : [];
 
     for (const element of stack) {
+      // 按钮已经显示时，它自己也在图层链里。宿主上的「Forvo」会被当成页面文字，
+      // 于是每个候选都多记一笔，同分后一律退回「下方」——按钮就先上后下地跳一下。
+      if (this.isOwnElement(element)) continue;
+
       if (
         element.shadowRoot &&
         this.rootHasTextAt(element.shadowRoot, x, y, depth + 1)
@@ -448,6 +506,15 @@ export class SelectionToolbar {
     }
 
     return false;
+  }
+
+  /** 是不是自己注入的节点（宿主元素，或按钮所在的影子树）。 */
+  private isOwnElement(element: Element): boolean {
+    if (!this.hostElement) return false;
+    return (
+      element === this.hostElement ||
+      element.getRootNode() === this.hostElement.shadowRoot
+    );
   }
 
   /** 单个元素的文字是否盖住该点（限流，避免在超大页面上逐个节点量下去）。 */
@@ -487,6 +554,8 @@ export class SelectionToolbar {
   /** 收起并清空待查询词。 */
   private hide(): void {
     this.pendingQuery = "";
+    this.shownKey = "";
+    this.shownQuery = "";
     if (this.hostElement) this.hostElement.style.display = "none";
   }
 

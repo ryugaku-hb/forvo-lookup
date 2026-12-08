@@ -227,6 +227,100 @@ describe("SelectionToolbar", () => {
     expect(hostElement()?.style.transform).toBe("translate(68px, 60px)");
   });
 
+  it("同一个词重复同步时沿用落位，不会翻到另一侧", () => {
+    toolbar = new SelectionToolbar(vi.fn());
+    toolbar.setOptions({
+      showSelectionButton: true,
+      jumpOnDoubleClick: false,
+      popupTheme: "teal",
+    });
+    toolbar.start();
+
+    selectWord();
+
+    // 下方压着一行字，正常判断会翻到上方
+    const other = document.createElement("p");
+    other.textContent = "another line";
+    document.body.append(other);
+
+    Object.defineProperty(document, "elementsFromPoint", {
+      configurable: true,
+      value: () => [other],
+    });
+    Object.defineProperty(Range.prototype, "getClientRects", {
+      configurable: true,
+      value: () => [{ top: 128, bottom: 148, left: 0, right: 1000 }],
+    });
+
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+    expect(hostElement()?.style.transform).toBe("translate(68px, 60px)");
+
+    // 页面内容变了（下方那行字消失）：重新打分的话会退回「下方」，
+    // 但同一个词应该守住已经挑好的落位，否则按钮就会先上一后下地跳。
+    Object.defineProperty(document, "elementsFromPoint", {
+      configurable: true,
+      value: () => [],
+    });
+
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+
+    expect(hostElement()?.style.transform).toBe("translate(68px, 60px)");
+  });
+
+  it("按钮已经显示时，它自己不会被当成页面文字", () => {
+    toolbar = new SelectionToolbar(vi.fn());
+    toolbar.setOptions({
+      showSelectionButton: true,
+      jumpOnDoubleClick: false,
+      popupTheme: "teal",
+    });
+    toolbar.start();
+
+    const paragraph = selectWord();
+
+    // 下方 y 128–148 压着一行字，正确落位应该翻到上方
+    const other = document.createElement("p");
+    other.textContent = "another line";
+    document.body.append(other);
+
+    // 关键：按钮显示后它自己也在图层链最上面，和真实浏览器的行为一致
+    Object.defineProperty(document, "elementsFromPoint", {
+      configurable: true,
+      value: () => {
+        const host = hostElement();
+        const button = host?.shadowRoot?.querySelector("button");
+        const visible = host ? host.style.display !== "none" : false;
+        return visible && button ? [button, other] : [other];
+      },
+    });
+    Object.defineProperty(Range.prototype, "getClientRects", {
+      configurable: true,
+      value: () => [{ top: 128, bottom: 148, left: 0, right: 1000 }],
+    });
+
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+    expect(hostElement()?.style.transform).toBe("translate(68px, 60px)");
+
+    // 换一个词（矩形没变）：重新同步时也不能因为按钮自己退回下方
+    const textNode = paragraph.firstChild;
+    if (!textNode) throw new Error("缺少文本节点");
+    const range = document.createRange();
+    range.setStart(textNode, 14);
+    range.setEnd(textNode, 23);
+
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+
+    expect(hostElement()?.style.transform).toBe("translate(68px, 60px)");
+  });
+
   it("关掉开关后不再出现", () => {
     toolbar = new SelectionToolbar(vi.fn());
     toolbar.setOptions({
