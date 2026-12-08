@@ -113,22 +113,22 @@ npm run build
 
 ### 6.3. 测试
 
-`tests/` 用 Vitest 跑纯逻辑、可打桩的 chrome API，以及用 `happy-dom` 渲染的弹窗交互（每个 DOM 用例文件顶部用 `// @vitest-environment happy-dom` 单独切换环境），当前共 12 个文件、123 个用例：
+`tests/` 用 Vitest 跑纯逻辑、可打桩的 chrome API，以及用 `happy-dom` 渲染的弹窗交互（每个 DOM 用例文件顶部用 `// @vitest-environment happy-dom` 单独切换环境），当前共 12 个文件、130 个用例：
 
-| 测试文件                         | 环境      | 覆盖内容                                                                                                               |
-| -------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `forvo-url.test.ts`              | node      | Forvo URL 拼接：主域名/子域名、路径、URL 编码、非法参数抛错                                                            |
-| `context-menu-lifecycle.test.ts` | node      | 监听同步注册与注销、按语言重建菜单、点击后开标签页（含窗口与异常）                                                     |
-| `background-messages.test.ts`    | node      | 消息守卫、异步回执 `{ ok }`、开标签页失败时记日志并回 `ok:false`                                                       |
-| `content-open-forvo.test.ts`     | node      | 后台成功时不重复开页；应答失败、消息抛错、不回包时自行兜底开页                                                         |
-| `options-storage.test.ts`        | node      | 设置读取默认值与回退、五个键的读写、脏数据守卫、只写主题的入口、写入失败抛错                                           |
-| `settings-merge.test.ts`         | node      | 单个存储键变化合并成新设置：字段互不影响、脏值与删除键回退默认、未知键原样返回                                         |
-| `selection.test.ts`              | happy-dom | 选区文本归一化与截断、可编辑区域判断、悬浮按钮定位与夹取                                                               |
-| `selection-toolbar.test.ts`      | happy-dom | 选区变化兜底弹按钮、点击回传查询词并收起、避让正文与压字判定、同词沿用落位、按钮不把自己算作页面文字、开关关闭时不出现 |
-| `popup-page.test.ts`             | happy-dom | 初始化渲染、保存成功/失败提示、非法值回退、切语言预览、外部变更刷新                                                    |
-| `i18n.test.ts`                   | node      | 两处文案的六语言文件齐全、键集合一致、值非空、查询服务可用                                                             |
-| `constants.test.ts`              | node      | 菜单动作与 ID 双向映射、语言代码守卫、存储键守卫                                                                       |
-| `localization.test.ts`           | node      | `__MSG__` 占位与 `default_locale`、六种 `_locales` 键集合与文案非空                                                    |
+| 测试文件                         | 环境      | 覆盖内容                                                                                                                                     |
+| -------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `forvo-url.test.ts`              | node      | Forvo URL 拼接：主域名/子域名、路径、URL 编码、非法参数抛错；`isForvoHost` 识别主域与语言子域                                                |
+| `context-menu-lifecycle.test.ts` | node      | 监听同步注册与注销、按语言重建菜单、点击后开标签页（含窗口与异常）                                                                           |
+| `background-messages.test.ts`    | node      | 消息守卫、异步回执 `{ ok }`、开标签页失败时记日志并回 `ok:false`                                                                             |
+| `content-open-forvo.test.ts`     | node      | 后台成功时不重复开页；应答失败、消息抛错、不回包时自行兜底开页                                                                               |
+| `options-storage.test.ts`        | node      | 设置读取默认值与回退、五个键的读写、脏数据守卫、只写主题的入口、写入失败抛错                                                                 |
+| `settings-merge.test.ts`         | node      | 单个存储键变化合并成新设置：字段互不影响、脏值与删除键回退默认、未知键原样返回                                                               |
+| `selection.test.ts`              | happy-dom | 选区文本归一化与截断、可编辑区域判断、悬浮按钮定位与夹取                                                                                     |
+| `selection-toolbar.test.ts`      | happy-dom | 选区变化兜底弹按钮、点击回传查询词并收起、避让正文与压字判定、同词沿用落位、双击直跳后按钮不复活、按钮不把自己算作页面文字、开关关闭时不出现 |
+| `popup-page.test.ts`             | happy-dom | 初始化渲染、页脚版本号、保存成功/失败提示、成功提示自动退场、非法值回退、切语言预览、外部变更刷新                                            |
+| `i18n.test.ts`                   | node      | 两处文案的六语言文件齐全、键集合一致、值非空、查询服务可用                                                                                   |
+| `constants.test.ts`              | node      | 菜单动作与 ID 双向映射、语言代码守卫、存储键守卫                                                                                             |
+| `localization.test.ts`           | node      | `__MSG__` 占位与 `default_locale`、六种 `_locales` 键集合与文案非空                                                                          |
 
 弹窗仍然靠加载扩展后手动验证外观；自动测试覆盖的是 DOM 结构与交互结果，不替代真实浏览器里的视觉检查。
 
@@ -147,7 +147,7 @@ npm run build
 1. 改版本号并提交（见下）；
 2. 打标签并推送（标签名必须与 `package.json` 的版本号一致，工作流会校验）：
    ```bash
-   git tag -a v1.1.6 -m "Forvo Lookup 1.1.6"
+   git tag -a v1.1.7 -m "Forvo Lookup 1.1.7"
    git push origin dev --follow-tags
    ```
 3. 工作流会跑完整检查 → 校验标签与 `package.json` 版本是否一致 → 构建 → `npm run zip` → 用 `gh release create` 建 Release 并附上 `forvo-lookup-<版本>.zip`，更新说明由 `--generate-notes` 按 commit 自动生成；
