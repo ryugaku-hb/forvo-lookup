@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  BUTTON_PLACEMENTS,
   computeFloatingButtonPosition,
   isEditableTarget,
   normalizeSelection,
@@ -17,6 +18,25 @@ describe("normalizeSelection", () => {
 
   it("折叠连续空白并去掉首尾空格", () => {
     expect(normalizeSelection("  hello,\n   world  ")).toBe("hello, world");
+  });
+
+  it("剥掉首尾的英文标点", () => {
+    expect(normalizeSelection("Forvo,")).toBe("Forvo");
+    expect(normalizeSelection("(hello)")).toBe("hello");
+    expect(normalizeSelection('"quoted"')).toBe("quoted");
+    expect(normalizeSelection("?")).toBe("");
+  });
+
+  it("剥掉首尾的中文全角标点与引号", () => {
+    expect(normalizeSelection("“发音”。")).toBe("发音");
+    expect(normalizeSelection("「pronunciation」")).toBe("pronunciation");
+    expect(normalizeSelection("……")).toBe("");
+  });
+
+  it("只动首尾，词内的撇号与连字符保留", () => {
+    expect(normalizeSelection("don't")).toBe("don't");
+    expect(normalizeSelection("well-known")).toBe("well-known");
+    expect(normalizeSelection("hello, world.")).toBe("hello, world");
   });
 
   it("超过上限时截断到 MAX_SELECTION_LENGTH", () => {
@@ -68,6 +88,43 @@ describe("computeFloatingButtonPosition", () => {
     );
 
     expect(position.top).toBe(760 - 8 - 32);
+  });
+
+  it("三种落位的优先级是下方、上方、右侧", () => {
+    expect([...BUTTON_PLACEMENTS]).toEqual(["below", "above", "right"]);
+  });
+
+  it("above 落位贴到选区上沿", () => {
+    const position = computeFloatingButtonPosition(
+      { top: 100, left: 200, right: 240, bottom: 120 },
+      viewport,
+      button,
+      { placement: "above" },
+    );
+
+    expect(position).toEqual({ left: 188, top: 100 - 8 - 32 });
+  });
+
+  it("right 落位贴到选区右端并垂直居中", () => {
+    const position = computeFloatingButtonPosition(
+      { top: 100, left: 200, right: 240, bottom: 120 },
+      viewport,
+      button,
+      { placement: "right" },
+    );
+
+    expect(position).toEqual({ left: 248, top: 94 });
+  });
+
+  it("right 落位贴到右边缘时仍夹进视口", () => {
+    const position = computeFloatingButtonPosition(
+      { top: 100, left: 900, right: 990, bottom: 120 },
+      viewport,
+      button,
+      { placement: "right" },
+    );
+
+    expect(position.left).toBe(viewport.width - 8 - button.width);
   });
 
   it("贴近左右边缘时夹进视口", () => {

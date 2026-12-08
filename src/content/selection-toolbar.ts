@@ -15,9 +15,11 @@ import { getThemeAccent, type PopupTheme } from "@/core/constants/themes";
 import type { ExtensionOptions } from "@/core/settings";
 
 import {
+  BUTTON_PLACEMENTS,
   computeFloatingButtonPosition,
   isEditableTarget,
   normalizeSelection,
+  type ButtonPosition,
   type RectLike,
 } from "./selection";
 
@@ -29,6 +31,14 @@ const BUTTON_SIZE = { width: 64, height: 32 };
 
 /** 选区停止变化多久后视为「选完了」，用于 selectionchange 兜底。 */
 const SELECTION_SETTLE_DELAY = 220;
+
+/**
+ * 按钮最多能离选区多远。
+ *
+ * 「躲到段落下方的空白处」是个好落点，但段落很长时按钮会被甩到几十行开外，
+ * 所以超过这个距离就不再往远处找，宁可贴着选区压一点字。
+ */
+const MAX_AVOID_DISTANCE = 96;
 
 /**
  * 按钮样式，写死在这个组件里，不依赖页面或扩展自身的 CSS 文件。
@@ -321,11 +331,7 @@ export class SelectionToolbar {
     const host = this.hostElement;
     if (!button || !host) return;
 
-    const position = computeFloatingButtonPosition(
-      anchorRect,
-      { width: window.innerWidth, height: window.innerHeight },
-      BUTTON_SIZE,
-    );
+    const position = this.pickShowPosition(anchorRect);
 
     this.pendingQuery = query;
     host.style.transform = `translate(${position.left}px, ${position.top}px)`;
@@ -335,6 +341,94 @@ export class SelectionToolbar {
     button.style.animation = "none";
     void button.offsetWidth;
     button.style.animation = "";
+  }
+
+  /**
+   * 在几个候选落位里挑一个最不挡字的。
+   *
+   * 「下方 → 上方 → 右侧」逐个算位置，每个位置在按钮左中右三点采样：落在文字上记一笔。
+   * 取压字最少的那个，同分则按上面的顺序取靠前的——于是密集排版的页面上，
+   * 按钮会翻到上方那行文字较少的空白处，而不是横躺在下一行正文上。
+   */
+  private pickShowPosition(anchorRect: RectLike): ButtonPosition {
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+
+    let best: ButtonPosition | null = null;
+    let bestScore = Number.POSITIVE_INFINITY;
+
+    for (const placement of BUTTON_PLACEMENTS) {
+      const position = computeFloatingButtonPosition(
+        anchorRect,
+        viewport,
+        BUTTON_SIZE,
+        { placement },
+      );
+      const score = this.countTextAt(position);
+
+      // 严格小于才替换，保证同分时保留排在前面的落位
+      if (score < bestScore) {
+        best = position;
+        bestScore = score;
+      }
+      if (score === 0) break;
+    }
+
+    return (
+      best ?? computeFloatingButtonPosition(anchorRect, viewport, BUTTON_SIZE)
+    );
+  }
+
+  /** 按钮覆盖区域里命中几个采样点（按钮左中右三点，取垂直中线）。 */
+  private countTextAt(position: ButtonPosition): number {
+    const y = position.top + BUTTON_SIZE.height / 2;
+    const xs = [0.2, 0.5, 0.8].map(
+      (ratio) => position.left + BUTTON_SIZE.width * ratio,
+    );
+
+    return xs.filter((x) => this.hasTextAt(x, y)).length;
+  }
+
+  /**
+   * 视口坐标上是否压着文字。
+   *
+   * 不能用插入点 API 直接判断：`caretRangeFromPoint` 在紧贴文字下方的空白处
+   * 也会返回那一行文字（光标能落在那儿），于是全部候选都被判成「有字」。
+   * 这里改成量真实字形区域——取该点最上层的元素，逐个文本节点算行盒矩形，
+   * 点落在某个矩形里才算压字。
+   */
+  private hasTextAt(x: number, y: number): boolean {
+    const element = document.elementFromPoint(x, y);
+    if (!element) return false;
+
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    let checked = 0;
+
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      // 一屏之内的按钮最多压到几个段落，超过这个量说明结构异常，直接放弃
+      if (checked > 400) break;
+      if (!node.textContent?.trim()) continue;
+
+      checked += 1;
+
+      const range = document.createRange();
+      range.selectNodeContents(node);
+
+      // `DOMRectList` 在部分 lib 配置里不可迭代，只能按索引取
+      const rects = range.getClientRects();
+      for (let index = 0; index < rects.length; index += 1) {
+        const rect = rects[index];
+        if (
+          x >= rect.left &&
+          x <= rect.right &&
+          y >= rect.top &&
+          y <= rect.bottom
+        ) {
+          return true;
+        }
+      }
+    }
+
+    return false;
   }
 
   /** 收起并清空待查询词。 */

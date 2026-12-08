@@ -162,6 +162,35 @@ describe("SelectionToolbar", () => {
     expect(style).toContain("--forvo-text: #06231f");
   });
 
+  it("下方压着文字时翻到选区上方", () => {
+    toolbar = new SelectionToolbar(vi.fn());
+    toolbar.setOptions({
+      showSelectionButton: true,
+      jumpOnDoubleClick: false,
+      popupTheme: "teal",
+    });
+    toolbar.start();
+
+    selectWord();
+
+    // 伪造一行字：y 128–148 有字，正好盖住「下方」候选（选区 100–120，按钮 128–160）
+    const paragraph = document.createElement("p");
+    paragraph.textContent = "Pronunciation matters";
+    document.body.append(paragraph);
+
+    vi.spyOn(document, "elementFromPoint").mockReturnValue(paragraph);
+    Object.defineProperty(Range.prototype, "getClientRects", {
+      configurable: true,
+      value: () => [{ top: 128, bottom: 148, left: 0, right: 1000 }],
+    });
+
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+
+    // 上空候选落在上方：纵向 100 − 8 − 32 = 60；横向按选区居中 100 − 32 = 68
+    expect(hostElement()?.style.transform).toBe("translate(68px, 60px)");
+  });
+
   it("关掉开关后不再出现", () => {
     toolbar = new SelectionToolbar(vi.fn());
     toolbar.setOptions({
