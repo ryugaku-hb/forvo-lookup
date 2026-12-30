@@ -7,6 +7,7 @@
 import { getContextMenuAction } from "@/core/constants";
 import { normalizeSelection } from "@/core/selection-text";
 
+import { showOpenFailure } from "../action-feedback";
 import { openForvoPage } from "../open-forvo";
 
 /**
@@ -41,5 +42,8 @@ export async function handleContextMenuClick(
     await openForvoPage(selectedText, { action: menuAction, tab });
   } catch (error: unknown) {
     console.error("[context-menu] 处理右键菜单点击失败", error);
+
+    // 这条路径没有内容脚本那种 window.open 兜底，失败必须让用户看得见
+    await showOpenFailure();
   }
 }

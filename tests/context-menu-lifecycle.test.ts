@@ -42,6 +42,17 @@ function stubChrome({
     async (props: chrome.tabs.CreateProperties) => props,
   );
 
+  // 打开失败时会在图标角标上留一个感叹号，断言这里有没有被调用
+  const setBadgeText = vi.fn<
+    (details: chrome.action.BadgeTextDetails) => Promise<void>
+  >(async () => {});
+  const setBadgeBackgroundColor = vi.fn<
+    (details: chrome.action.BadgeColorDetails) => Promise<void>
+  >(async () => {});
+  const setTitle = vi.fn<
+    (details: chrome.action.TitleDetails) => Promise<void>
+  >(async () => {});
+
   const get = vi.fn(async (keys: readonly string[]) => {
     const result: Record<string, unknown> = {};
     for (const key of keys) if (key in store) result[key] = store[key];
@@ -78,6 +89,7 @@ function stubChrome({
       },
     },
     tabs: { create: tabsCreate },
+    action: { setBadgeText, setBadgeBackgroundColor, setTitle },
     runtime,
   });
 
@@ -87,6 +99,9 @@ function stubChrome({
     create,
     removeAll,
     tabsCreate,
+    setBadgeText,
+    setBadgeBackgroundColor,
+    setTitle,
     store,
     clickListeners,
     changeListeners,
@@ -334,12 +349,13 @@ describe("handleContextMenuClick", () => {
     );
   });
 
-  it("开标签页失败时不把异常抛给监听器", async () => {
+  it("开标签页失败时在图标上留下失败角标，不把异常抛给监听器", async () => {
     const chrome = stubChrome();
     chrome.tabsCreate.mockRejectedValueOnce(new Error("no tab"));
     const consoleError = vi
       .spyOn(console, "error")
       .mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     const { handleContextMenuClick } =
       await import("@/background/context-menu/handler");
 
@@ -350,5 +366,20 @@ describe("handleContextMenuClick", () => {
       ),
     ).resolves.toBeUndefined();
     expect(consoleError).toHaveBeenCalled();
+    // 这条路径没有 window.open 兜底，用户只能靠图标上的感叹号知道出了事
+    expect(chrome.setBadgeText).toHaveBeenCalledWith({ text: "!" });
+  });
+
+  it("成功开页后清掉可能残留的失败角标", async () => {
+    const chrome = stubChrome();
+    const { handleContextMenuClick } =
+      await import("@/background/context-menu/handler");
+
+    await handleContextMenuClick(
+      { menuItemId: "forvo_search", selectionText: "hello" } as never,
+      tab as never,
+    );
+
+    expect(chrome.setBadgeText).toHaveBeenCalledWith({ text: "" });
   });
 });

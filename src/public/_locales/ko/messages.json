@@ -7,5 +7,8 @@
   },
   "actionTitle": {
     "message": "Forvo 검색"
+  },
+  "openFailedTitle": {
+    "message": "Forvo를 열지 못했습니다. 다시 시도해 주세요."
   }
 }
