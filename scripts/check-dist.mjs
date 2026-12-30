@@ -34,6 +34,21 @@ const FORBIDDEN_PATTERNS = [
   /\.ts$/,
 ];
 
+/**
+ * 单文件体积预算（原始字节）。
+ *
+ * 扩展资源是本地加载的，不走网络压缩，所以直接看原始大小。
+ * 超出通常意味着某个依赖被整包带进了内容脚本，发版前先查清楚再发。
+ * 数值按当前体积留出约一倍余量，正常改功能碰不到。
+ */
+const SIZE_BUDGETS = [
+  { pattern: /^content\/index\.js$/, maxBytes: 40 * 1024 },
+  { pattern: /^background\/index\.js$/, maxBytes: 16 * 1024 },
+  { pattern: /^popup\/popup\.js$/, maxBytes: 24 * 1024 },
+  // 弹窗 CSS 里有由主题数据生成的变量块，会随主题数量增长
+  { pattern: /^assets\/.*\.css$/, maxBytes: 40 * 1024 },
+];
+
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
@@ -76,6 +91,24 @@ export function checkDist() {
     .filter((rel) => FORBIDDEN_PATTERNS.some((pattern) => pattern.test(rel)));
   if (polluted.length > 0) {
     throw new Error(`dist 里混入了不该发布的文件：${polluted.join("、")}`);
+  }
+
+  // 体积预算：防止某个依赖悄悄把内容脚本撑大，发版前就拦住
+  const oversized = files
+    .map((file) => ({
+      path: relative(distDir, file),
+      bytes: statSync(file).size,
+    }))
+    .filter(({ path, bytes }) =>
+      SIZE_BUDGETS.some(
+        ({ pattern, maxBytes }) => pattern.test(path) && bytes > maxBytes,
+      ),
+    );
+  if (oversized.length > 0) {
+    const detail = oversized
+      .map(({ path, bytes }) => `${path}=${(bytes / 1024).toFixed(1)}KB`)
+      .join("、");
+    throw new Error(`以下产物超出体积预算：${detail}`);
   }
 
   const bytes = files.reduce((sum, file) => sum + statSync(file).size, 0);

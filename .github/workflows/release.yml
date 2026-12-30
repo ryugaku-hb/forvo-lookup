@@ -42,6 +42,14 @@ jobs:
       - name: 构建
         run: npm run build
 
+      # 发版前也要真把 dist 装进 Chromium 跑一遍：装不上、弹窗打不开这类问题
+      # 不能等到用户那边才发现。冒烟测试直接加载 dist，所以放在构建之后。
+      - name: 安装 Playwright 浏览器
+        run: npx playwright install --with-deps chromium
+
+      - name: 冒烟测试
+        run: npm run test:e2e
+
       # 标签必须与 package.json 版本一致，否则包里的 manifest 版本和 Release 名字会打架。
       - name: 校验标签与版本号
         run: |
@@ -57,11 +65,24 @@ jobs:
       - name: 打包 zip
         run: npm run zip
 
+      # CHANGELOG 是用户可读的发版说明来源；万一这一版忘了写，退回自动生成的 notes。
+      - name: 提取更新日志
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if node scripts/release-notes.mjs "$VERSION" > release-notes.md; then
+            echo "HAS_RELEASE_NOTES=true" >> "$GITHUB_ENV"
+          fi
+
       - name: 创建 Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          NOTES="--generate-notes"
+          if [ "${HAS_RELEASE_NOTES:-}" = "true" ]; then
+            NOTES="--notes-file release-notes.md"
+          fi
+
           gh release create "$GITHUB_REF_NAME" \
             "release/forvo-lookup-${GITHUB_REF_NAME#v}.zip" \
             --title "$GITHUB_REF_NAME" \
-            --generate-notes
+            $NOTES
