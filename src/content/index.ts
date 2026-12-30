@@ -8,24 +8,14 @@
  * 但后台可能没响应（Service Worker 未唤醒、注册失败、`tabs.create` 报错），
  * 所以这里带一条兜底：后台说没开成，就自己 `window.open` 开。
  */
-import {
-  DEFAULT_EXTENSION_LANG_CODE,
-  DEFAULT_FORVO_LANG_CODE,
-  DEFAULT_JUMP_ON_DOUBLE_CLICK,
-  DEFAULT_POPUP_THEME,
-  DEFAULT_SHOW_SELECTION_BUTTON,
-  STORAGE_KEYS,
-} from "@/core/constants";
-import {
-  type ExtensionOptions,
-  mergeSettingsChange,
-  settingsStorage,
-} from "@/core/settings";
+import { DEFAULT_FORVO_LANG_CODE, STORAGE_KEYS } from "@/core/constants";
+import { type ExtensionOptions, settingsStorage } from "@/core/settings";
 import { onLocalStorageChange } from "@/shared/storage-watch";
 
 import { isForvoHost } from "@/core/forvo-url";
 
 import { createOpenForvo } from "./open-forvo";
+import { DEFAULT_OPTIONS, composeOptions, loadOptionsSafely } from "./options";
 import { SelectionToolbar } from "./selection-toolbar";
 
 /** 最近一次生效的设置，兜底开页时要用其中的 Forvo 页面语言。 */
@@ -46,32 +36,6 @@ function requestOpenForvo(query: string): void {
   void openForvo(query);
 }
 
-/** 读不到设置时的兜底值，与存储层的默认口径保持一致。 */
-const DEFAULT_OPTIONS: ExtensionOptions = {
-  extensionLangCode: DEFAULT_EXTENSION_LANG_CODE,
-  forvoPageLangCode: DEFAULT_FORVO_LANG_CODE,
-  showSelectionButton: DEFAULT_SHOW_SELECTION_BUTTON,
-  jumpOnDoubleClick: DEFAULT_JUMP_ON_DOUBLE_CLICK,
-  popupTheme: DEFAULT_POPUP_THEME,
-};
-
-/**
- * 读取设置，读不到就用默认值。
- *
- * 设置读取依赖 `chrome.storage`，扩展刚被重新加载、或个别环境下 API 不可用时
- * 会直接失败；此时宁可让按钮按默认值工作，也不要整个内容脚本停摆——
- * 否则用户看到的就是「什么都不弹」。
- */
-async function loadOptionsSafely(): Promise<ExtensionOptions> {
-  try {
-    return await settingsStorage.loadOptions();
-  } catch (error: unknown) {
-    console.warn("[content] 读取设置失败，使用默认值", error);
-
-    return DEFAULT_OPTIONS;
-  }
-}
-
 /**
  * 事件里收到的最新值，按存储键记录。
  *
@@ -80,16 +44,6 @@ async function loadOptionsSafely(): Promise<ExtensionOptions> {
  * 「刚换的配色被启动时的旧值盖回去」。
  */
 const liveChanges = new Map<string, unknown>();
-
-/** 把现场收到的变化依次叠到一份基准设置上。 */
-function composeOptions(base: ExtensionOptions): ExtensionOptions {
-  let merged = base;
-  for (const [storageKey, value] of liveChanges) {
-    merged = mergeSettingsChange(merged, storageKey, value);
-  }
-
-  return merged;
-}
 
 /**
  * 套用一份设置：先记下来（兜底开页要用），再推给悬浮按钮。
@@ -123,7 +77,7 @@ function watchSettings(toolbar: SelectionToolbar): void {
         liveChanges.set(storageKey, newValue);
         applyOptions(
           toolbar,
-          composeOptions(currentOptions ?? DEFAULT_OPTIONS),
+          composeOptions(currentOptions ?? DEFAULT_OPTIONS, liveChanges),
         );
       });
     }
@@ -169,7 +123,10 @@ async function bootstrap(): Promise<void> {
 
   toolbar.start();
   watchSettings(toolbar);
-  applyOptions(toolbar, await loadOptionsSafely());
+  applyOptions(
+    toolbar,
+    await loadOptionsSafely(() => settingsStorage.loadOptions()),
+  );
 
   // 从往返缓存（bfcache）恢复的页面，冻结期间的变化通知可能没送到，重读一次
   window.addEventListener("pageshow", (event) => {
