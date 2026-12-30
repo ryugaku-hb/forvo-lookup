@@ -1,13 +1,25 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+import { EXTENSION_SUPPORTED_LANG_CODES } from "@/core/constants";
+
 const publicDir = new URL("../src/public/", import.meta.url);
 const manifest = JSON.parse(
   readFileSync(new URL("manifest.json", publicDir), "utf8"),
 ) as Record<string, unknown>;
 
-/** 扩展界面支持的语言 → `_locales` 目录名（Chrome 用 zh_CN 而不是 zh）。 */
-const EXPECTED_LOCALES = ["zh_CN", "en", "ja", "ko", "th", "vi"];
+/** 扩展内部语言代码 → `_locales` 目录名（Chrome 用 zh_CN 而不是 zh）。 */
+function toChromeLocale(langCode: string): string {
+  return langCode === "zh" ? "zh_CN" : langCode;
+}
+
+/**
+ * 目录清单直接从支持的界面语言推导。
+ *
+ * 这样新增一门语言只改 `constants/languages.ts`，`_locales` 没跟上时测试就会报错，
+ * 不用再回来维护第二份语言列表。
+ */
+const EXPECTED_LOCALES = EXTENSION_SUPPORTED_LANG_CODES.map(toChromeLocale);
 
 type Messages = Record<string, { message: string }>;
 
