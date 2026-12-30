@@ -337,6 +337,42 @@ describe("SelectionToolbar", () => {
     expect(hostElement()).toBeNull();
   });
 
+  it("宿主被页面移除后，下一次同步能重新挂载并正常点击", () => {
+    const onActivate = vi.fn();
+    toolbar = new SelectionToolbar(onActivate);
+    toolbar.setOptions({
+      showSelectionButton: true,
+      jumpOnDoubleClick: false,
+      popupTheme: "teal",
+    });
+    toolbar.start();
+
+    selectWord();
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+
+    const firstHost = hostElement();
+    expect(firstHost).not.toBeNull();
+
+    // 页面整段重渲染，把注入的宿主节点一起清掉了
+    firstHost?.remove();
+    expect(firstHost?.isConnected).toBe(false);
+
+    // 同一个词、同一个位置：如果沿用缓存就会写进离屏节点，按钮再也看不见
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.advanceTimersByTime(300);
+
+    const remountedHost = hostElement();
+    expect(remountedHost).not.toBeNull();
+    expect(remountedHost).not.toBe(firstHost);
+    expect(remountedHost?.isConnected).toBe(true);
+    expect(remountedHost?.style.display).toBe("block");
+
+    // 重建出来的按钮仍然能点，并交出正确的查询词
+    remountedHost?.shadowRoot?.querySelector("button")?.click();
+    expect(onActivate).toHaveBeenCalledWith("Pronunciation");
+  });
+
   it("双击直跳之后，同一选区不会再把按钮弹回原页面", () => {
     const onActivate = vi.fn();
     toolbar = new SelectionToolbar(onActivate);

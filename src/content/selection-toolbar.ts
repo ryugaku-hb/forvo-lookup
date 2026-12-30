@@ -583,6 +583,16 @@ export class SelectionToolbar {
 
   /** 懒创建宿主与 Shadow DOM，返回按钮元素。 */
   private ensureMounted(): HTMLButtonElement | null {
+    // 宿主可能已经被页面移除（SPA 重渲染、整页替换）：缓存里还握着引用，
+    // 但节点不在文档里，往上写位置和 display 都不会显示出来，按钮就此永久失效。
+    // 丢掉缓存重建；同步重置「已显示」标记，否则同一个词会因 key 相同被直接跳过。
+    if (this.hostElement && !this.hostElement.isConnected) {
+      this.hostElement = null;
+      this.buttonElement = null;
+      this.shownKey = "";
+      this.shownQuery = "";
+    }
+
     if (this.buttonElement) return this.buttonElement;
 
     // 页面里已经有同 ID 的节点（比如 SPA 重渲染），说明之前注入过，直接接管

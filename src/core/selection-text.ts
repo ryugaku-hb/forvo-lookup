@@ -30,6 +30,11 @@ export function normalizeSelection(rawText: string | null | undefined): string {
   const unpunctuated = collapsed.replace(EDGE_PUNCTUATION, "").trim();
 
   // 整段都是标点（例如只选中一个「。」）时，剥完就空了，直接当作没选中。
+  // 按码点截断而不是按 UTF-16 码元：`slice` 可能正好切在 emoji 的代理对中间，
+  // 留下一个孤立代理项，后面 `encodeURIComponent` 拼 URL 时会直接抛 URIError。
   // 截断后再 trim 一次：正好切在空格上时，URL 末尾不会留下一个 %20
-  return unpunctuated.slice(0, MAX_SELECTION_LENGTH).trim();
+  return Array.from(unpunctuated)
+    .slice(0, MAX_SELECTION_LENGTH)
+    .join("")
+    .trim();
 }
