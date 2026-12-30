@@ -13,6 +13,33 @@ import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import { createHtmlPlugin } from "vite-plugin-html";
 
+import { buildThemeCss } from "./src/core/constants/themes";
+
+/** 弹窗通过 `import "virtual:popup-themes.css"` 引入这段生成的样式。 */
+const POPUP_THEMES_VIRTUAL_ID = "virtual:popup-themes.css";
+
+/**
+ * 把主题数据生成成弹窗的 CSS。
+ *
+ * 配色只有 `src/core/constants/themes.ts` 一份数据，这里在构建时把它渲染成
+ * `:root` 与各 `[data-theme]` 变量块，交给 Vite 当普通 CSS 处理并挂进弹窗。
+ */
+function popupThemesPlugin(): Plugin {
+  const resolvedId = `\0${POPUP_THEMES_VIRTUAL_ID}`;
+
+  return {
+    name: "popup-themes-css",
+    resolveId(id) {
+      if (id === POPUP_THEMES_VIRTUAL_ID) return resolvedId;
+      return undefined;
+    },
+    load(id) {
+      if (id === resolvedId) return buildThemeCss();
+      return undefined;
+    },
+  };
+}
+
 /**
  * 构建时把 `package.json` 的版本号写进 `dist/manifest.json`。
  *
@@ -82,6 +109,8 @@ export default defineConfig({
     },
   },
   plugins: [
+    // 主题变量从单一数据源生成，先于其它插件解析虚拟模块
+    popupThemesPlugin(),
     // 把 popup.html 里的引用重写为哈希后的产物路径，并压缩 HTML
     createHtmlPlugin({ minify: true }),
     // 版本注入必须最后执行：要等 publicDir 复制完成才有 dist/manifest.json 可改

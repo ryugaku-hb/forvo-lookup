@@ -12,6 +12,7 @@ import {
   DEFAULT_POPUP_THEME,
   POPUP_THEMES,
   STORAGE_KEYS,
+  getThemeLabelKey,
   isExtensionLangCode,
   isForvoLangCode,
   type ExtensionLangCode,
@@ -29,29 +30,6 @@ import { onLocalStorageChange } from "@/shared/storage-watch";
 
 import { dom } from "./dom";
 import { renderGroupedLanguageOptions, renderLanguageOptions } from "./selects";
-
-/**
- * 主题 id → 文案键。
- *
- * 新增主题要同步三处：`POPUP_THEMES`、本映射、`popup.css` 的 `[data-theme]` 变量块，
- * 以及六份 `locales/options/*.json` 的对应键，漏一处 i18n 测试就会报错。
- */
-const THEME_LABEL_KEYS = {
-  teal: "themeTeal",
-  indigo: "themeIndigo",
-  violet: "themeViolet",
-  rose: "themeRose",
-  amber: "themeAmber",
-  pink: "themePink",
-  forest: "themeForest",
-  slate: "themeSlate",
-  sky: "themeSky",
-  lime: "themeLime",
-  fuchsia: "themeFuchsia",
-  navy: "themeNavy",
-  dark: "themeDark",
-  midnight: "themeMidnight",
-} as const satisfies Record<PopupTheme, keyof OptionsStrings>;
 
 /** 当前选中的主题。点色板即写盘，这里与存储保持一致。 */
 let selectedPopupTheme: PopupTheme = DEFAULT_POPUP_THEME;
@@ -137,7 +115,7 @@ function renderThemeSwatches(
   dom.themeSwatches.replaceChildren(
     ...POPUP_THEMES.map((themeId) => {
       const swatch = document.createElement("button");
-      const label = translations[THEME_LABEL_KEYS[themeId]];
+      const label = translations[getThemeLabelKey(themeId)];
 
       swatch.type = "button";
       swatch.className = "swatch";
