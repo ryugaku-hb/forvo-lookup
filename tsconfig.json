@@ -36,8 +36,15 @@
     "resolveJsonModule": true
   },
 
-  // 检查范围：源码、测试，以及两个配置文件本身（配置写错同样应该让 CI 失败）
-  "include": ["src/**/*", "tests/**/*", "vite.config.ts", "vitest.config.ts"],
+  // 检查范围：源码、测试、冒烟测试，以及三个配置文件本身（配置写错同样应该让 CI 失败）
+  "include": [
+    "src/**/*",
+    "tests/**/*",
+    "e2e/**/*",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts"
+  ],
 
   // 依赖与构建产物不参与检查
   "exclude": ["node_modules", "dist"]

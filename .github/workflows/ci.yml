@@ -50,3 +50,41 @@ jobs:
           name: dist
           path: dist
           retention-days: 7
+
+  smoke:
+    name: 冒烟测试（Playwright 加载 dist）
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      # 扩展冒烟测试要真的启动 Chromium，先把它和系统依赖装上
+      - name: 安装 Playwright 浏览器
+        run: npx playwright install --with-deps chromium
+
+      # 冒烟测试直接加载 dist，必须先构建
+      - name: 构建
+        run: npm run build
+
+      - name: 冒烟测试
+        run: npm run test:e2e
+
+      # 失败时把 trace / 截图带出来，方便定位是扩展没加载还是选择器变了
+      - name: 上传冒烟测试报告
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

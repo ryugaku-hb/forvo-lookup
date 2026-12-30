@@ -143,3 +143,8 @@ diff.txt
 
 # 打包产物（npm run zip）
 release
+
+# Playwright 冒烟测试的产物
+test-results/
+playwright-report/
+blob-report/

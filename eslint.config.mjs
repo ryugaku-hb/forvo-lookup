@@ -28,13 +28,22 @@ export default defineConfig([
   },
 
   {
-    // 配置文件与 scripts/ 下的 .mjs 跑在 Node 里，用 `process`、`__dirname` 等
+    // 配置文件、scripts/ 下的 .mjs 与 Playwright 用例跑在 Node 里，
+    // 用 `process`、`__dirname` 等；用例里仍然会用到浏览器全局，所以两边都给
     files: [
       "vite.config.ts",
       "vitest.config.ts",
+      "playwright.config.ts",
       "eslint.config.mjs",
       "scripts/**/*.mjs",
+      "e2e/**/*.ts",
     ],
-    languageOptions: { globals: globals.node },
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        ...globals.browser,
+        ...globals.webextensions,
+      },
+    },
   },
 ]);
