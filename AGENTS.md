@@ -112,7 +112,7 @@ npm run test:e2e       # 首次还要 npx playwright install chromium
 
 - Markdown 表格用紧凑写法（`| a | b |` + `| --- | --- |`，不补空格对齐），表格上方加 `<!-- prettier-ignore -->`，否则 Prettier 会重新对齐列宽。
 
-- Markdown 列表用松散写法：列表项之间空一行，嵌套列表同理；Prettier 会保留这个空行。纯索引性质的列表（如 README 目录）例外，保持紧凑。
+- Markdown 列表用松散写法：列表项之间空一行，嵌套列表同理；Prettier 会保留这个空行。 纯索引性质的列表（如 README 目录）例外，保持紧凑。
 
 - Markdown 排版：`。` `？` `！` 后接内容时留一个空格；`**加粗**` 与 `[链接](url)` 两侧若紧邻正文，也各留一个空格，别让它们贴在汉字上。
 
@@ -246,6 +246,9 @@ docs/                         # README 截图
 
 ## 发布流程
 
+> [!IMPORTANT]
+> 标签必须与 `package.json` 版本一致，`release.yml` 会校验，不一致直接失败。
+
 1. 把 `CHANGELOG.md` 顶部的 `## [未发布]` 改名为 `## [x.y.z] - YYYY-MM-DD`；
 
 2. 改版本号（唯一来源 `package.json`）：
@@ -260,9 +263,6 @@ docs/                         # README 截图
    git tag -a v1.1.8 -m "Forvo Lookup 1.1.8"
    git push origin main --follow-tags
    ```
-
-   > [!IMPORTANT]
-   > 标签必须与 `package.json` 版本一致，`release.yml` 会校验，不一致直接失败。
 
 4. `release.yml` 会依次执行：类型检查 / 代码检查 / 单测 / 格式检查 → 构建 → 冒烟测试 → 校验标签与版本 → 校验产物 → `npm run zip` → 创建 Release。 说明文字优先取 `CHANGELOG.md` 对应版本段落（`scripts/release-notes.mjs`），缺段落时退回 `--generate-notes`；
 
