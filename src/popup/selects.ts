@@ -41,7 +41,13 @@ function selectLanguageByCode(
   if (hasMatchingOption) select.value = langCode;
 }
 
-/** 用平铺列表重建下拉框。 */
+/**
+ * 用平铺列表重建下拉框。
+ *
+ * @param select - 目标下拉框，内容会被整体替换。
+ * @param languages - 要渲染的语言，顺序即显示顺序。
+ * @param selectedCode - 需要选中的语言代码；没有对应选项时保持浏览器默认选中项。
+ */
 export function renderLanguageOptions(
   select: HTMLSelectElement,
   languages: readonly LanguageItem[],
@@ -52,7 +58,13 @@ export function renderLanguageOptions(
   selectLanguageByCode(select, selectedCode);
 }
 
-/** 用分组列表重建下拉框（`<optgroup>` + `<option>`）。 */
+/**
+ * 用分组列表重建下拉框（`<optgroup>` + `<option>`）。
+ *
+ * @param select - 目标下拉框，内容会被整体替换。
+ * @param languageGroups - 分组标题与组内语言，标题已按当前界面语言翻译好。
+ * @param selectedCode - 需要选中的语言代码；没有对应选项时保持浏览器默认选中项。
+ */
 export function renderGroupedLanguageOptions(
   select: HTMLSelectElement,
   languageGroups: readonly LanguageGroup[],

@@ -1,3 +1,6 @@
+/**
+ * 常量与守卫：右键菜单 ID 的双向映射、语言代码收窄与存储键判断。
+ */
 import { describe, expect, it } from "vitest";
 
 import {

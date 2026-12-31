@@ -16,6 +16,7 @@ import {
 /**
  * 插件界面语言下拉框选项，名称取自语言表。
  *
+ * @returns 按 `EXTENSION_SUPPORTED_LANG_CODES` 顺序排列的平铺选项。
  * @example
  * getExtensionLanguageItems().map((item) => item.code); // ["en", "ja", ...]
  */
@@ -29,6 +30,8 @@ export function getExtensionLanguageItems(): LanguageItem[] {
 /**
  * Forvo 页面语言下拉框的分组，分组标题由调用方按当前界面语言传入。
  *
+ * @param groupLabels - 已经翻译好的两个分组标题，避免这里反向依赖文案层。
+ * @returns 「常用语言」与「其他语言」两组，顺序即下拉框里的顺序。
  * @example
  * getForvoLanguageGroups({ common: "常用语言", other: "其他语言" });
  */

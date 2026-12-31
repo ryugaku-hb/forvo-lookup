@@ -1,3 +1,6 @@
+/**
+ * 主题数据与生成样式：变量块、色点、对比度（WCAG AA）与文案键。
+ */
 import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";

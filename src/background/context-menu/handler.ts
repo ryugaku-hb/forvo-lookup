@@ -13,6 +13,8 @@ import { openForvoPage } from "../open-forvo";
 /**
  * 右键菜单点击的处理函数。
  *
+ * @param info - Chrome 传入的点击信息，选中的文本在 `selectionText` 里。
+ * @param tab - 发起点击的标签页；部分上下文里没有，缺失时直接忽略这次点击。
  * @example
  * chrome.contextMenus.onClicked.addListener(handleContextMenuClick);
  */

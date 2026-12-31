@@ -1,3 +1,6 @@
+/**
+ * 右键菜单生命周期：按语言创建、语言变化后重建、点击分派与失败角标。
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { STORAGE_KEYS } from "@/core/constants";

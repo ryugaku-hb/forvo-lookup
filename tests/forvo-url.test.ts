@@ -1,3 +1,6 @@
+/**
+ * Forvo URL 构造与站点判定：语言子域、查询词编码与详情页路径。
+ */
 import { describe, expect, it } from "vitest";
 
 import { buildForvoUrl, isForvoHost } from "@/core/forvo-url";

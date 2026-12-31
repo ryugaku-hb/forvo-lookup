@@ -18,6 +18,7 @@ import { getContextMenuTitle } from "@/core/i18n";
  *
  * 菜单标题里的 `%s` 是 Chrome 的占位符，点击时会被替换成选中文本，不要手动拼接。
  *
+ * @param langCode - 插件界面语言，决定菜单标题用哪份文案。
  * @example
  * createContextMenus("ja");
  */

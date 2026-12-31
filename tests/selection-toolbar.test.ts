@@ -1,4 +1,8 @@
 // @vitest-environment happy-dom
+
+/**
+ * 悬浮按钮：显示条件、定位、主题取色、点击/双击回调与宿主被移除后的重建。
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SelectionToolbar } from "@/content/selection-toolbar";

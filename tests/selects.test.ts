@@ -1,4 +1,8 @@
 // @vitest-environment happy-dom
+
+/**
+ * 语言下拉框渲染：平铺与分组、选中态与整体重建。
+ */
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { LanguageGroup, LanguageItem } from "@/core/constants";

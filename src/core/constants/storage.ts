@@ -23,12 +23,16 @@ export const STORAGE_KEYS = {
   POPUP_THEME: "popupTheme",
 } as const;
 
+/** 所有已定义存储键的联合类型；`isStorageKey` 收窄之后拿到的是它。 */
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
 
 /**
  * 判断字符串是否为已定义的存储键。
  *
  * 注意要比较对象的值（`"extensionLang"`）而不是属性名（`"EXTENSION_LANG_CODE"`）。
+ *
+ * @param storageKey - 待校验的键，通常来自 `chrome.storage.onChanged`。
+ * @returns 为 true 时把类型收窄为 `StorageKey`。
  */
 export function isStorageKey(storageKey: string): storageKey is StorageKey {
   return Object.values(STORAGE_KEYS).includes(storageKey as StorageKey);

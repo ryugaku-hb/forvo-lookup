@@ -124,11 +124,17 @@ export class SelectionToolbar {
   private selectionTimer: number | undefined;
 
   /**
-   * @param onActivate 用户点按钮或触发双击时调用的回调，参数为归一化后的查询词
+   * 创建控制器；这里不碰 DOM，宿主节点等第一次显示时才惰性建出来。
+   *
+   * @param onActivate - 用户点按钮或触发双击时调用的回调，参数为归一化后的查询词。
    */
   constructor(private readonly onActivate: (query: string) => void) {}
 
-  /** 更新开关。设置页改动后无需刷新页面就能生效。 */
+  /**
+   * 更新开关。设置页改动后无需刷新页面就能生效。
+   *
+   * @param options - 新的开关与主题；按钮只关心这三个字段，其余设置与它无关。
+   */
   setOptions(
     options: Pick<
       ExtensionOptions,
@@ -149,6 +155,8 @@ export class SelectionToolbar {
    *
    * 按钮可能还没创建（用户没选过词），那就先记在 options 里，`ensureMounted`
    * 时再补一次，避免多存一份状态。
+   *
+   * @param theme - 弹窗主题，取色交给 `getThemeAccent` 换算成按钮色值。
    */
   private applyAccent(theme: PopupTheme): void {
     const button = this.buttonElement;
@@ -211,7 +219,11 @@ export class SelectionToolbar {
     this.pendingQuery = "";
   }
 
-  /** 按下鼠标：点到按钮以外就收起，并解除上一次双击留下的抑制。 */
+  /**
+   * 按下鼠标：点到按钮以外就收起，并解除上一次双击留下的抑制。
+   *
+   * @param event - 鼠标按下事件，用 `composedPath` 判断是否落在按钮自身。
+   */
   private handleMouseDown = (event: MouseEvent): void => {
     this.suppressedQuery = "";
     if (this.isInsideToolbar(event)) return;
@@ -223,6 +235,8 @@ export class SelectionToolbar {
    *
    * 有的页面或扩展会把 `mouseup` 拦截掉，但通常拦不住 `pointerup`，
    * 所以多挂一条路，让按钮能更早出现。
+   *
+   * @param event - 指针抬起或取消事件，不读坐标，只用来排除按钮自身。
    */
   private handlePointerUp = (event: Event): void => {
     if (!this.options.showSelectionButton) return;
@@ -231,7 +245,11 @@ export class SelectionToolbar {
     window.setTimeout(() => this.syncFromSelection(), 0);
   };
 
-  /** 鼠标松开：等浏览器把选区定下来，再决定显不显示。 */
+  /**
+   * 鼠标松开：等浏览器把选区定下来，再决定显不显示。
+   *
+   * @param event - 鼠标松开事件，用事件目标判断是不是在可编辑区域里选择。
+   */
   private handleMouseUp = (event: MouseEvent): void => {
     if (!this.options.showSelectionButton) return;
     if (this.isInsideToolbar(event)) return;
@@ -246,7 +264,11 @@ export class SelectionToolbar {
     window.setTimeout(() => this.syncFromSelection(), 0);
   };
 
-  /** 双击：按设置决定是否直接跳转。 */
+  /**
+   * 双击：按设置决定是否直接跳转。
+   *
+   * @param event - 双击事件，事件目标用于读出被选中的那个词。
+   */
   private handleDoubleClick = (event: MouseEvent): void => {
     if (!this.options.jumpOnDoubleClick) return;
     if (this.isInsideToolbar(event)) return;
@@ -317,8 +339,9 @@ export class SelectionToolbar {
   /**
    * 读当前选区并归一化。
    *
-   * @param target 事件目标；传入时优先用它判断可编辑区域（比 anchorNode 更准）
-   * @param selection 选区，不传则读取当前选区
+   * @param target - 事件目标；传入时优先用它判断可编辑区域（比 anchorNode 更准）。
+   * @param selection - 选区，不传则读取当前选区。
+   * @returns 归一化后的查询词；无选区、选区已折叠或落在可编辑区域内时返回空串。
    */
   private readSelectionQuery(
     target: EventTarget | null,
@@ -332,7 +355,12 @@ export class SelectionToolbar {
     return normalizeSelection(selection.toString());
   }
 
-  /** 取选区起点所在的元素，用于判断是否处在可编辑区域。 */
+  /**
+   * 取选区起点所在的元素，用于判断是否处在可编辑区域。
+   *
+   * @param selection - 当前选区。
+   * @returns 起点所在元素；起点缺失时为 `null`。
+   */
   private getAnchorElement(selection: Selection): Element | null {
     const anchorNode = selection.anchorNode;
     if (!anchorNode) return null;
@@ -342,7 +370,12 @@ export class SelectionToolbar {
       : anchorNode.parentElement;
   }
 
-  /** 取选区矩形；个别场景（如选中隐藏文字）拿不到尺寸时返回 `null`。 */
+  /**
+   * 取选区矩形；个别场景（如选中隐藏文字）拿不到尺寸时返回 `null`。
+   *
+   * @param selection - 当前选区，调用前需确认 `rangeCount` 可能为 0。
+   * @returns 与 `DOMRect` 对齐的矩形；无 range 或宽高皆为 0 时为 `null`。
+   */
   private getAnchorRect(selection: Selection): RectLike | null {
     if (selection.rangeCount === 0) return null;
 
@@ -359,7 +392,12 @@ export class SelectionToolbar {
     };
   }
 
-  /** 定位并显示按钮。 */
+  /**
+   * 定位并显示按钮。
+   *
+   * @param query - 归一化后的查询词，用于判断能否沿上次的落位平移。
+   * @param anchorRect - 选区矩形，按钮以它为锚点。
+   */
   private show(query: string, anchorRect: RectLike): void {
     const button = this.ensureMounted();
     const host = this.hostElement;
@@ -413,6 +451,9 @@ export class SelectionToolbar {
    * 「下方 → 上方 → 右侧」逐个算位置，每个位置在按钮左中右三点采样：落在文字上记一笔。
    * 取压字最少的那个，同分则按上面的顺序取靠前的——于是密集排版的页面上，
    * 按钮会翻到上方那行文字较少的空白处，而不是横躺在下一行正文上。
+   *
+   * @param anchorRect - 选区矩形。
+   * @returns 选中的落位与对应坐标；一个都测不到时退回默认的「下方」。
    */
   private pickShowPosition(anchorRect: RectLike): {
     placement: ButtonPlacement;
@@ -454,6 +495,9 @@ export class SelectionToolbar {
    * 按钮覆盖区域里命中几个采样点。
    *
    * 3×3 九个点：只打中线的话，按钮正好压住半行字（文字在按钮上沿）时测不出来。
+   *
+   * @param position - 按钮左上角的视口坐标。
+   * @returns 压到文字的采样点数，0 表示这个位置完全没挡字。
    */
   private countTextAt(position: ButtonPosition): number {
     const xs = [0.2, 0.5, 0.8].map(
@@ -487,12 +531,24 @@ export class SelectionToolbar {
    *
    * 判断方式是把该元素的文本节点逐个算出行盒矩形，点落进某个矩形才算压字——
    * 插入点 API 不能用：紧贴文字的空白处它也会返回那一行文字。
+   *
+   * @param x - 视口横坐标。
+   * @param y - 视口纵坐标。
+   * @returns 该点确实盖在文字上时为 true。
    */
   private hasTextAt(x: number, y: number): boolean {
     return this.rootHasTextAt(document, x, y, 0);
   }
 
-  /** 在文档或某棵影子树里查该点是否有字，最多下钻四层影子树。 */
+  /**
+   * 在文档或某棵影子树里查该点是否有字，最多下钻四层影子树。
+   *
+   * @param root - 文档或影子树，递归时传入被命中的 `shadowRoot`。
+   * @param x - 视口横坐标。
+   * @param y - 视口纵坐标。
+   * @param depth - 当前下钻层数，超过四层就当作没有字，避免在异常页面上无限递归。
+   * @returns 图层链里任意一层盖着文字时为 true。
+   */
   private rootHasTextAt(
     root: Document | ShadowRoot,
     x: number,
@@ -523,7 +579,12 @@ export class SelectionToolbar {
     return false;
   }
 
-  /** 是不是自己注入的节点（宿主元素，或按钮所在的影子树）。 */
+  /**
+   * 是不是自己注入的节点（宿主元素，或按钮所在的影子树）。
+   *
+   * @param element - 图层链上的一个元素。
+   * @returns 属于本组件时为 true，统计压字时要跳过。
+   */
   private isOwnElement(element: Element): boolean {
     if (!this.hostElement) return false;
     return (
@@ -532,7 +593,14 @@ export class SelectionToolbar {
     );
   }
 
-  /** 单个元素的文字是否盖住该点（限流，避免在超大页面上逐个节点量下去）。 */
+  /**
+   * 单个元素的文字是否盖住该点（限流，避免在超大页面上逐个节点量下去）。
+   *
+   * @param element - 待检查的元素。
+   * @param x - 视口横坐标。
+   * @param y - 视口纵坐标。
+   * @returns 有文本行盒包含该点时为 true。
+   */
   private elementHasTextAt(element: Element, x: number, y: number): boolean {
     if (!element.textContent?.trim()) return false;
 
@@ -581,7 +649,11 @@ export class SelectionToolbar {
     if (query) this.onActivate(query);
   }
 
-  /** 懒创建宿主与 Shadow DOM，返回按钮元素。 */
+  /**
+   * 懒创建宿主与 Shadow DOM，返回按钮元素。
+   *
+   * @returns 可用的按钮元素；宿主或按钮创建失败时为 `null`。
+   */
   private ensureMounted(): HTMLButtonElement | null {
     // 宿主可能已经被页面移除（SPA 重渲染、整页替换）：缓存里还握着引用，
     // 但节点不在文档里，往上写位置和 display 都不会显示出来，按钮就此永久失效。
@@ -644,7 +716,12 @@ export class SelectionToolbar {
     return button;
   }
 
-  /** 事件是否发生在自己的按钮上（Shadow DOM 会被 `composedPath` 展开）。 */
+  /**
+   * 事件是否发生在自己的按钮上（Shadow DOM 会被 `composedPath` 展开）。
+   *
+   * @param event - 任意一条页面级事件。
+   * @returns 冒泡路径经过宿主元素时为 true。
+   */
   private isInsideToolbar(event: Event): boolean {
     if (!this.hostElement) return false;
     return event.composedPath().includes(this.hostElement);

@@ -21,6 +21,8 @@ export interface OpenForvoMessage {
 /**
  * 判断任意值是否为「打开 Forvo」消息。
  *
+ * @param value - 任意值，消息来自任意网页环境，不能信任其结构。
+ * @returns 为 true 时把类型收窄为 `OpenForvoMessage`，后台才敢取 `query`。
  * @example
  * isOpenForvoMessage({ type: MESSAGE_TYPES.OPEN_FORVO, query: "hello" }); // true
  */

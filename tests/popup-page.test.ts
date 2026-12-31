@@ -1,4 +1,8 @@
 // @vitest-environment happy-dom
+
+/**
+ * 弹窗页面：文案与下拉渲染、保存落盘、语言即时预览与版本号。
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { POPUP_THEMES, STORAGE_KEYS } from "@/core/constants";

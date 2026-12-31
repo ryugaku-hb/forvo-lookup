@@ -1,3 +1,6 @@
+/**
+ * 从 CHANGELOG 提取发版说明：版本段落边界与缺失版本时的非零退出。
+ */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

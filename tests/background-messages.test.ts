@@ -1,3 +1,7 @@
+/**
+ * 后台消息协议：内容脚本请后台开页时的类型/查询词校验、成功与失败的响应，
+ * 以及无关消息不占用监听器。
+ */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { registerMessageListeners } from "@/background/messages";

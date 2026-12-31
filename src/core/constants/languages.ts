@@ -55,6 +55,7 @@ export const FORVO_AVAILABLE_LANG_CODES = [
   "zh",
 ] as const;
 
+/** Forvo 支持的语言代码，用来拼站点子域名与查询参数。 */
 export type ForvoLangCode = (typeof FORVO_AVAILABLE_LANG_CODES)[number];
 
 /** 默认打开的 Forvo 页面语言。 */
@@ -70,6 +71,7 @@ export const EXTENSION_SUPPORTED_LANG_CODES = [
   "vi",
 ] as const satisfies readonly ForvoLangCode[];
 
+/** 插件界面支持的语言代码，是 `ForvoLangCode` 的子集。 */
 export type ExtensionLangCode = (typeof EXTENSION_SUPPORTED_LANG_CODES)[number];
 
 /**
@@ -82,6 +84,8 @@ export const DEFAULT_EXTENSION_LANG_CODE: ExtensionLangCode = "zh";
 /**
  * 判断任意值是否为 Forvo 支持的语言代码。
  *
+ * @param value - 任意值，可能来自存储里的脏数据。
+ * @returns 为 true 时把类型收窄为 `ForvoLangCode`。
  * @example
  * isForvoLangCode("zh"); // true
  * isForvoLangCode("xx"); // false
@@ -96,6 +100,8 @@ export function isForvoLangCode(value: unknown): value is ForvoLangCode {
 /**
  * 判断任意值是否为插件界面支持的语言代码。
  *
+ * @param value - 任意值，界面语言设置落盘后可能被外部改脏。
+ * @returns 为 true 时把类型收窄为 `ExtensionLangCode`。
  * @example
  * isExtensionLangCode("en"); // true
  * isExtensionLangCode("de"); // false：Forvo 支持，但插件没有德语界面
@@ -109,11 +115,18 @@ export function isExtensionLangCode(
   );
 }
 
+/**
+ * 下拉框里的一门语言。
+ *
+ * `code` 用于存储与拼 URL；`name` 始终用该语言自称（English、日本語……），
+ * 不随界面语言翻译，方便用户在陌生界面里认出母语。
+ */
 export interface LanguageItem {
   code: ForvoLangCode;
   name: string;
 }
 
+/** 下拉框的一组语言，`label` 是随界面语言变化的分组标题。 */
 export interface LanguageGroup {
   label: string;
   items: readonly LanguageItem[];
@@ -183,6 +196,8 @@ const LANGUAGE_NAME_BY_CODE = new Map(
 /**
  * 取语言代码对应的本地化名称，未收录时退回语言代码本身。
  *
+ * @param langCode - Forvo 语言代码。
+ * @returns 该语言的自称，例如 `ja` 返回 `日本語`。
  * @example
  * getLanguageName("ja"); // "日本語"
  */

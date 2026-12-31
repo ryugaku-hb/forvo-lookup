@@ -25,9 +25,10 @@ import type { ExtensionOptions } from "./types";
 /**
  * 合并单个键的变化，返回新的完整设置。
  *
- * @param current 当前生效的设置
- * @param storageKey 变化的键，不认识的键原样返回
- * @param value 事件里的新值（`undefined` 表示该键被删除）
+ * @param current - 当前生效的设置，未受影响的字段原样保留。
+ * @param storageKey - 变化的键，不认识的键原样返回。
+ * @param value - 事件里的新值（`undefined` 表示该键被删除）。
+ * @returns 合并后的完整设置，非法值已按字段换成默认值。
  *
  * @example
  * const next = mergeSettingsChange(options, "popupTheme", "rose");

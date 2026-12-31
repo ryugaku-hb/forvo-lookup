@@ -19,6 +19,8 @@ const EDGE_PUNCTUATION = /^[\s\p{P}]+|[\s\p{P}]+$/gu;
  * 而 Forvo 只认单词，`Forvo,` 这种查询词查不到任何结果。
  * 截断则保证右键选中整段文章时，URL 里不会塞进一大串文本。
  *
+ * @param rawText - 选区原文，可能为 `null`（没有选区）或含换行、首尾标点。
+ * @returns 可查询的关键词；原文为空、或剥完标点后为空时返回空串。
  * @example
  * normalizeSelection("  Hello,\n  world  "); // "Hello, world"
  * normalizeSelection("“Pronunciation”。"); // "Pronunciation"

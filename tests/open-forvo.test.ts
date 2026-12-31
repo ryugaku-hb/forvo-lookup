@@ -1,3 +1,6 @@
+/**
+ * 后台开页：语言设置读取、短语退回搜索页与开标签参数。
+ */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { openForvoPage } from "@/background/open-forvo";

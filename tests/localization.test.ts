@@ -1,3 +1,6 @@
+/**
+ * `_locales` 与 manifest 的本地化一致性：目录清单、键集合与占位符。
+ */
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 

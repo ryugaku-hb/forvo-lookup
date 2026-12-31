@@ -11,6 +11,8 @@
 /**
  * 用文案表替换页面中所有 `[data-i18n]` 元素的文本。
  *
+ * @param translations - 文案表，键名与 HTML 里的 `data-i18n` 值一一对应。
+ * @param rootNode - 查找范围，默认整份文档；测试或局部刷新时可以只传一个子树。
  * @example
  * translateDom(getOptionsStrings("zh"));
  */

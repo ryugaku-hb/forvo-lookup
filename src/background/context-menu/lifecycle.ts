@@ -21,6 +21,8 @@ let unsubscribeLanguageChange: (() => void) | undefined;
 /**
  * 清空并重建全部右键菜单。
  *
+ * @param langCode - 插件界面语言，菜单标题按它重新取文案。
+ * @throws `chrome.contextMenus` 不可用时 `removeAll` 的 rejection 会原样抛出，菜单保持原样。
  * @example
  * await refreshContextMenus("zh");
  */
@@ -65,6 +67,7 @@ export function registerContextMenuListeners(): void {
  * 只负责建菜单，事件监听由 `registerContextMenuListeners` 在顶层完成；
  * Service Worker 每次重启后由入口再调一次即可。
  *
+ * @throws 读取设置失败（`chrome.storage` 不可用）或建菜单失败时 reject，入口需自行兜底。
  * @example
  * initContextMenus().catch((error) => console.error(error));
  */

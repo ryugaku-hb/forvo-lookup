@@ -29,6 +29,9 @@ export const DEFAULT_OPTIONS: ExtensionOptions = {
  * 启动时那次「读全部设置」是异步的，可能在用户已经改了配色之后才返回；
  * 把事件里收到的值按顺序叠在快照上，就能保证新值永远压过旧快照。
  *
+ * @param base - 基准设置，通常是启动时读到的那份快照（或默认值）。
+ * @param liveChanges - 事件期间收到的变化，按 `Map` 的迭代顺序依次叠加。
+ * @returns 叠加后的完整设置；空 `Map` 时原样返回 `base`。
  * @example
  * composeOptions(DEFAULT_OPTIONS, new Map([["popupTheme", "rose"]]));
  */
@@ -50,6 +53,9 @@ export function composeOptions(
  * 设置读取依赖 `chrome.storage`，扩展刚被重新加载、或个别环境下 API 不可用时
  * 会直接失败；此时宁可让按钮按默认值工作，也不要整个内容脚本停摆——
  * 否则用户看到的就是「什么都不弹」。
+ *
+ * @param loadOptions - 真正读设置的函数，注入进来是为了测试里能模拟失败。
+ * @returns 读取到的设置；读取抛错时为 `DEFAULT_OPTIONS`，异常只记日志。
  */
 export async function loadOptionsSafely(
   loadOptions: () => Promise<ExtensionOptions>,

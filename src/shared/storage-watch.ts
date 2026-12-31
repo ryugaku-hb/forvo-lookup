@@ -11,6 +11,8 @@
  *
  * 只关心 `local` 区，忽略 `sync` / `managed`；其它键的变化不会触发回调。
  *
+ * @param storageKey - 要盯的键，通常取自 `STORAGE_KEYS`。
+ * @param onChange - 该键变化时的回调，拿到未校验的新值与旧值。
  * @returns 取消监听的函数
  *
  * @example

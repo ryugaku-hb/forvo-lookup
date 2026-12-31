@@ -1,3 +1,6 @@
+/**
+ * 选区归一化：首尾标点、空白压缩与按码点截断（含 emoji 边界）。
+ */
 import { describe, expect, it } from "vitest";
 
 import { MAX_SELECTION_LENGTH } from "@/core/constants";

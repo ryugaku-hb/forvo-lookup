@@ -1,4 +1,8 @@
 // @vitest-environment happy-dom
+
+/**
+ * 悬浮按钮定位：上下左右避让、贴边夹取与可编辑区域判定。
+ */
 import { describe, expect, it } from "vitest";
 
 import {

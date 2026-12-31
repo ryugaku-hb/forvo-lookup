@@ -62,6 +62,8 @@ const DEFAULT_MARGIN = 8;
  * 在输入框、文本域里选中文字通常是在编辑而不是查词，
  * 悬浮按钮弹出来只会挡住光标，所以这些位置一律跳过。
  *
+ * @param target - 事件目标；不是元素（例如 `window` 或 `null`）时按「不可编辑」处理。
+ * @returns 目标是富文本编辑区、`input`、`textarea` 或 `select` 时为 true。
  * @example
  * isEditableTarget(document.querySelector("textarea")); // true
  */
@@ -89,6 +91,11 @@ export function isEditableTarget(target: EventTarget | null): boolean {
  * 这里只管几何，不知道「那个位置有没有字」；避让文字由内容脚本用
  * `caretRangeFromPoint` 逐个候选位置试探。
  *
+ * @param anchorRect - 选区在视口里的矩形。
+ * @param viewportSize - 视口宽高，用来夹住按钮不越界。
+ * @param buttonSize - 按钮宽高，定位时需要把它自己算进去。
+ * @param options - 间距、边距与期望落位，缺省值适用于绝大多数页面。
+ * @returns 按钮左上角的视口坐标，水平与垂直方向都已夹在视口内。
  * @example
  * computeFloatingButtonPosition(
  *   { top: 100, left: 40, right: 80, bottom: 120 },

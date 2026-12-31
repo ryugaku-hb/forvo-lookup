@@ -1,3 +1,6 @@
+/**
+ * 设置存储：默认值、脏数据修复、保存与读取。
+ */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { STORAGE_KEYS } from "@/core/constants";

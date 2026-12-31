@@ -22,6 +22,9 @@ export interface ForvoOpenContext {
 /**
  * 按当前设置打开 Forvo。
  *
+ * @param query - 待查询文本，首尾空白在这里统一裁掉，空串直接返回。
+ * @param context - 打开方式与来源标签页；不传则按搜索页、不带窗口位置打开。
+ * @throws 读设置失败、`buildForvoUrl` 判定参数非法、或 `chrome.tabs.create` 失败时 reject。
  * @example
  * await openForvoPage("hello", { tab });
  */

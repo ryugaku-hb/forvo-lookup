@@ -1,3 +1,6 @@
+/**
+ * 内容脚本设置合并：现场变化压过启动快照、非法字段单独回退、读取失败用默认值。
+ */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {

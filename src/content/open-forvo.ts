@@ -25,6 +25,8 @@ export type OpenForvoSource = "background" | "self";
 /**
  * 生成「打开 Forvo」函数。
  *
+ * @param deps - 外部能力，测试里换成假实现即可覆盖三条分支。
+ * @returns 接收查询词、resolve 出「最终由谁开的页」的异步函数。
  * @example
  * const openForvo = createOpenForvo({
  *   sendMessage: (message) => chrome.runtime.sendMessage(message),

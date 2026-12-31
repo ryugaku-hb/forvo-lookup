@@ -1,3 +1,6 @@
+/**
+ * 文案字典：各语言的键集合、占位符数量与非法语言回退。
+ */
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";

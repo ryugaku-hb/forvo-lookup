@@ -1,3 +1,6 @@
+/**
+ * 设置合并：单个字段变化不影响其它字段，非法值逐字段回退默认。
+ */
 import { describe, expect, it } from "vitest";
 
 import { STORAGE_KEYS } from "@/core/constants";

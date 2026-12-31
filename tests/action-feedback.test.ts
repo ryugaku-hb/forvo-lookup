@@ -1,3 +1,9 @@
+/**
+ * 扩展图标失败角标的写入与清理。
+ *
+ * 覆盖：红色感叹号与本地化标题、缺文案时的兜底、无 action API 时静默跳过、
+ * 写入失败不外抛，以及成功开页后复原。
+ */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {

@@ -1,3 +1,6 @@
+/**
+ * 内容脚本兜底开页：后台成功、后台报错、后台无响应时应自行 `window.open`。
+ */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createOpenForvo } from "@/content/open-forvo";

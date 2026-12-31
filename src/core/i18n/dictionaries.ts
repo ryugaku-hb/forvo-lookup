@@ -53,6 +53,10 @@ const RAW_OPTIONS_STRINGS: Record<ExtensionLangCode, OptionsStrings> = {
 /**
  * 用基准语言补全缺失或空白的文案，避免某个语言漏翻时界面出现空串。
  *
+ * @typeParam T - 文案表的形状，由基准语言的 JSON 推出来。
+ * @param base - 基准语言文案，键集合与类型都以它为准。
+ * @param override - 待补全的译文，可以只给一部分键。
+ * @returns 键集合完整的文案表，空串一律回退成基准语言的值。
  * @example
  * mergeWithFallback({ title: "Title" }, { title: "" }).title; // "Title"
  */
@@ -84,6 +88,8 @@ const RESOLVED_OPTIONS_STRINGS: Record<ExtensionLangCode, OptionsStrings> = {
 /**
  * 取设置页文案。缺失键自动回退英文，返回值始终完整。
  *
+ * @param lang - 插件界面语言，默认取产品默认语言。
+ * @returns 该语言的完整文案表，可以直接交给 `translateDom`。
  * @example
  * getOptionsStrings("en").optionsTitle;
  */
@@ -98,6 +104,9 @@ export function getOptionsStrings(
  *
  * 标题里的 `%s` 留给 Chrome 替换成选中文本，不要在这里拼词。
  *
+ * @param lang - 插件界面语言，决定用哪份菜单文案。
+ * @param action - 菜单动作，对应一个菜单项。
+ * @returns 带 `%s` 占位符的菜单标题；该语言缺这条时回退英文。
  * @example
  * getContextMenuTitle("zh", "SEARCH"); // "使用 Forvo 搜索「%s」"
  */

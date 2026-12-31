@@ -36,7 +36,12 @@ export type PopupTheme = (typeof POPUP_THEMES)[number];
 /** 默认主题：teal 与图标徽章同色，最稳定。 */
 export const DEFAULT_POPUP_THEME: PopupTheme = "teal";
 
-/** 判断某个值是否为支持的主题，用于 reading 存储时的脏数据守卫。 */
+/**
+ * 判断某个值是否为支持的主题，用于读取存储时的脏数据守卫。
+ *
+ * @param value - 任意值，主题可能来自已删除主题的旧版本。
+ * @returns 为 true 时把类型收窄为 `PopupTheme`。
+ */
 export function isPopupTheme(value: unknown): value is PopupTheme {
   return (
     typeof value === "string" &&
@@ -314,7 +319,12 @@ const POPUP_THEME_DEFINITIONS: Record<PopupTheme, PopupThemeDefinition> = {
   },
 };
 
-/** 取某套主题解析后的完整变量：默认值 + 该主题的覆盖。 */
+/**
+ * 取某套主题解析后的完整变量：默认值 + 该主题的覆盖。
+ *
+ * @param theme - 主题标识；调用方需先用 `isPopupTheme` 把脏值挡在外面。
+ * @returns 十四个 CSS 变量都已填满的取色表。
+ */
 export function getThemeTokens(theme: PopupTheme): PopupThemeTokens {
   return { ...BASE_THEME_TOKENS, ...POPUP_THEME_DEFINITIONS[theme].tokens };
 }
@@ -343,7 +353,12 @@ export const POPUP_THEME_ACCENTS: Record<PopupTheme, ThemeAccent> =
     POPUP_THEMES.map((theme) => [theme, getThemeAccent(theme)]),
   ) as Record<PopupTheme, ThemeAccent>;
 
-/** 取某个主题的悬浮按钮配色，非法值回退到默认主题。 */
+/**
+ * 取某个主题的悬浮按钮配色，非法值回退到默认主题。
+ *
+ * @param theme - 任意值，直接来自设置，因此这里不要求调用方先做类型收窄。
+ * @returns 悬浮按钮要用的四个色值。
+ */
 export function getThemeAccent(theme: unknown): ThemeAccent {
   const tokens = getThemeTokens(
     isPopupTheme(theme) ? theme : DEFAULT_POPUP_THEME,
@@ -365,7 +380,13 @@ export function getThemeAccent(theme: unknown): ThemeAccent {
  */
 export type ThemeLabelKey = `theme${Capitalize<PopupTheme>}`;
 
-/** @example getThemeLabelKey("midnight"); // "themeMidnight" */
+/**
+ * 由主题 id 推出文案键。
+ *
+ * @param theme - 主题标识。
+ * @returns 形如 `themeMidnight` 的文案键。
+ * @example getThemeLabelKey("midnight"); // "themeMidnight"
+ */
 export function getThemeLabelKey(theme: PopupTheme): ThemeLabelKey {
   return `theme${theme[0].toUpperCase()}${theme.slice(1)}` as ThemeLabelKey;
 }
@@ -419,6 +440,7 @@ function renderVariableBlock(
  * 输出送进 `popup.css` 之外的虚拟样式模块，构建时并进弹窗的 CSS；
  * 测试直接对着这段文本校验，不再维护一份手写配色做对照。
  *
+ * @returns 从 `:root` 到各主题覆盖块、色点与下拉箭头的完整 CSS 文本，结尾带一个换行。
  * @example
  * buildThemeCss().includes(':root[data-theme="midnight"] {');
  */

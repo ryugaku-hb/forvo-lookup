@@ -387,6 +387,16 @@ function renderVersion(): void {
   dom.versionLabel.textContent = version ? `v${version}` : "";
 }
 
+/**
+ * 初始化弹窗。
+ *
+ * 顺序有依赖：先渲染版本号与当前设置，再把语言切换的即时预览、保存按钮、
+ * 外部变更监听挂上去；反过来的话，首次渲染会把刚挂上的监听状态覆盖掉。
+ *
+ * 只在 `popup.ts` 里调用一次——监听器没有去重，重复调用会重复注册。
+ *
+ * @throws 首次读设置失败（`chrome.storage` 不可用）时 reject，由入口 `popup.ts` 兜住并打日志。
+ */
 export async function initPopupPage(): Promise<void> {
   renderVersion();
   await refreshFromStorage();

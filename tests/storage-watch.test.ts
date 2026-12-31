@@ -1,3 +1,6 @@
+/**
+ * `storage.onChanged` 单键订阅：过滤范围、新旧值传递与注销。
+ */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { onLocalStorageChange } from "@/shared/storage-watch";
